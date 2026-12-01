@@ -18,7 +18,7 @@ import { FlameIcon, PlusIcon, ShieldIcon } from '@/components/icons';
 import { Beat, EASE_IN_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import type { MemberStatus } from '@/data/mock';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, useCheckedInToday, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 import { formatThaiDay, hoursLeftToday } from '@/utils/thai-date';
 
@@ -88,15 +88,23 @@ function AnimatedPulse({ size, color }: { size: number; color: string }) {
 
 export default function TodayScreen() {
   const level = useAppStore((s) => s.profile.level);
-  const streakDays = useAppStore((s) => s.streak.current);
+  const streakDays = useStreakToday(); // พลาดเกิน 1 วัน = 0
+  const checkedIn = useCheckedInToday('alive');
+  const doCheckIn = useAppStore((s) => s.checkIn);
   const gangs = useAppStore((s) => s.gangs);
   // แก๊งที่โชว์ในหน้านี้ = แก๊งหมวด "ยังไม่ตาย" (ถ้าไม่มี ใช้แก๊งแรก)
   const todayGang = gangs.find((g) => g.category === 'alive') ?? gangs[0];
   const doneCount = todayGang ? todayGang.members.filter((m) => m.status === 'done').length : 0;
 
+  // กดรอดหมวด "ยังไม่ตาย" (วันละครั้ง ตามเวลาไทย) → บันทึก XP/streak แล้วไปหน้าการ์ด
+  // กดไปแล้ววันนี้ → ปุ่มเป็น "รอดแล้ววันนี้" แตะแล้วไปดูการ์ดเฉย ๆ ไม่ได้ XP ซ้ำ
   const checkIn = () => {
-    // สั่นแบบ "สำเร็จ" ตอนกดรอด (M2-2 จะบันทึกเช็กอินจริงก่อนไปหน้าการ์ด)
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    const result = doCheckIn('alive');
+    if (result.status === 'ok') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } else {
+      Haptics.selectionAsync().catch(() => {});
+    }
     router.push('/card');
   };
 
@@ -136,27 +144,51 @@ export default function TodayScreen() {
       {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง */}
       <View style={styles.buttonArea}>
         <Pop delay={250} duration={700} style={styles.buttonWrap}>
-          <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
-          <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
-          <Beat delay={1100} style={styles.halo}>
+          {!checkedIn && (
+            <>
+              <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
+              <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
+            </>
+          )}
+          <Beat key={checkedIn ? 'done' : 'todo'} delay={1100} style={[styles.halo, checkedIn && styles.haloDone]}>
             <Pressable
               onPress={checkIn}
-              style={({ pressed }) => [styles.bigButton, pressed && { transform: [{ scale: 0.93 }] }]}
+              style={({ pressed }) => [
+                styles.bigButton,
+                checkedIn && styles.bigButtonDone,
+                pressed && { transform: [{ scale: 0.93 }] },
+              ]}
               accessibilityRole="button"
-              accessibilityLabel="ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP">
-              <AnimatedPulse size={40} color={colors.bg} />
-              <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-                ยังไม่ตาย
-              </AppText>
-              <AppText size={14} weight="medium" color={colors.bg}>
-                แตะเพื่อยืนยัน · +10 XP
-              </AppText>
+              accessibilityLabel={checkedIn ? 'รอดแล้ววันนี้ แตะเพื่อดูการ์ดวันนี้' : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'}>
+              {checkedIn ? (
+                <>
+                  <ShieldIcon size={36} color={colors.lime} />
+                  <AppText size={28} weight="extrabold" color={colors.lime} style={{ lineHeight: 40 }}>
+                    รอดแล้ววันนี้
+                  </AppText>
+                  <AppText size={14} weight="medium" color={colors.textMuted}>
+                    แตะเพื่อดูการ์ดวันนี้
+                  </AppText>
+                </>
+              ) : (
+                <>
+                  <AnimatedPulse size={40} color={colors.bg} />
+                  <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
+                    ยังไม่ตาย
+                  </AppText>
+                  <AppText size={14} weight="medium" color={colors.bg}>
+                    แตะเพื่อยืนยัน · +10 XP
+                  </AppText>
+                </>
+              )}
             </Pressable>
           </Beat>
         </Pop>
         <Rise delay={430}>
           <AppText size={14} color={colors.textMuted} style={styles.hint}>
-            ถ้าไม่กดภายใน {hoursLeftToday()} ชม. แก๊งจะเริ่มตามหาคุณ
+            {checkedIn
+              ? 'เจอกันพรุ่งนี้ อย่าลืมกลับมากดต่อ streak'
+              : `ถ้าไม่กดภายใน ${hoursLeftToday()} ชม. แก๊งจะเริ่มตามหาคุณ`}
           </AppText>
         </Rise>
       </View>
@@ -247,6 +279,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
+  haloDone: { backgroundColor: 'rgba(198,244,50,0.06)' },
+  bigButtonDone: { backgroundColor: colors.limeDeep, borderWidth: 2, borderColor: colors.lime },
   hint: { textAlign: 'center' },
   gangCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

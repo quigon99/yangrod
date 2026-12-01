@@ -30,6 +30,8 @@ export default function SettingsScreen() {
   const tabBarSpace = useTabBarSpace();
   const settings = useAppStore((s) => s.settings);
   const setSetting = useAppStore((s) => s.setSetting);
+  const resetAll = useAppStore((s) => s.resetAll);
+  const seedSampleData = useAppStore((s) => s.seedSampleData);
 
   const groups: { title: string; rows: Row[] }[] = [
     {
@@ -65,12 +67,30 @@ export default function SettingsScreen() {
     },
   ];
 
-  // M1: ยืนยันแล้วไปหน้าสมัคร (ยังไม่มีบัญชีจริง — ออกจากระบบจริงใน M3)
-  // ลบบัญชี: ขึ้นกล่องยืนยันอย่างเดียว — ลบจริง (ยืนยัน 2 ชั้น) ใน M3-4
+  // ออกจากระบบ = ล้าง store + AsyncStorage ทั้งหมด (resetAll) แล้วกลับหน้าสมัคร
+  // (M3 จะ sign out จาก Supabase ก่อนด้วย) · ลบบัญชี: ยังเป็นกล่องยืนยันอย่างเดียว — ลบจริงใน M3-4 (ใช้ resetAll ซ้ำ)
+  const logout = async () => {
+    await resetAll();
+    router.replace('/signup');
+  };
+
   const confirmLogout = () => {
-    Alert.alert('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบใหม่เพื่อกลับมาใช้แก๊งของคุณ', [
+    Alert.alert('ออกจากระบบ?', 'ข้อมูลในเครื่องนี้จะถูกล้างทั้งหมด คุณจะต้องเข้าสู่ระบบใหม่เพื่อกลับมาใช้แก๊งของคุณ', [
       { text: 'ยกเลิก', style: 'cancel' },
-      { text: 'ออกจากระบบ', style: 'destructive', onPress: () => router.replace('/signup') },
+      { text: 'ออกจากระบบ', style: 'destructive', onPress: () => void logout() },
+    ]);
+  };
+
+  // เฉพาะตอนพัฒนา (__DEV__): ใส่/ล้างข้อมูลตัวอย่าง — แอปจริง (production) ไม่มีส่วนนี้
+  const seedSample = () => {
+    seedSampleData();
+    Alert.alert('ใส่ข้อมูลตัวอย่างแล้ว', 'Lv.23 · streak 47 · การ์ด/แก๊ง/ประวัติจาก mock (วันนี้ยังไม่ได้กดรอด)');
+  };
+
+  const confirmClear = () => {
+    Alert.alert('ล้างข้อมูลทั้งหมด?', 'กลับเป็นผู้ใช้ใหม่ (Lv.1, 0 XP, streak 0) แล้วไปหน้าสมัคร', [
+      { text: 'ยกเลิก', style: 'cancel' },
+      { text: 'ล้างข้อมูล', style: 'destructive', onPress: () => void logout() },
     ]);
   };
 
@@ -148,6 +168,23 @@ export default function SettingsScreen() {
             </View>
           </View>
         ))}
+
+        {/* เครื่องมือนักพัฒนา — แสดงเฉพาะ __DEV__ (Expo Go / dev build) */}
+        {__DEV__ && (
+          <View style={{ gap: 6 }}>
+            <AppText size={13} weight="semibold" color={colors.textDim} style={{ paddingLeft: 4 }}>
+              สำหรับนักพัฒนา
+            </AppText>
+            <View style={styles.group}>
+              <Pressable onPress={seedSample} style={[styles.row, styles.divider]} accessibilityRole="button">
+                <AppText size={15} style={{ flex: 1 }}>ใส่ข้อมูลตัวอย่าง</AppText>
+              </Pressable>
+              <Pressable onPress={confirmClear} style={styles.row} accessibilityRole="button">
+                <AppText size={15} color={colors.coral} style={{ flex: 1 }}>ล้างข้อมูล</AppText>
+              </Pressable>
+            </View>
+          </View>
+        )}
 
         {/* ออกจากระบบ / ลบบัญชี / เวอร์ชัน */}
         <View style={styles.footer}>

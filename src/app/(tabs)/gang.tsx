@@ -24,11 +24,35 @@ const SOURCE_BADGE: Record<PhotoSource, { letter: string; bg: string; label: str
   facebook: { letter: 'f', bg: colors.facebook, label: 'รูปจาก Facebook' },
 };
 
+/** ยังไม่มีแก๊ง → ชวนสร้างแก๊งแรก (M4 จะมีชวนเพื่อน/เข้าร่วมด้วยลิงก์) */
+function EmptyGangs() {
+  return (
+    <TabScreenScroll contentContainerStyle={styles.content}>
+      <View style={{ gap: 2 }}>
+        <AppText size={26} weight="extrabold">แก๊งยังรอด</AppText>
+        <AppText size={14} color={colors.textMuted}>เช็กว่าเพื่อนยังรอดจาก... อยู่ไหม</AppText>
+      </View>
+      <View style={styles.empty}>
+        <AppText size={17} weight="semibold">ยังไม่มีแก๊ง</AppText>
+        <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
+          สร้างแก๊งแล้วชวนเพื่อนมากดรอดด้วยกัน ใครหายไปแก๊งจะรู้
+        </AppText>
+        <Link href="/gang/create" asChild>
+          <Pressable style={styles.emptyButton} accessibilityRole="button">
+            <PlusIcon size={18} color={colors.bg} strokeWidth={2.4} />
+            <AppText size={15} weight="semibold" color={colors.bg}>สร้างแก๊งแรก</AppText>
+          </Pressable>
+        </Link>
+      </View>
+    </TabScreenScroll>
+  );
+}
+
 export default function GangScreen() {
   const gangs = useAppStore((s) => s.gangs);
   const [selectedId, setSelectedId] = useState(gangs[0]?.id ?? '');
   const gang = gangs.find((g) => g.id === selectedId) ?? gangs[0];
-  if (!gang) return null; // ยังไม่มีแก๊ง (M4 จะมีหน้าว่างชวนสร้างแก๊ง)
+  if (!gang) return <EmptyGangs />; // ผู้ใช้ใหม่ยังไม่มีแก๊ง
 
   const doneCount = gang.members.filter((m) => m.status === 'done').length;
   const total = gang.members.length;
@@ -145,6 +169,17 @@ function MemberRow({ member: m }: { member: Member }) {
 }
 
 const styles = StyleSheet.create({
+  empty: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 24, gap: 10, alignItems: 'center' },
+  emptyButton: {
+    marginTop: 6,
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: radius.pill,
+    backgroundColor: colors.lime,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   content: { paddingTop: 28, paddingHorizontal: 24, gap: 16 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 

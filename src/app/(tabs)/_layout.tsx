@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { TopTabs } from 'expo-router/js-top-tabs';
 import { getFocusedRouteNameFromRoute } from 'expo-router/react-navigation';
 import { useEffect } from 'react';
@@ -5,6 +6,7 @@ import { Dimensions, Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { TabBar } from '@/components/tab-bar';
+import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
 
 // แท็บหลัก 4 แท็บ ปัดซ้าย/ขวาเปลี่ยนแท็บได้ (Material Top Tabs ของ expo-router + react-native-tab-view)
@@ -41,6 +43,10 @@ function useWebPagerScrollFix() {
 export default function TabsLayout() {
   const reduceMotion = useReducedMotion();
   useWebPagerScrollFix();
+  const consented = useAppStore((s) => s.profile.consentAt !== null);
+
+  // ยังไม่ได้สมัคร/ยินยอม PDPA (ผู้ใช้ใหม่ หรือเพิ่งออกจากระบบ) → ไปหน้าสมัครก่อน
+  if (!consented) return <Redirect href="/signup" />;
 
   return (
     <TopTabs

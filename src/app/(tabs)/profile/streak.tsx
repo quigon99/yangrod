@@ -11,9 +11,10 @@ import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { badges, featuredPack } from '@/data/mock';
-import { useAppStore } from '@/store/app-store';
+import { hasAnyCheckIn, todayISO } from '@/lib/checkin';
+import { useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
+import { addDaysISO, bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
@@ -24,16 +25,38 @@ const VIEWS: { id: View_; label: string }[] = [
   { id: 'month', label: 'เดือน' },
 ];
 
+type DayState = 'done' | 'today' | 'missed' | 'before';
+
+const DAY_LABEL: Record<DayState, string> = {
+  done: 'รอดแล้ว',
+  today: 'วันนี้ ยังไม่ได้กด',
+  missed: 'พลาด',
+  before: 'ยังไม่ได้เริ่มใช้',
+};
+
 export default function StreakScreen() {
   const [view, setView] = useState<View_>('week');
   const level = useAppStore((s) => s.profile.level);
   const joinedAt = useAppStore((s) => s.profile.joinedAt);
-  const streak = useAppStore((s) => s.streak);
+  const streakDays = useStreakToday();
+  const bestStreak = useAppStore((s) => s.streak.best);
   const checkIns = useAppStore((s) => s.checkIns);
   const earnedCount = badges.filter((b) => b.earned).length;
 
-  // 7 วันล่าสุด: 6 วันก่อนหน้ารอดแล้ว (ข้อมูลจำลอง), วันนี้ยังไม่ได้กด → วงประ
-  const week = recentThaiDayShortNames(7).map((label, i, all) => ({ label, isToday: i === all.length - 1 }));
+  // 7 วันล่าสุดจากประวัติจริง: รอดแล้ว = วงเต็ม · วันนี้ยังไม่กด = วงประ · พลาด = วงแดงเข้ม · ก่อนเริ่มใช้ = วงขอบจาง
+  const DAY_STYLE = { done: styles.dayDone, today: styles.dayToday, missed: styles.dayMissed, before: styles.dayBefore };
+  const today = todayISO();
+  const week = recentThaiDayShortNames(7).map((label, i) => {
+    const date = addDaysISO(today, i - 6);
+    const status: DayState = hasAnyCheckIn(checkIns, date)
+      ? 'done'
+      : date === today
+        ? 'today'
+        : date < joinedAt
+          ? 'before'
+          : 'missed';
+    return { label, status };
+  });
 
   const pickView = (next: View_) => {
     if (next === view) return;
@@ -61,9 +84,9 @@ export default function StreakScreen() {
             <FlameIcon size={52} color={colors.coral} strokeWidth={1.8} />
           </Flicker>
           <View style={{ flex: 1 }}>
-            <AppText size={40} weight="extrabold" style={{ lineHeight: 50 }}>{streak.current} วัน</AppText>
+            <AppText size={40} weight="extrabold" style={{ lineHeight: 50 }}>{streakDays} วัน</AppText>
             <AppText size={14} color={colors.textMuted}>
-              รอดติดต่อกัน · สถิติสูงสุด {streak.best} วัน
+              รอดติดต่อกัน · สถิติสูงสุด {bestStreak} วัน
             </AppText>
           </View>
         </View>
@@ -90,8 +113,8 @@ export default function StreakScreen() {
         {view === 'week' ? (
           <View style={styles.week}>
             {week.map((d, i) => (
-              <View key={i} style={styles.day} accessibilityLabel={d.isToday ? `${d.label} วันนี้ ยังไม่ได้กด` : `${d.label} รอดแล้ว`}>
-                <Pop delay={i * 50} style={[styles.dayDot, d.isToday ? styles.dayToday : styles.dayDone]}>
+              <View key={i} style={styles.day} accessibilityLabel={`${d.label} ${DAY_LABEL[d.status]}`}>
+                <Pop delay={i * 50} style={[styles.dayDot, DAY_STYLE[d.status]]}>
                   {null}
                 </Pop>
                 <AppText size={12} color={colors.textMuted}>{d.label}</AppText>
@@ -151,6 +174,8 @@ const styles = StyleSheet.create({
   dayDot: { width: 32, height: 32, borderRadius: 16 },
   dayDone: { backgroundColor: colors.lime },
   dayToday: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.lime },
+  dayMissed: { backgroundColor: '#5A2A1E' },
+  dayBefore: { borderWidth: 1.5, borderColor: '#2A2A31' },
 
   promo: {
     backgroundColor: colors.lime,

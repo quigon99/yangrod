@@ -1,5 +1,5 @@
 // กติกาเกม (จาก CLAUDE.md): แรงก์, XP ต่อเลเวล, วิธีได้ XP
-// M2-2 จะเพิ่มการคำนวณ XP/level/streak จริง + unit test ในไฟล์นี้
+// การกดรอดทั้งหมด (streak, xp_week, วันละครั้ง) อยู่ใน lib/checkin.ts · unit test ใน lib/__tests__/
 
 // ─── แรงก์ ─────────────────────────────────────────────
 
@@ -58,6 +58,28 @@ export function getRank(level: number): Rank {
 /** XP ที่ต้องใช้จากเลเวลนี้ไปเลเวลถัดไป = 100 + (level × 35) */
 export function xpToNextLevel(level: number): number {
   return 100 + level * 35;
+}
+
+/**
+ * บวก XP แล้วคำนวณเลเวลใหม่ — ขึ้นได้หลายเลเวลในครั้งเดียว (XP ที่เหลือยกไปเลเวลถัดไป)
+ * @param xp XP ที่สะสมในเลเวลปัจจุบัน
+ */
+export function applyXp(level: number, xp: number, gain: number): { level: number; xp: number; levelsGained: number } {
+  let lv = level;
+  let rest = xp + Math.max(0, gain);
+  while (rest >= xpToNextLevel(lv)) {
+    rest -= xpToNextLevel(lv);
+    lv += 1;
+  }
+  return { level: lv, xp: rest, levelsGained: lv - level };
+}
+
+/**
+ * โบนัส streak ของการกดรอดครั้งแรกของวัน: +2 ต่อวันที่รอดติดต่อกัน "ก่อนหน้า" วันนี้ สูงสุด +20
+ * วันแรก (streak 1) = 0, วันที่ 2 = +2, ..., วันที่ 11 ขึ้นไป = +20
+ */
+export function streakBonus(streakDays: number): number {
+  return Math.min(XP_RULES.streakBonusMax, Math.max(0, streakDays - 1) * XP_RULES.streakBonusPerDay);
 }
 
 /** วิธีได้ XP — ใช้ทั้งในกติกาและป้ายหน้าแรงก์ */

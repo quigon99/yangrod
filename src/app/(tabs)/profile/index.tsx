@@ -8,7 +8,7 @@ import { SettingsIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { badges, type MyCard } from '@/data/mock';
 import { getRank } from '@/lib/game';
-import { initialOf, useAppStore } from '@/store/app-store';
+import { initialOf, useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าโปรไฟล์ ตาม design/Profile.dc.html (ยังไม่มี animation)
@@ -26,7 +26,7 @@ function comingSoon(what: string, milestone: string) {
 export default function ProfileScreen() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('การ์ดของฉัน');
   const profile = useAppStore((s) => s.profile);
-  const streakDays = useAppStore((s) => s.streak.current);
+  const streakDays = useStreakToday();
   const cards = useAppStore((s) => s.cards);
   const gangCount = useAppStore((s) => s.gangs.length);
   const rank = getRank(profile.level);
@@ -35,7 +35,7 @@ export default function ProfileScreen() {
     <TabScreenScroll contentContainerStyle={styles.content}>
       {/* หัว: @handle + ปุ่มตั้งค่า */}
       <View style={styles.rowBetween}>
-        <AppText size={20} weight="bold">@{profile.handle}</AppText>
+        <AppText size={20} weight="bold">@{profile.handle || profile.displayName || 'ฉัน'}</AppText>
         <Link href="/profile/settings" asChild>
           <Pressable style={styles.iconButton} accessibilityRole="button" accessibilityLabel="ตั้งค่า">
             <SettingsIcon size={26} color={colors.text} strokeWidth={1.8} />
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
       <View style={{ gap: 2 }}>
         <AppText weight="semibold">{profile.displayName}</AppText>
         <AppText size={14} color={colors.lime}>{rank.label}</AppText>
-        <AppText size={14} color="#D4D4D0">{profile.bio}</AppText>
+        {profile.bio ? <AppText size={14} color="#D4D4D0">{profile.bio}</AppText> : null}
       </View>
 
       {/* ปุ่มแก้ไข / แชร์ */}
@@ -119,6 +119,17 @@ function CardGrid({ cards }: { cards: MyCard[] }) {
   const { width } = useWindowDimensions();
   const tileWidth = Math.floor((width - CARD_GAP * 2) / 3);
   const tileHeight = Math.round((tileWidth * 4) / 3);
+
+  if (cards.length === 0) {
+    return (
+      <View style={styles.emptyCards}>
+        <AppText size={15} weight="semibold">ยังไม่มีการ์ด</AppText>
+        <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
+          กด &quot;ยังไม่ตาย&quot; ในหน้าวันนี้ แล้วการ์ดใบแรกจะมาอยู่ตรงนี้
+        </AppText>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.cardGrid}>
@@ -197,6 +208,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -SCREEN_PADDING,
   },
   cardTile: { padding: 8, justifyContent: 'space-between' },
+  emptyCards: { alignItems: 'center', gap: 6, paddingVertical: 32, paddingHorizontal: SCREEN_PADDING },
   dayTag: {
     alignSelf: 'flex-start',
     backgroundColor: colors.bg,

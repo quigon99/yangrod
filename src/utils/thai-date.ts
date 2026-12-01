@@ -46,6 +46,21 @@ export function monthsBetween(a: { year: number; month: number }, b: { year: num
   return b.year * 12 + b.month - (a.year * 12 + a.month);
 }
 
+/** 'YYYY-MM-DD' ± n วัน เช่น addDaysISO('2026-12-01', -1) = '2026-11-30' */
+export function addDaysISO(iso: string, n: number): string {
+  const { year, month, day } = fromISODate(iso);
+  const d = new Date(Date.UTC(year, month - 1, day + n));
+  return toISODate({ year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+}
+
+/** วันจันทร์ของสัปดาห์ที่วันนั้นอยู่ ('YYYY-MM-DD') — ใช้รีเซ็ต XP รายสัปดาห์ (จันทร์ 00:00 เวลาไทย) */
+export function weekStartISO(iso: string): string {
+  const { year, month, day } = fromISODate(iso);
+  const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0 = อาทิตย์
+  const sinceMonday = (dayOfWeek + 6) % 7;
+  return addDaysISO(iso, -sinceMonday);
+}
+
 /** เหลือกี่ชั่วโมงก่อนเที่ยงคืนวันนี้ (เวลาไทย) ปัดขึ้น 1–24 — ใช้กับ "ถ้าไม่กดภายใน X ชม." */
 export function hoursLeftToday(date: Date = new Date()): number {
   const msIntoDay = (date.getTime() + BANGKOK_OFFSET_MS) % DAY_MS;
