@@ -40,6 +40,7 @@ export const me = {
   streak: 47,
   hasLevelUp: true, // โชว์ป้าย "UP" บนแท็บโปรไฟล์
   hoursLeftToCheckIn: 14,
+  xpInLevel: 640, // XP ที่สะสมในเลเวลปัจจุบัน (ต้องใช้ทั้งหมดดูที่ xpToNextLevel ใน lib/game.ts)
 };
 
 export const gangs: Gang[] = [
@@ -81,3 +82,57 @@ export const gangs: Gang[] = [
 
 /** แก๊งที่โชว์ในหน้า "วันนี้" (หมวดยังไม่ตาย) */
 export const todayGang = gangs.find((g) => g.id === 'office')!;
+
+// ─── อันดับรายสัปดาห์ (หน้าแรงก์) ──────────────────────
+
+export type BoardEntry = {
+  id: string;
+  name: string;
+  initial: string;
+  photoColor: string;
+  level: number;
+  xpWeek: number;
+  isMe?: boolean;
+};
+
+export type BoardTab = { id: string; label: string; entries: BoardEntry[] };
+
+const boardMe: BoardEntry = { id: 'boss', name: 'คุณ (บอส)', initial: 'บ', photoColor: '#3E6B8C', level: 23, xpWeek: 385, isMe: true };
+const boardMint: BoardEntry = { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', level: 32, xpWeek: 420 };
+
+/** เรียงจาก XP สัปดาห์นี้มากไปน้อยแล้ว (ตามดีไซน์) */
+export const weeklyBoards: BoardTab[] = [
+  {
+    id: 'run',
+    label: 'แก๊งวิ่ง',
+    entries: [
+      boardMint,
+      boardMe,
+      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', level: 18, xpWeek: 340 },
+      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', level: 14, xpWeek: 210 },
+      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', level: 9, xpWeek: 190 },
+    ],
+  },
+  {
+    id: 'office',
+    label: 'แก๊งออฟฟิศ',
+    entries: [
+      boardMe,
+      { id: 'noon', name: 'นุ่น', initial: 'น', photoColor: '#8C5A4E', level: 27, xpWeek: 350 },
+      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', level: 12, xpWeek: 260 },
+      { id: 'bank', name: 'แบงก์', initial: 'แ', photoColor: '#4E6B8C', level: 16, xpWeek: 240 },
+      { id: 'fon', name: 'ฝน', initial: 'ฝ', photoColor: '#7A4E8C', level: 11, xpWeek: 200 },
+    ],
+  },
+  {
+    id: 'all',
+    label: 'เพื่อนทั้งหมด',
+    entries: [
+      boardMint,
+      boardMe,
+      { id: 'noon', name: 'นุ่น', initial: 'น', photoColor: '#8C5A4E', level: 27, xpWeek: 350 },
+      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', level: 18, xpWeek: 340 },
+      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', level: 12, xpWeek: 260 },
+    ],
+  },
+];
