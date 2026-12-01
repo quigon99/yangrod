@@ -1,4 +1,4 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 // ไอคอนเส้น (stroke) จากไฟล์ design — ห้ามใช้ emoji แทนไอคอน
 type IconProps = { size?: number; color: string; strokeWidth?: number };
@@ -64,6 +64,58 @@ export function RunIcon(p: IconProps) {
     <Base {...p}>
       <Circle cx="14" cy="4.5" r="2" />
       <Path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1" />
+    </Base>
+  );
+}
+
+/** ลูกศรย้อนกลับ */
+export function ChevronLeftIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M15 5l-7 7 7 7" />
+    </Base>
+  );
+}
+
+/** กล้อง — ถ่ายรูป */
+export function CameraIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <Circle cx="12" cy="13" r="3.5" />
+    </Base>
+  );
+}
+
+/** รูปภาพ — อัลบั้ม */
+export function AlbumIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Rect x="3" y="4" width="18" height="16" rx="2" />
+      <Circle cx="9" cy="10" r="2" />
+      <Path d="M21 16l-5-5-9 9" />
+    </Base>
+  );
+}
+
+/** ลูกศรไขว้ — สุ่ม */
+export function ShuffleIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M16 3h5v5" />
+      <Path d="M4 20 21 3" />
+      <Path d="M21 16v5h-5" />
+      <Path d="M15 15l6 6" />
+      <Path d="M4 4l5 5" />
+    </Base>
+  );
+}
+
+/** ลูกศรลง — บันทึกรูป */
+export function DownloadIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
     </Base>
   );
 }

@@ -1,5 +1,206 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type LayoutRectangle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-export default function Screen() {
-  return <PlaceholderScreen title="แต่งการ์ด" closable />;
+import { AppText } from '@/components/app-text';
+import { CARD_BASE_WIDTH, CARD_RATIO, DayCard } from '@/components/day-card';
+import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
+import { CARD_TEXT_MAX, cardLines } from '@/data/content';
+import { me } from '@/data/mock';
+import { colors, fonts } from '@/theme';
+
+// หน้าแต่งการ์ด (modal ไม่มี tab bar) ตาม design/Card.dc.html
+// ต้องพอดีจอโดยไม่เลื่อน: การ์ดย่อตามพื้นที่ที่เหลือ (สูงสุด 300×480)
+
+const SHARES = [
+  { key: 'ig', mark: 'IG', label: 'IG Story' },
+  { key: 'tiktok', mark: 'TT', label: 'TikTok' },
+  { key: 'line', mark: 'LINE', label: 'LINE' },
+] as const;
+
+function comingSoon() {
+  Alert.alert('เร็ว ๆ นี้', 'แชร์และบันทึกรูปจะใช้ได้จริงใน Milestone 2');
 }
+
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const a = Keyboard.addListener(showEvt, () => setVisible(true));
+    const b = Keyboard.addListener(hideEvt, () => setVisible(false));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
+  return visible;
+}
+
+export default function CardScreen() {
+  const [lineIndex, setLineIndex] = useState(0);
+  const [text, setText] = useState('');
+  const [withPhoto, setWithPhoto] = useState(false);
+  const [area, setArea] = useState<LayoutRectangle | null>(null);
+  const keyboardVisible = useKeyboardVisible();
+
+  const typed = text.trim();
+  const line = typed || cardLines[lineIndex % cardLines.length];
+
+  // ขนาดการ์ด = ใหญ่สุดที่ใส่ในพื้นที่ได้ ไม่เกิน 300×480
+  const cardWidth = area ? Math.min(CARD_BASE_WIDTH, area.width, area.height * CARD_RATIO) : 0;
+
+  const shuffle = () => {
+    setLineIndex((i) => i + 1);
+    setText('');
+  };
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {/* หัว: ปุ่มกลับ + ชื่อหน้า */}
+        <View style={styles.header}>
+          <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
+            <ChevronLeftIcon size={22} color={colors.text} />
+          </Pressable>
+          <AppText weight="semibold">รอดแล้ว! แต่งการ์ดวันนี้</AppText>
+          <View style={{ width: 44 }} />
+        </View>
+
+        {/* การ์ด (ย่อให้พอดีพื้นที่ที่เหลือ) */}
+        <View style={styles.cardArea} onLayout={(e) => setArea(e.nativeEvent.layout)}>
+          {cardWidth > 0 && (
+            <DayCard
+              width={cardWidth}
+              line={line}
+              dayNumber={me.streak}
+              level={me.level}
+              handle={me.handle}
+              withPhoto={withPhoto}
+            />
+          )}
+        </View>
+
+        {/* เลือกพื้นหลัง */}
+        <View style={styles.sourceRow}>
+          <SourceButton label="ถ่ายรูป" onPress={() => setWithPhoto(true)} icon={<CameraIcon size={18} color={colors.text} />} />
+          <SourceButton label="อัลบั้ม" onPress={() => setWithPhoto(true)} icon={<AlbumIcon size={18} color={colors.text} />} />
+          <SourceButton label="พื้นสี" onPress={() => setWithPhoto(false)} icon={<View style={styles.swatch} />} />
+        </View>
+
+        {/* พิมพ์ข้อความเอง + สุ่ม */}
+        <View style={styles.inputRow}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            maxLength={CARD_TEXT_MAX}
+            placeholder="พิมพ์เอง: วันนี้รอดจากอะไร?"
+            placeholderTextColor="#7A7A82"
+            style={styles.input}
+            returnKeyType="done"
+            accessibilityLabel="ข้อความบนการ์ด"
+          />
+          <Pressable onPress={shuffle} style={styles.shuffleButton} accessibilityRole="button" accessibilityLabel="สุ่มข้อความ">
+            <ShuffleIcon size={20} color={colors.lime} />
+          </Pressable>
+        </View>
+
+        {/* แชร์ (ซ่อนตอนคีย์บอร์ดเปิด เพื่อให้เห็นการ์ดชัด ๆ) */}
+        {!keyboardVisible && (
+          <View style={{ gap: 10 }}>
+            <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
+              แชร์ให้โลกรู้ว่ายังรอด
+            </AppText>
+            <View style={styles.shareRow}>
+              {SHARES.map((s) => (
+                <Pressable key={s.key} onPress={comingSoon} style={styles.shareItem} accessibilityRole="button">
+                  <View style={[styles.shareIcon, { backgroundColor: colors.border }]}>
+                    <AppText size={13} weight="extrabold">{s.mark}</AppText>
+                  </View>
+                  <AppText size={12}>{s.label}</AppText>
+                </Pressable>
+              ))}
+              <Pressable onPress={comingSoon} style={styles.shareItem} accessibilityRole="button">
+                <View style={[styles.shareIcon, { backgroundColor: colors.lime }]}>
+                  <DownloadIcon size={22} color={colors.bg} strokeWidth={2.4} />
+                </View>
+                <AppText size={12}>บันทึกรูป</AppText>
+              </Pressable>
+            </View>
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+function SourceButton({ label, icon, onPress }: { label: string; icon: React.ReactNode; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={styles.sourceButton} accessibilityRole="button">
+      {icon}
+      <AppText size={13}>{label}</AppText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  body: { flex: 1, paddingTop: 20, paddingHorizontal: 24, paddingBottom: 24, gap: 14 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardArea: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
+  sourceRow: { flexDirection: 'row', gap: 8 },
+  sourceButton: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  swatch: { width: 14, height: 14, borderRadius: 4, backgroundColor: colors.lime },
+  inputRow: { flexDirection: 'row', gap: 8 },
+  input: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface2,
+    color: colors.text,
+    paddingHorizontal: 14,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+  },
+  shuffleButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shareRow: { flexDirection: 'row', gap: 12 },
+  shareItem: { flex: 1, alignItems: 'center', gap: 6 },
+  shareIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+});

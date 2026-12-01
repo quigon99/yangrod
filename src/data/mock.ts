@@ -31,6 +31,7 @@ export type Gang = {
 
 export const me = {
   displayName: 'บอส',
+  handle: 'tossapon', // โชว์เป็น @tossapon บนการ์ด
   initial: 'บ',
   avatarColor: '#3E6B8C',
   level: 23,
