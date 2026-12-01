@@ -1,8 +1,10 @@
 // ข้อมูลจำลองสำหรับ Milestone 1 — จะเปลี่ยนเป็นข้อมูลจริงใน M2/M3
 
+import type { GangCategory, RoastLevel } from './content';
+
+export type { GangCategory, RoastLevel };
+
 export type MemberStatus = 'done' | 'waiting' | 'missing';
-export type GangCategory = 'alive' | 'run'; // ยังไม่ตาย / วิ่ง-ออกกำลัง (ตื่นเช้าจะเพิ่มทีหลัง)
-export type RoastLevel = 'polite' | 'funny' | 'savage';
 export type PhotoSource = 'line' | 'facebook';
 
 export type Member = {

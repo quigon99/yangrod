@@ -3,15 +3,14 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { PlusIcon, PulseIcon, RunIcon } from '@/components/icons';
+import { CATEGORY_ICON, roastLevelName } from '@/components/category-icon';
+import { PlusIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { gangs, type GangCategory, type Member, type MemberStatus, type PhotoSource, type RoastLevel } from '@/data/mock';
+import { gangs, type Member, type MemberStatus, type PhotoSource } from '@/data/mock';
 import { colors, radius } from '@/theme';
 
 // หน้าแก๊ง ตาม design/Gang.dc.html (ยังไม่มี animation — ทำใน M2)
 
-const CATEGORY_ICON: Record<GangCategory, typeof RunIcon> = { run: RunIcon, alive: PulseIcon };
-const ROAST_LABEL: Record<RoastLevel, string> = { polite: 'สุภาพ', funny: 'ฮา', savage: 'แรง' };
 
 const STATUS_COLOR: Record<MemberStatus, { ring: string; text: string }> = {
   done: { ring: colors.lime, text: colors.lime },
@@ -81,7 +80,7 @@ export default function GangScreen() {
               {roastVerb}{gang.roast.targetName}ใน LINE
             </AppText>
           </Pressable>
-          <AppText size={13} color="#D9A595">โหมดมุก: {ROAST_LABEL[gang.roastLevel]}</AppText>
+          <AppText size={13} color="#D9A595">โหมดมุก: {roastLevelName(gang.roastLevel)}</AppText>
         </View>
       </View>
 

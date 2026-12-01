@@ -68,6 +68,39 @@ export function RunIcon(p: IconProps) {
   );
 }
 
+/** พระอาทิตย์ขึ้น — หมวดตื่นเช้า */
+export function WakeIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18" />
+    </Base>
+  );
+}
+
+/** ลูกเต๋า — สุ่มชื่อ */
+export function DiceIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Rect x="3" y="3" width="18" height="18" rx="4" />
+      <Circle cx="8" cy="8" r="1.3" fill={p.color} />
+      <Circle cx="16" cy="8" r="1.3" fill={p.color} />
+      <Circle cx="12" cy="12" r="1.3" fill={p.color} />
+      <Circle cx="8" cy="16" r="1.3" fill={p.color} />
+      <Circle cx="16" cy="16" r="1.3" fill={p.color} />
+    </Base>
+  );
+}
+
+/** แม่กุญแจ — ฟีเจอร์ Pro */
+export function LockIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Rect x="5" y="11" width="14" height="9" rx="2" />
+      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Base>
+  );
+}
+
 /** ลูกศรย้อนกลับ */
 export function ChevronLeftIcon(p: IconProps) {
   return (
