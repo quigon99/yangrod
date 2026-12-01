@@ -1,9 +1,9 @@
 import { Link, router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { FlameIcon, PlusIcon, PulseIcon, ShieldIcon } from '@/components/icons';
+import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { me, todayGang, type MemberStatus } from '@/data/mock';
 import { colors, radius } from '@/theme';
 import { formatThaiDay } from '@/utils/thai-date';
@@ -20,104 +20,101 @@ export default function TodayScreen() {
   const doneCount = todayGang.members.filter((m) => m.status === 'done').length;
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* หัว: ชื่อแอป + เลเวล + streak */}
-        <View style={styles.header}>
-          <AppText size={24} weight="extrabold" style={{ letterSpacing: -0.5 }}>
-            ยังรอด
-          </AppText>
-          <View style={styles.pills}>
-            <Link href="/rank" asChild>
-              <Pressable style={styles.pill} accessibilityLabel={`เลเวล ${me.level}`}>
-                <ShieldIcon size={18} color={colors.lime} />
-                <AppText weight="semibold">Lv.{me.level}</AppText>
-              </Pressable>
-            </Link>
-            <Link href="/streak" asChild>
-              <Pressable style={styles.pill} accessibilityLabel={`Streak ${me.streak} วัน`}>
-                <FlameIcon size={18} color={colors.coral} />
-                <AppText weight="semibold">{me.streak}</AppText>
-              </Pressable>
-            </Link>
-          </View>
-        </View>
-
-        {/* วันที่ + คำถาม */}
-        <View style={{ gap: 4 }}>
-          <AppText size={14} color={colors.textMuted}>{formatThaiDay()}</AppText>
-          <AppText size={30} weight="semibold" style={{ lineHeight: 40 }}>
-            วันนี้ยังรอดอยู่ไหม?
-          </AppText>
-        </View>
-
-        {/* ปุ่มใหญ่ "ยังไม่ตาย" */}
-        <View style={styles.buttonArea}>
-          <View style={styles.halo}>
-            <Pressable
-              onPress={() => router.push('/card')}
-              style={({ pressed }) => [styles.bigButton, pressed && { transform: [{ scale: 0.93 }] }]}
-              accessibilityRole="button"
-              accessibilityLabel="ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP">
-              <PulseIcon size={40} color={colors.bg} strokeWidth={2.2} />
-              <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-                ยังไม่ตาย
-              </AppText>
-              <AppText size={14} weight="medium" color={colors.bg}>
-                แตะเพื่อยืนยัน · +10 XP
-              </AppText>
+    <TabScreenScroll contentContainerStyle={styles.content}>
+      {/* หัว: ชื่อแอป + เลเวล + streak */}
+      <View style={styles.header}>
+        <AppText size={24} weight="extrabold" style={{ letterSpacing: -0.5 }}>
+          ยังรอด
+        </AppText>
+        <View style={styles.pills}>
+          <Link href="/rank" asChild>
+            <Pressable style={styles.pill} accessibilityLabel={`เลเวล ${me.level}`}>
+              <ShieldIcon size={18} color={colors.lime} />
+              <AppText weight="semibold">Lv.{me.level}</AppText>
             </Pressable>
-          </View>
-          <AppText size={14} color={colors.textMuted} style={styles.hint}>
-            ถ้าไม่กดภายใน {me.hoursLeftToCheckIn} ชม. แก๊งจะเริ่มตามหาคุณ
-          </AppText>
+          </Link>
+          <Link href="/streak" asChild>
+            <Pressable style={styles.pill} accessibilityLabel={`Streak ${me.streak} วัน`}>
+              <FlameIcon size={18} color={colors.coral} />
+              <AppText weight="semibold">{me.streak}</AppText>
+            </Pressable>
+          </Link>
         </View>
+      </View>
 
-        {/* การ์ดแก๊ง */}
-        <Link href="/gang" asChild>
-          <Pressable style={styles.gangCard}>
-            <View style={styles.rowBetween}>
-              <AppText weight="semibold">{todayGang.name}</AppText>
-              <AppText size={14} color={colors.textMuted}>
-                {doneCount}/{todayGang.members.length} คนรอดแล้ว
-              </AppText>
-            </View>
-            <View style={styles.members}>
-              {todayGang.members.map((m) => {
-                const s = MEMBER_STYLE[m.status];
-                return (
-                  <View key={m.id} style={[styles.member, { backgroundColor: s.bg }]}>
-                    <AppText size={14} weight="semibold" color={s.fg}>{m.initial}</AppText>
-                  </View>
-                );
-              })}
-            </View>
-            <AppText size={14} color={colors.coral}>{todayGang.homeAlert}</AppText>
-          </Pressable>
-        </Link>
+      {/* วันที่ + คำถาม */}
+      <View style={{ gap: 4 }}>
+        <AppText size={14} color={colors.textMuted}>{formatThaiDay()}</AppText>
+        <AppText size={30} weight="semibold" style={{ lineHeight: 40 }}>
+          วันนี้ยังรอดอยู่ไหม?
+        </AppText>
+      </View>
 
-        {/* สร้างแก๊งใหม่ */}
-        <Link href="/gang/create" asChild>
-          <Pressable style={styles.createGang}>
-            <View style={styles.createIcon}>
-              <PlusIcon size={18} color={colors.lime} strokeWidth={2.4} />
-            </View>
-            <View style={{ flexShrink: 1 }}>
-              <AppText size={15} weight="semibold">สร้างแก๊งใหม่</AppText>
-              <AppText size={13} color={colors.textMuted}>
-                เช่น “แก๊งแม่ไม่ด่า” หรือสุ่มชื่อปั่น ๆ
-              </AppText>
-            </View>
+      {/* ปุ่มใหญ่ "ยังไม่ตาย" */}
+      <View style={styles.buttonArea}>
+        <View style={styles.halo}>
+          <Pressable
+            onPress={() => router.push('/card')}
+            style={({ pressed }) => [styles.bigButton, pressed && { transform: [{ scale: 0.93 }] }]}
+            accessibilityRole="button"
+            accessibilityLabel="ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP">
+            <PulseIcon size={40} color={colors.bg} strokeWidth={2.2} />
+            <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
+              ยังไม่ตาย
+            </AppText>
+            <AppText size={14} weight="medium" color={colors.bg}>
+              แตะเพื่อยืนยัน · +10 XP
+            </AppText>
           </Pressable>
-        </Link>
-      </ScrollView>
-    </SafeAreaView>
+        </View>
+        <AppText size={14} color={colors.textMuted} style={styles.hint}>
+          ถ้าไม่กดภายใน {me.hoursLeftToCheckIn} ชม. แก๊งจะเริ่มตามหาคุณ
+        </AppText>
+      </View>
+
+      {/* การ์ดแก๊ง */}
+      <Link href="/gang" asChild>
+        <Pressable style={styles.gangCard}>
+          <View style={styles.rowBetween}>
+            <AppText weight="semibold">{todayGang.name}</AppText>
+            <AppText size={14} color={colors.textMuted}>
+              {doneCount}/{todayGang.members.length} คนรอดแล้ว
+            </AppText>
+          </View>
+          <View style={styles.members}>
+            {todayGang.members.map((m) => {
+              const s = MEMBER_STYLE[m.status];
+              return (
+                <View key={m.id} style={[styles.member, { backgroundColor: s.bg }]}>
+                  <AppText size={14} weight="semibold" color={s.fg}>{m.initial}</AppText>
+                </View>
+              );
+            })}
+          </View>
+          <AppText size={14} color={colors.coral}>{todayGang.homeAlert}</AppText>
+        </Pressable>
+      </Link>
+
+      {/* สร้างแก๊งใหม่ */}
+      <Link href="/gang/create" asChild>
+        <Pressable style={styles.createGang}>
+          <View style={styles.createIcon}>
+            <PlusIcon size={18} color={colors.lime} strokeWidth={2.4} />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <AppText size={15} weight="semibold">สร้างแก๊งใหม่</AppText>
+            <AppText size={13} color={colors.textMuted}>
+              เช่น “แก๊งแม่ไม่ด่า” หรือสุ่มชื่อปั่น ๆ
+            </AppText>
+          </View>
+        </Pressable>
+      </Link>
+    </TabScreenScroll>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingTop: 28, paddingHorizontal: 24, paddingBottom: 12, gap: 24 },
+  content: { paddingTop: 28, paddingHorizontal: 24, gap: 24 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pills: { flexDirection: 'row', gap: 8 },
   pill: {

@@ -21,6 +21,22 @@ const TAB_LABELS: Record<string, string> = {
   profile: 'โปรไฟล์',
 };
 
+// ขนาดของแถบ: เส้นขอบ 1 + padding บน 8 + ปุ่ม 52 + padding ล่าง (อย่างน้อย 22 หรือเท่า home indicator)
+const BAR_BORDER = 1;
+const BAR_PAD_TOP = 8;
+const ITEM_HEIGHT = 52;
+const MIN_PAD_BOTTOM = 22;
+
+function bottomPadding(insetBottom: number) {
+  return Math.max(insetBottom, MIN_PAD_BOTTOM);
+}
+
+/** ความสูงจริงของ tab bar บนเครื่องนี้ — ใช้เว้นที่ด้านล่างของหน้าที่เลื่อนได้ */
+export function useTabBarHeight() {
+  const insets = useSafeAreaInsets();
+  return BAR_BORDER + BAR_PAD_TOP + ITEM_HEIGHT + bottomPadding(insets.bottom);
+}
+
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const activeName = state.routes[state.index]?.name;
@@ -49,7 +65,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const meActive = activeName === 'profile';
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 22) }]}>
+    <View style={[styles.bar, { paddingBottom: bottomPadding(insets.bottom) }]}>
       {iconTab('index', PulseIcon)}
       {iconTab('gang', GangIcon)}
 
@@ -90,17 +106,22 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
+  // ลอยทับด้านล่างเสมอ (ทุกแพลตฟอร์มเหมือนกัน) หน้าจอต้องเว้นที่ด้วย useTabBarHeight()
   bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
     backgroundColor: colors.bg,
-    borderTopWidth: 1,
+    borderTopWidth: BAR_BORDER,
     borderTopColor: '#222228',
-    paddingTop: 8,
+    paddingTop: BAR_PAD_TOP,
     paddingHorizontal: 8,
   },
   item: {
     flex: 1,
-    height: 52,
+    height: ITEM_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,

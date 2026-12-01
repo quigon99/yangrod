@@ -1,10 +1,10 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { PlusIcon, PulseIcon, RunIcon } from '@/components/icons';
+import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { gangs, type GangCategory, type Member, type MemberStatus, type PhotoSource, type RoastLevel } from '@/data/mock';
 import { colors, radius } from '@/theme';
 
@@ -34,77 +34,75 @@ export default function GangScreen() {
   const roastVerb = gang.category === 'alive' ? 'ทัก' : 'แซว';
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* หัวข้อ */}
-        <View style={{ gap: 2 }}>
-          <AppText size={26} weight="extrabold">แก๊งยังรอด</AppText>
-          <AppText size={14} color={colors.textMuted}>เช็กว่าเพื่อนยังรอดจาก... อยู่ไหม</AppText>
-        </View>
+    <TabScreenScroll contentContainerStyle={styles.content}>
+      {/* หัวข้อ */}
+      <View style={{ gap: 2 }}>
+        <AppText size={26} weight="extrabold">แก๊งยังรอด</AppText>
+        <AppText size={14} color={colors.textMuted}>เช็กว่าเพื่อนยังรอดจาก... อยู่ไหม</AppText>
+      </View>
 
-        {/* ชิปเลือกแก๊ง + ปุ่มสร้างแก๊ง */}
-        <View style={styles.chips}>
-          {gangs.map((g) => {
-            const active = g.id === gang.id;
-            const Icon = CATEGORY_ICON[g.category];
-            const fg = active ? colors.bg : colors.text;
-            return (
-              <Pressable
-                key={g.id}
-                onPress={() => setSelectedId(g.id)}
-                style={[styles.chip, active ? styles.chipOn : styles.chipOff]}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}>
-                <Icon size={16} color={fg} strokeWidth={2.2} />
-                <AppText size={14} weight={active ? 'semibold' : 'regular'} color={fg}>
-                  {g.name}
-                </AppText>
-              </Pressable>
-            );
-          })}
-          <Link href="/gang/create" asChild>
-            <Pressable style={styles.addChip} accessibilityLabel="สร้างแก๊งใหม่">
-              <PlusIcon size={18} color={colors.text} />
-            </Pressable>
-          </Link>
-        </View>
-
-        {/* กล่องมุกแซวสีส้ม */}
-        <View style={styles.roastBox}>
-          <AppText size={17} weight="semibold" style={{ lineHeight: 25 }}>
-            “{gang.roast.text}”
-          </AppText>
-          <View style={styles.rowBetween}>
+      {/* ชิปเลือกแก๊ง + ปุ่มสร้างแก๊ง */}
+      <View style={styles.chips}>
+        {gangs.map((g) => {
+          const active = g.id === gang.id;
+          const Icon = CATEGORY_ICON[g.category];
+          const fg = active ? colors.bg : colors.text;
+          return (
             <Pressable
-              style={styles.roastButton}
-              onPress={() => Alert.alert('เร็ว ๆ นี้', 'ส่งข้อความเข้า LINE จะใช้ได้ใน Milestone 4')}>
-              <AppText size={15} weight="semibold" color={colors.bg}>
-                {roastVerb}{gang.roast.targetName}ใน LINE
+              key={g.id}
+              onPress={() => setSelectedId(g.id)}
+              style={[styles.chip, active ? styles.chipOn : styles.chipOff]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}>
+              <Icon size={16} color={fg} strokeWidth={2.2} />
+              <AppText size={14} weight={active ? 'semibold' : 'regular'} color={fg}>
+                {g.name}
               </AppText>
             </Pressable>
-            <AppText size={13} color="#D9A595">โหมดมุก: {ROAST_LABEL[gang.roastLevel]}</AppText>
-          </View>
-        </View>
+          );
+        })}
+        <Link href="/gang/create" asChild>
+          <Pressable style={styles.addChip} accessibilityLabel="สร้างแก๊งใหม่">
+            <PlusIcon size={18} color={colors.text} />
+          </Pressable>
+        </Link>
+      </View>
 
-        {/* แถบความคืบหน้า */}
-        <View style={{ gap: 8 }}>
-          <View style={styles.rowBetween}>
-            <AppText size={14}>{gang.progressLabel}</AppText>
-            <AppText size={14} color={colors.textMuted}>{doneCount} จาก {total} คน</AppText>
-          </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${(doneCount / total) * 100}%` }]} />
-          </View>
+      {/* กล่องมุกแซวสีส้ม */}
+      <View style={styles.roastBox}>
+        <AppText size={17} weight="semibold" style={{ lineHeight: 25 }}>
+          “{gang.roast.text}”
+        </AppText>
+        <View style={styles.rowBetween}>
+          <Pressable
+            style={styles.roastButton}
+            onPress={() => Alert.alert('เร็ว ๆ นี้', 'ส่งข้อความเข้า LINE จะใช้ได้ใน Milestone 4')}>
+            <AppText size={15} weight="semibold" color={colors.bg}>
+              {roastVerb}{gang.roast.targetName}ใน LINE
+            </AppText>
+          </Pressable>
+          <AppText size={13} color="#D9A595">โหมดมุก: {ROAST_LABEL[gang.roastLevel]}</AppText>
         </View>
+      </View>
 
-        {/* รายชื่อสมาชิก */}
-        <View>
-          {gang.members.map((m) => (
-            <MemberRow key={m.id} member={m} />
-          ))}
+      {/* แถบความคืบหน้า */}
+      <View style={{ gap: 8 }}>
+        <View style={styles.rowBetween}>
+          <AppText size={14}>{gang.progressLabel}</AppText>
+          <AppText size={14} color={colors.textMuted}>{doneCount} จาก {total} คน</AppText>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${(doneCount / total) * 100}%` }]} />
+        </View>
+      </View>
+
+      {/* รายชื่อสมาชิก */}
+      <View>
+        {gang.members.map((m) => (
+          <MemberRow key={m.id} member={m} />
+        ))}
+      </View>
+    </TabScreenScroll>
   );
 }
 
@@ -145,8 +143,7 @@ function MemberRow({ member: m }: { member: Member }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingTop: 28, paddingHorizontal: 24, paddingBottom: 12, gap: 16 },
+  content: { paddingTop: 28, paddingHorizontal: 24, gap: 16 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 
   chips: { flexDirection: 'row', gap: 8 },
