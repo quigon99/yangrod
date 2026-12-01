@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { Link, router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -15,7 +15,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
-import { CheckMark, Sparks } from '@/components/celebration';
+import { Sparks } from '@/components/celebration';
 import { FlameIcon, PlusIcon, ShieldIcon } from '@/components/icons';
 import { Beat, EASE_IN_OUT, EASE_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
@@ -86,6 +86,49 @@ function AnimatedPulse({ size, color }: { size: number; color: string }) {
         animatedProps={animatedProps}
       />
     </Svg>
+  );
+}
+
+// ─── ติ๊ก "รอดแล้ววันนี้" ค่อย ๆ วาดจากซ้ายไปขวา + เด้ง (เล่นทุกครั้งที่กลับมาหน้าวันนี้) ────────
+// ใช้กรอบกว้าง 0 → เต็มแบบ overflow hidden แทน strokeDashoffset (animatedProps ของ svg ไม่ทำงานบนเว็บ)
+
+function DrawCheck({ size, color }: { size: number; color: string }) {
+  const motionOk = useMotionOk();
+  const draw = useSharedValue(motionOk ? 0 : 1);
+  const pop = useSharedValue(1);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!motionOk) {
+        draw.set(1);
+        return;
+      }
+      draw.set(0);
+      draw.set(withDelay(200, withTiming(1, { duration: 500, easing: EASE_OUT })));
+      pop.set(
+        withDelay(
+          650,
+          withSequence(withTiming(1.18, { duration: 140, easing: EASE_OUT }), withTiming(1, { duration: 220, easing: EASE_IN_OUT })),
+        ),
+      );
+      return () => {
+        cancelAnimation(draw);
+        cancelAnimation(pop);
+      };
+    }, [motionOk, draw, pop]),
+  );
+
+  const wipeStyle = useAnimatedStyle(() => ({ width: size * draw.get() }));
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
+
+  return (
+    <Animated.View style={[{ width: size, height: size }, popStyle]}>
+      <Animated.View style={[{ height: size, overflow: 'hidden' }, wipeStyle]}>
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -224,7 +267,19 @@ export default function TodayScreen() {
       {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ววันนี้" (จางลง) */}
       <View style={styles.buttonArea}>
         <Pop delay={250} duration={700} style={styles.buttonWrap}>
-          {!showDone && (
+          {showDone ? (
+            // รอดแล้ว: วงแหวนจาง ๆ ช้า ๆ วงเดียว (สงบกว่าตอนยังไม่กด)
+            <PulseRing
+              key="done-ring"
+              size={BUTTON_SIZE}
+              color={colors.lime}
+              delay={900}
+              period={3600}
+              maxScale={1.16}
+              startOpacity={0.16}
+              style={styles.ring}
+            />
+          ) : (
             <>
               <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
               <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
@@ -240,7 +295,8 @@ export default function TodayScreen() {
             <Beat
               key={showDone ? 'done' : 'todo'}
               delay={1100}
-              scale={showDone ? 1 : 1.035}
+              scale={showDone ? 1.015 : 1.035}
+              period={showDone ? 3600 : 2400}
               style={[styles.halo, showDone && styles.haloDone]}>
               <Pressable
                 onPress={checkIn}
@@ -251,7 +307,7 @@ export default function TodayScreen() {
                 }>
                 {showDone ? (
                   <>
-                    <CheckMark size={40} color={colors.lime} strokeWidth={2.6} />
+                    <DrawCheck size={40} color={colors.lime} />
                     <AppText size={28} weight="extrabold" color={colors.lime} style={{ lineHeight: 40 }}>
                       รอดแล้ววันนี้
                     </AppText>
