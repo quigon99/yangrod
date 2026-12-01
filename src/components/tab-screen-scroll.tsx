@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, type ScrollViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Stagger } from '@/components/motion';
 import { useTabBarSpace } from '@/components/tab-bar';
 import { colors } from '@/theme';
 
@@ -19,7 +20,8 @@ export function TabScreenScroll({ contentContainerStyle, children, ...rest }: Sc
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[contentContainerStyle, { paddingBottom: tabBarSpace + GAP_ABOVE_TAB_BAR }]}
         {...rest}>
-        {children}
+        {/* เนื้อหาแต่ละชิ้นเลื่อนขึ้นทีละส่วน ห่างกัน 60ms (ปิดเองเมื่อเปิด Reduce Motion) */}
+        <Stagger>{children}</Stagger>
       </ScrollView>
     </SafeAreaView>
   );

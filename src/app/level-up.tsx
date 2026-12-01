@@ -1,4 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
@@ -33,6 +35,11 @@ function goOn() {
 export default function LevelUpScreen() {
   const { width } = useWindowDimensions();
   const { fromLevel, toLevel, rewards } = levelUpMock;
+
+  // สั่นแบบ "สำเร็จ" ครั้งเดียวตอนเปิดหน้าเลเวลอัป (animation ของหน้านี้ทำใน M2-5)
+  useEffect(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, []);
 
   return (
     <View style={styles.root}>

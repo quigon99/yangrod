@@ -3,11 +3,19 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { GangIcon, PlusIcon, PulseIcon, ShieldIcon } from '@/components/icons';
+import { Beat, EASE_OUT } from '@/components/motion';
 import { me } from '@/data/mock';
 import { colors } from '@/theme';
 
@@ -29,6 +37,26 @@ const PILL_HEIGHT = 44;
 // ลำดับช่อง (ช่องที่ 2 คือปุ่ม +)
 const SLOTS = ['index', 'gang', 'plus', 'rank', 'profile'] as const;
 const TAB_LABELS: Record<string, string> = { index: 'วันนี้', gang: 'แก๊ง', rank: 'แรงก์', profile: 'โปรไฟล์' };
+
+/** ไอคอนเด้งตอนแท็บนี้ถูกเลือก: 0.6 → 1.18 → 1 (keyframe "pop" ของ TabBar.dc.html) */
+function ActivePop({ active, children }: { active: boolean; children: React.ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    if (!active || reduceMotion) return;
+    scale.set(
+      withSequence(
+        withTiming(0.6, { duration: 0 }),
+        withTiming(1.18, { duration: 315, easing: EASE_OUT }),
+        withTiming(1, { duration: 135, easing: EASE_OUT }),
+      ),
+    );
+  }, [active, reduceMotion, scale]);
+
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
 
 /** ระยะจากขอบล่างจอถึงใต้แคปซูล */
 function barBottom(insetBottom: number) {
@@ -89,7 +117,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         accessibilityRole="tab"
         accessibilityLabel={TAB_LABELS[name]}
         accessibilityState={{ selected: active }}>
-        <Icon size={26} color={active ? ON : OFF} strokeWidth={active ? 2.4 : 1.8} />
+        <ActivePop active={active}>
+          <Icon size={26} color={active ? ON : OFF} strokeWidth={active ? 2.4 : 1.8} />
+        </ActivePop>
       </Pressable>
     );
   };
@@ -115,9 +145,10 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             style={styles.slot}
             accessibilityRole="button"
             accessibilityLabel="กดรอดและทำการ์ด">
-            <View style={styles.plus}>
+            {/* ปุ่ม + เต้นเบา ๆ (keyframe "beat" 1.06) */}
+            <Beat scale={1.06} style={styles.plus}>
               <PlusIcon size={22} color={colors.bg} strokeWidth={2.6} />
-            </View>
+            </Beat>
           </Pressable>
 
           {iconTab('rank', ShieldIcon)}
@@ -128,7 +159,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             accessibilityRole="tab"
             accessibilityLabel={TAB_LABELS.profile}
             accessibilityState={{ selected: meActive }}>
-            <View>
+            <ActivePop active={meActive}>
               <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
                 <AppText size={12} weight="semibold">{me.initial}</AppText>
               </View>
@@ -139,7 +170,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                   </AppText>
                 </View>
               )}
-            </View>
+            </ActivePop>
           </Pressable>
         </View>
       </View>

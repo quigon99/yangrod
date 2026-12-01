@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { CARD_RATIO, DayCard } from '@/components/day-card';
 import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
+import { Rise } from '@/components/motion';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
 import { me } from '@/data/mock';
 import { pickCardPhoto, type PhotoSource } from '@/lib/pick-photo';
@@ -97,18 +98,18 @@ export default function CardScreen() {
     <SafeAreaView style={styles.safe} edges={Platform.OS === 'ios' ? ['bottom'] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {/* หัว: ปุ่มกลับ + ชื่อหน้า */}
-        <View style={styles.header}>
+        <Rise index={0} style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
             <ChevronLeftIcon size={22} color={colors.text} />
           </Pressable>
           <AppText weight="semibold">รอดแล้ว! แต่งการ์ดวันนี้</AppText>
           <View style={{ width: 44 }} />
-        </View>
+        </Rise>
 
         {/* การ์ด + ปุ่มเลือกรูป + ช่องพิมพ์ — วัดพื้นที่ทั้งก้อนเพื่อขยายการ์ดให้เต็มที่ */}
         <View style={styles.editor} onLayout={(e) => setArea(e.nativeEvent.layout)}>
           {cardWidth > 0 && (
-            <View style={styles.cardWrap}>
+            <Rise index={1} style={styles.cardWrap}>
               <DayCard
                 width={cardWidth}
                 line={line}
@@ -117,11 +118,11 @@ export default function CardScreen() {
                 handle={me.handle}
                 photoUri={showPhoto ? photoUri : null}
               />
-            </View>
+            </Rise>
           )}
 
           {/* เลือกพื้นหลัง */}
-          <View style={styles.sourceRow}>
+          <Rise index={2} style={styles.sourceRow}>
             <SourceButton
               label="ถ่ายรูป"
               disabled={picking}
@@ -135,10 +136,10 @@ export default function CardScreen() {
               icon={<AlbumIcon size={18} color={colors.text} />}
             />
             <SourceButton label="พื้นสี" onPress={() => setShowPhoto(false)} icon={<View style={styles.swatch} />} />
-          </View>
+          </Rise>
 
           {/* พิมพ์ข้อความเอง + สุ่ม */}
-          <View style={styles.inputRow}>
+          <Rise index={3} style={styles.inputRow}>
             <TextInput
               value={text}
               onChangeText={setText}
@@ -152,12 +153,12 @@ export default function CardScreen() {
             <Pressable onPress={shuffle} style={styles.shuffleButton} accessibilityRole="button" accessibilityLabel="สุ่มข้อความ">
               <ShuffleIcon size={20} color={colors.lime} />
             </Pressable>
-          </View>
+          </Rise>
         </View>
 
         {/* แชร์ (ซ่อนตอนคีย์บอร์ดเปิด เพื่อให้เห็นการ์ดชัด ๆ) */}
         {!keyboardVisible && (
-          <View style={{ gap: 10 }}>
+          <Rise index={4} style={{ gap: 10 }}>
             <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
               แชร์ให้โลกรู้ว่ายังรอด
             </AppText>
@@ -177,7 +178,7 @@ export default function CardScreen() {
                 <AppText size={12}>บันทึกรูป</AppText>
               </Pressable>
             </View>
-          </View>
+          </Rise>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>

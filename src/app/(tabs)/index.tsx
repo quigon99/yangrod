@@ -1,14 +1,32 @@
+import * as Haptics from 'expo-haptics';
 import { Link, router } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedProps,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
-import { FlameIcon, PlusIcon, PulseIcon, ShieldIcon } from '@/components/icons';
+import { FlameIcon, PlusIcon, ShieldIcon } from '@/components/icons';
+import { Beat, EASE_IN_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { me, todayGang, type MemberStatus } from '@/data/mock';
 import { colors, radius } from '@/theme';
 import { formatThaiDay } from '@/utils/thai-date';
 
-// หน้า "วันนี้" ตาม design/Main.dc.html (ยังไม่มี animation — ทำใน M2)
+// หน้า "วันนี้" ตาม design/Main.dc.html
+// animation: เนื้อหาเลื่อนขึ้นทีละส่วน (TabScreenScroll), ปุ่มเด้งเข้า + เต้นช้า ๆ + วงแหวนกระจาย,
+// เส้นชีพจรวาดวน, ไฟ streak กระพริบ, รูปเพื่อนเด้งเข้าทีละคน — ปิดทั้งหมดเมื่อเปิด Reduce Motion
+
+const BUTTON_SIZE = 232;
+const HALO = 14; // วงจางรอบปุ่ม (box-shadow 14px ใน design)
 
 const MEMBER_STYLE: Record<MemberStatus, { bg: string; fg: string }> = {
   done: { bg: colors.lime, fg: colors.bg },
@@ -16,8 +34,65 @@ const MEMBER_STYLE: Record<MemberStatus, { bg: string; fg: string }> = {
   missing: { bg: '#3A201A', fg: colors.coral },
 };
 
+// ─── เส้นชีพจรที่วาดวน (keyframe "ecg") ────────────────────
+
+const PULSE_PATH = 'M3 12h4l2-5 4 10 2-5h6';
+const PULSE_DASH = 34; // ยาวพอ ๆ กับเส้น — offset 34 = ซ่อน, 0 = เห็นเต็ม, -34 = ซ่อนอีกด้าน
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+function AnimatedPulse({ size, color }: { size: number; color: string }) {
+  const motionOk = useMotionOk();
+  const offset = useSharedValue(0);
+
+  useEffect(() => {
+    if (!motionOk) {
+      offset.set(0);
+      return;
+    }
+    // รอบละ 2.4s: วาดเข้า (55%) แล้ววาดออก (45%) เริ่มหลังปุ่มเด้งเสร็จ 1.1s
+    offset.set(
+      withDelay(
+        1100,
+        withRepeat(
+          withSequence(
+            withTiming(PULSE_DASH, { duration: 0 }),
+            withTiming(0, { duration: 1320, easing: EASE_IN_OUT }),
+            withTiming(-PULSE_DASH, { duration: 1080, easing: EASE_IN_OUT }),
+          ),
+          -1,
+        ),
+      ),
+    );
+    return () => cancelAnimation(offset);
+  }, [motionOk, offset]);
+
+  const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: offset.get() }));
+
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <AnimatedPath
+        d={PULSE_PATH}
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={motionOk ? PULSE_DASH : undefined}
+        animatedProps={animatedProps}
+      />
+    </Svg>
+  );
+}
+
+// ─── หน้าจอ ───────────────────────────────────────────
+
 export default function TodayScreen() {
   const doneCount = todayGang.members.filter((m) => m.status === 'done').length;
+
+  const checkIn = () => {
+    // สั่นแบบ "สำเร็จ" ตอนกดรอด (M2-2 จะบันทึกเช็กอินจริงก่อนไปหน้าการ์ด)
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    router.push('/card');
+  };
 
   return (
     <TabScreenScroll contentContainerStyle={styles.content}>
@@ -35,7 +110,9 @@ export default function TodayScreen() {
           </Link>
           <Link href="/profile/streak" asChild>
             <Pressable style={styles.pill} accessibilityLabel={`Streak ${me.streak} วัน`}>
-              <FlameIcon size={18} color={colors.coral} />
+              <Flicker>
+                <FlameIcon size={18} color={colors.coral} />
+              </Flicker>
               <AppText weight="semibold">{me.streak}</AppText>
             </Pressable>
           </Link>
@@ -50,26 +127,32 @@ export default function TodayScreen() {
         </AppText>
       </View>
 
-      {/* ปุ่มใหญ่ "ยังไม่ตาย" */}
+      {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง */}
       <View style={styles.buttonArea}>
-        <View style={styles.halo}>
-          <Pressable
-            onPress={() => router.push('/card')}
-            style={({ pressed }) => [styles.bigButton, pressed && { transform: [{ scale: 0.93 }] }]}
-            accessibilityRole="button"
-            accessibilityLabel="ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP">
-            <PulseIcon size={40} color={colors.bg} strokeWidth={2.2} />
-            <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-              ยังไม่ตาย
-            </AppText>
-            <AppText size={14} weight="medium" color={colors.bg}>
-              แตะเพื่อยืนยัน · +10 XP
-            </AppText>
-          </Pressable>
-        </View>
-        <AppText size={14} color={colors.textMuted} style={styles.hint}>
-          ถ้าไม่กดภายใน {me.hoursLeftToCheckIn} ชม. แก๊งจะเริ่มตามหาคุณ
-        </AppText>
+        <Pop delay={250} duration={700} style={styles.buttonWrap}>
+          <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
+          <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
+          <Beat delay={1100} style={styles.halo}>
+            <Pressable
+              onPress={checkIn}
+              style={({ pressed }) => [styles.bigButton, pressed && { transform: [{ scale: 0.93 }] }]}
+              accessibilityRole="button"
+              accessibilityLabel="ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP">
+              <AnimatedPulse size={40} color={colors.bg} />
+              <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
+                ยังไม่ตาย
+              </AppText>
+              <AppText size={14} weight="medium" color={colors.bg}>
+                แตะเพื่อยืนยัน · +10 XP
+              </AppText>
+            </Pressable>
+          </Beat>
+        </Pop>
+        <Rise delay={430}>
+          <AppText size={14} color={colors.textMuted} style={styles.hint}>
+            ถ้าไม่กดภายใน {me.hoursLeftToCheckIn} ชม. แก๊งจะเริ่มตามหาคุณ
+          </AppText>
+        </Rise>
       </View>
 
       {/* การ์ดแก๊ง */}
@@ -82,12 +165,12 @@ export default function TodayScreen() {
             </AppText>
           </View>
           <View style={styles.members}>
-            {todayGang.members.map((m) => {
+            {todayGang.members.map((m, i) => {
               const s = MEMBER_STYLE[m.status];
               return (
-                <View key={m.id} style={[styles.member, { backgroundColor: s.bg }]}>
+                <Pop key={m.id} delay={600 + i * 70} style={[styles.member, { backgroundColor: s.bg }]}>
                   <AppText size={14} weight="semibold" color={s.fg}>{m.initial}</AppText>
-                </View>
+                </Pop>
               );
             })}
           </View>
@@ -129,20 +212,28 @@ const styles = StyleSheet.create({
   },
   // วง halo กินที่ 14px รอบปุ่มแล้ว จึงลด padding/ระยะห่างลงให้เท่ากับ design
   buttonArea: { alignItems: 'center', gap: 18, paddingBottom: 12 },
-  // วงจาง ๆ รอบปุ่ม (box-shadow 14px ใน design)
-  halo: {
+  buttonWrap: {
     marginTop: -2, // วงจางยื่นเกินปุ่ม 14 แต่ใน design ไม่กินที่ → ปุ่มอยู่ห่างขอบบน 12 พอดี
-    width: 260,
-    height: 260,
-    borderRadius: 130,
+    width: BUTTON_SIZE + HALO * 2,
+    height: BUTTON_SIZE + HALO * 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // วงแหวนกระจายอยู่หลังปุ่ม ขนาดเท่าปุ่ม
+  ring: { top: HALO, left: HALO },
+  // วงจาง ๆ รอบปุ่ม (box-shadow 14px ใน design) — เต้นไปพร้อมปุ่ม
+  halo: {
+    width: BUTTON_SIZE + HALO * 2,
+    height: BUTTON_SIZE + HALO * 2,
+    borderRadius: (BUTTON_SIZE + HALO * 2) / 2,
     backgroundColor: 'rgba(198,244,50,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   bigButton: {
-    width: 232,
-    height: 232,
-    borderRadius: 116,
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
     backgroundColor: colors.lime,
     alignItems: 'center',
     justifyContent: 'center',

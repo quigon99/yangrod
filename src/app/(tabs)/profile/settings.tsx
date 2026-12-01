@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { ChevronRightIcon } from '@/components/icons';
+import { Stagger } from '@/components/motion';
 import { useTabBarSpace } from '@/components/tab-bar';
 import { defaultSettings } from '@/data/mock';
 import { colors, radius } from '@/theme';
@@ -98,6 +99,8 @@ export default function SettingsScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace + 16 }]}>
+        {/* แต่ละกลุ่มเลื่อนขึ้นทีละส่วน */}
+        <Stagger>
         {/* กล่อง Pro */}
         <View style={styles.proBox}>
           <View style={{ flex: 1 }}>
@@ -159,6 +162,7 @@ export default function SettingsScreen() {
           </Pressable>
           <AppText size={12} color="#6E6E76">ยังรอด เวอร์ชัน {APP_VERSION}</AppText>
         </View>
+        </Stagger>
       </ScrollView>
     </SafeAreaView>
   );

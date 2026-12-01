@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { CATEGORY_ICON, roastLevelName } from '@/components/category-icon';
 import { ChevronLeftIcon, DiceIcon, LockIcon, PulseIcon } from '@/components/icons';
+import { Rise } from '@/components/motion';
 import {
   effectiveRoastLevel,
   fillRoast,
@@ -74,15 +75,15 @@ export default function CreateGangScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled">
         {/* หัว */}
-        <View style={styles.header}>
+        <Rise index={0} style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
             <ChevronLeftIcon size={22} color={colors.text} />
           </Pressable>
           <AppText size={20} weight="bold">สร้างแก๊งใหม่</AppText>
-        </View>
+        </Rise>
 
         {/* การ์ดตัวอย่าง: ชื่อแก๊งแก้ได้ */}
-        <View style={styles.previewCard}>
+        <Rise index={1} style={styles.previewCard}>
           <View style={styles.rowBetween}>
             <AppText size={12} weight="semibold" color={colors.lime} style={{ letterSpacing: 0.5 }}>
               ชื่อแก๊ง
@@ -110,10 +111,10 @@ export default function CreateGangScreen() {
             <Tag text={`มุกระดับ${roastLevelName(shownLevel)}`} />
             <Tag text={`แซวเมื่อหายไป ${MISSING_DAYS} วัน`} />
           </View>
-        </View>
+        </Rise>
 
         {/* หมวด */}
-        <View style={[styles.section, { marginTop: 26 }]}>
+        <Rise index={2} style={[styles.section, { marginTop: 26 }]}>
           <AppText weight="semibold">ยังรอดจากอะไร?</AppText>
           <View style={styles.categoryRow}>
             {freeCategories.map((c) => {
@@ -143,10 +144,10 @@ export default function CreateGangScreen() {
               <AppText size={13} weight="bold" color={colors.bg}>Pro ฿99</AppText>
             </View>
           </Pressable>
-        </View>
+        </Rise>
 
         {/* ระดับมุก */}
-        <View style={[styles.section, { marginTop: 26 }]}>
+        <Rise index={3} style={[styles.section, { marginTop: 26 }]}>
           <AppText weight="semibold">ความแรงของมุกแซว</AppText>
           <View style={styles.segment}>
             {roastLevels.map((l) => {
@@ -187,10 +188,11 @@ export default function CreateGangScreen() {
               <AppText size={15} style={{ lineHeight: 22 }}>{roast}</AppText>
             </View>
           </View>
-        </View>
+        </Rise>
 
         {/* ปุ่มหลัก: ชิดล่างเมื่อจอสูง (margin-top: auto ใน design) */}
         <View style={styles.spacer} />
+        <Rise index={4}>
         <Pressable
           onPress={create}
           disabled={!canCreate}
@@ -199,6 +201,7 @@ export default function CreateGangScreen() {
           accessibilityState={{ disabled: !canCreate }}>
           <AppText size={17} weight="bold" color={colors.bg}>สร้างแก๊งแล้วชวนเพื่อน</AppText>
         </Pressable>
+        </Rise>
       </ScrollView>
     </SafeAreaView>
   );

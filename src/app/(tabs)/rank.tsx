@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
+import { GrowBar } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { me, weeklyBoards, type BoardEntry } from '@/data/mock';
 import { getRank, RANK_TIERS, tierRangeLabel, XP_RULES, xpToNextLevel } from '@/lib/game';
@@ -65,7 +66,8 @@ export default function RankScreen() {
           </View>
           <View style={{ gap: 6 }}>
             <View style={styles.xpTrack}>
-              <View style={[styles.xpFill, { width: `${progress * 100}%` }]} />
+              {/* XP bar วิ่งจาก 0 (keyframe "grow") */}
+              <GrowBar fraction={progress} style={styles.xpFill} />
             </View>
             <View style={styles.rowBetween}>
               <AppText size={13} color={colors.textMuted}>{me.xpInLevel} / {xpNeeded} XP</AppText>

@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
 import { PulseIcon } from '@/components/icons';
+import { Pop, Rise } from '@/components/motion';
 import type { AuthProvider } from '@/lib/auth-providers';
 import { colors, radius } from '@/theme';
 
@@ -34,23 +35,24 @@ export default function SignupScreen() {
         {/* โลโก้ + ชื่อแอป */}
         <View style={styles.hero}>
           {/* วงแหวนจางไม่กินพื้นที่ layout (เหมือน box-shadow) → margin ติดลบเท่าความหนาวงแหวน */}
-          <View style={styles.haloOuter}>
+          {/* โลโก้เด้งเข้า (pop) ตาม design */}
+          <Pop style={styles.haloOuter}>
             <View style={styles.haloInner}>
               <View style={styles.logo}>
                 <PulseIcon size={72} color={colors.bg} strokeWidth={2.2} />
               </View>
             </View>
-          </View>
-          <View style={styles.titleBlock}>
+          </Pop>
+          <Rise index={1} style={styles.titleBlock}>
             <AppText size={44} weight="extrabold" style={styles.appName}>ยังรอด</AppText>
             <AppText size={17} color="#D4D4D0" style={styles.tagline}>
               {'แก๊งที่คอยเช็กว่าเพื่อนยังรอด\nจากวิ่ง ตื่นเช้า หรือชีวิตวันจันทร์'}
             </AppText>
-          </View>
+          </Rise>
         </View>
 
         {/* ปุ่มล็อกอิน */}
-        <View style={styles.buttons}>
+        <Rise index={2} style={styles.buttons}>
           <Pressable onPress={() => continueWith('line')} style={[styles.button, { backgroundColor: colors.line }]} accessibilityRole="button">
             <View style={styles.lineMark}>
               <AppText size={9} weight="extrabold" color={colors.line}>LINE</AppText>
@@ -89,7 +91,7 @@ export default function SignupScreen() {
               นโยบายความเป็นส่วนตัว
             </AppText>
           </AppText>
-        </View>
+        </Rise>
       </ScrollView>
     </SafeAreaView>
   );

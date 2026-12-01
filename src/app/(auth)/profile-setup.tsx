@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { Checkbox } from '@/components/checkbox';
+import { Rise, Stagger } from '@/components/motion';
 import { defaultSettings, me } from '@/data/mock';
 import { AUTH_PROVIDERS, isAuthProvider } from '@/lib/auth-providers';
 import { colors, fonts, radius } from '@/theme';
@@ -38,6 +39,8 @@ export default function ProfileSetupScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {/* เนื้อหาเลื่อนขึ้นทีละส่วน (ช่องว่าง spacer อยู่นอก Stagger เพราะต้องยืดได้) */}
+        <Stagger>
         {/* หัว */}
         <View style={styles.rowBetween}>
           <BackButton fallback="/signup" />
@@ -121,10 +124,11 @@ export default function ProfileSetupScreen() {
             </AppText>
           </AppText>
         </Pressable>
+        </Stagger>
 
         {/* ปุ่มหลัก (ชิดล่างเมื่อจอสูง) */}
         <View style={styles.spacer} />
-        <View style={{ gap: 10 }}>
+        <Rise index={6} style={{ gap: 10 }}>
           <Pressable
             onPress={start}
             disabled={!canStart}
@@ -140,7 +144,7 @@ export default function ProfileSetupScreen() {
             accessibilityRole="button">
             <AppText size={14} color={colors.lime}>มีโค้ดชวนจากเพื่อน? เข้าแก๊งเลย</AppText>
           </Pressable>
-        </View>
+        </Rise>
       </ScrollView>
     </SafeAreaView>
   );

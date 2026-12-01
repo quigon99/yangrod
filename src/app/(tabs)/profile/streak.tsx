@@ -3,6 +3,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BadgeGrid } from '@/components/badge-grid';
+import { Flicker } from '@/components/motion';
 import { ChevronLeftIcon, FlameIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { badges, featuredPack, me } from '@/data/mock';
@@ -41,7 +42,9 @@ export default function StreakScreen() {
       {/* การ์ด streak */}
       <View style={styles.streakCard}>
         <View style={styles.streakHeader}>
-          <FlameIcon size={52} color={colors.coral} strokeWidth={1.8} />
+          <Flicker>
+            <FlameIcon size={52} color={colors.coral} strokeWidth={1.8} />
+          </Flicker>
           <View style={{ flex: 1 }}>
             <AppText size={40} weight="extrabold" style={{ lineHeight: 50 }}>{me.streak} วัน</AppText>
             <AppText size={14} color={colors.textMuted}>
