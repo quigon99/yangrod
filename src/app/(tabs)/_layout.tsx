@@ -1,7 +1,7 @@
 import { TopTabs } from 'expo-router/js-top-tabs';
 import { getFocusedRouteNameFromRoute } from 'expo-router/react-navigation';
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { Dimensions, Platform, View, type ViewStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { TabBar } from '@/components/tab-bar';
@@ -11,6 +11,16 @@ import { colors } from '@/theme';
 // ใช้ TopTabs ของ expo-router เอง (expo-router SDK 58 รวม react-navigation ไว้ข้างในแล้ว —
 // ห้ามติดตั้ง @react-navigation/* แยก เพราะจะมี navigation context 2 ชุดชนกัน)
 // แถบอยู่ด้านล่างและเป็นแถบลอยของเราเอง (components/tab-bar.tsx)
+
+/**
+ * ความกว้างของแต่ละหน้า (page) ต้องมาจากแหล่งเดียวกับระยะเลื่อนของ pager
+ * - pager-view 9 บน iOS (SwiftUI) วางหน้าและ snap ตามความกว้าง native ของ pager เอง
+ * - react-native-tab-view ใส่ `width: layout.width` ที่วัดจาก JS onLayout แยกต่างหาก (เริ่มที่ 0)
+ *   ถ้าสองค่านี้ไม่ตรงกัน หน้าจะเลื่อนเลยแล้วค้าง (หน้าแก๊งเบี้ยวซ้าย ~75pt บน iPhone 16 Pro Max)
+ * → บนมือถือให้หน้ากว้าง 100% ของกล่อง absoluteFill ที่ pager-view ห่อไว้ (= ขนาด native ของ pager พอดี)
+ *   เว็บไม่ใช้ เพราะ pager บนเว็บวางทุกหน้าเรียงแถวในกล่องเดียว 100% จะกลายเป็นกว้างทั้งแถว
+ */
+const NATIVE_PAGE_WIDTH: ViewStyle = Platform.OS === 'web' ? {} : { width: '100%' };
 
 /** หน้าว่างสีพื้นระหว่างที่หน้า lazy ยังไม่ render — กันจอขาววาบ */
 function LazyPlaceholder() {
@@ -43,11 +53,13 @@ export default function TabsLayout() {
     <TopTabs
       tabBarPosition="bottom"
       tabBar={(props) => <TabBar {...props} />}
+      // ให้หน้ามีความกว้างที่ถูกตั้งแต่ render แรก (ไม่ต้องรอ onLayout จาก 0)
+      initialLayout={{ width: Dimensions.get('window').width, height: Dimensions.get('window').height }}
       style={{ backgroundColor: colors.bg }}
       screenOptions={{
         lazy: true,
         lazyPlaceholder: LazyPlaceholder,
-        sceneStyle: { backgroundColor: colors.bg },
+        sceneStyle: [{ backgroundColor: colors.bg }, NATIVE_PAGE_WIDTH],
         // แตะแท็บ = เลื่อนหน้าแบบ animate · เปิด Reduce Motion = สลับทันที (แต่ยังปัดได้)
         animationEnabled: !reduceMotion,
       }}>
