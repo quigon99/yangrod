@@ -118,7 +118,7 @@ blocks(user_id, blocked_user_id)
 - มุกห้ามเกี่ยวกับการทำร้ายตัวเอง ความรุนแรง เชื้อชาติ รูปร่างหน้าตา
 
 ## Roadmap
-- [ ] **M1 UI ทั้งหมด (ข้อมูลจำลอง)**: theme, ฟอนต์ Prompt, tab bar 5 ปุ่ม, ทุกหน้าตาม design, navigation ครบ
+- [x] **M1 UI ทั้งหมด (ข้อมูลจำลอง)**: theme, ฟอนต์ Prompt, tab bar 5 ปุ่ม, ทุกหน้าตาม design, navigation ครบ (ตรวจรวม M1-9 แล้ว)
 - [ ] **M2 ลอจิกในเครื่อง**: กดรอด, streak, XP/level/rank, การ์ด (เลือกรูป, พิมพ์ข้อความ, สุ่มมุก, แปลงเป็นรูป, แชร์), animation + haptics
 - [ ] **M3 Supabase**: auth (Apple + Google ก่อน, LINE ทีหลัง), profiles, PDPA consent, ลบบัญชี
 - [ ] **M4 แก๊ง**: สร้าง/ชวนด้วยลิงก์-โค้ด, สถานะสมาชิก, มุกแซวอัตโนมัติ, push notification

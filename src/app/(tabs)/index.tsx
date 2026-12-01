@@ -104,7 +104,7 @@ export default function TodayScreen() {
           <View style={{ flexShrink: 1 }}>
             <AppText size={15} weight="semibold">สร้างแก๊งใหม่</AppText>
             <AppText size={13} color={colors.textMuted}>
-              เช่น “แก๊งแม่ไม่ด่า” หรือสุ่มชื่อปั่น ๆ
+              {'เช่น "แก๊งแม่ไม่ด่า" หรือสุ่มชื่อปั่น ๆ'}
             </AppText>
           </View>
         </Pressable>
@@ -131,6 +131,7 @@ const styles = StyleSheet.create({
   buttonArea: { alignItems: 'center', gap: 18, paddingBottom: 12 },
   // วงจาง ๆ รอบปุ่ม (box-shadow 14px ใน design)
   halo: {
+    marginTop: -2, // วงจางยื่นเกินปุ่ม 14 แต่ใน design ไม่กินที่ → ปุ่มอยู่ห่างขอบบน 12 พอดี
     width: 260,
     height: 260,
     borderRadius: 130,

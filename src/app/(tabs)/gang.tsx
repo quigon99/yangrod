@@ -70,7 +70,7 @@ export default function GangScreen() {
       {/* กล่องมุกแซวสีส้ม */}
       <View style={styles.roastBox}>
         <AppText size={17} weight="semibold" style={{ lineHeight: 25 }}>
-          “{gang.roast.text}”
+          {`"${gang.roast.text}"`}
         </AppText>
         <View style={styles.rowBetween}>
           <Pressable
