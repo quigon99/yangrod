@@ -137,3 +137,6 @@ blocks(user_id, blocked_user_id)
 - [ ] **M5 เกม**: อันดับรายสัปดาห์, badge, หน้าเลเวลอัป, ป้าย UP
 - [ ] **M6 ทำเงิน**: RevenueCat (Pro ฿99, ชุดมุก ฿29), กู้คืนการซื้อ, ลายน้ำ
 - [ ] **M7 ปล่อย**: EAS Build → TestFlight → ส่งรีวิว App Store · Google Play closed test 12 คน 14 วัน
+
+## ค้างไว้ทำทีหลัง
+- [ ] **(ทำตอน M3 deep link)** โหมดฉลองหน้าสะสมตอนนี้รับผลกดรอดผ่าน URL params (`/profile/streak?celebrate=1&...` — `lib/celebration.ts`) → เปลี่ยนเป็น `pendingCelebration` ใน store ที่ `checkIn` เป็นคนตั้ง แล้วหน้าสะสมอ่านแล้วล้างทิ้ง (ใช้ได้ครั้งเดียว) **ไม่รับค่าจาก URL** (กันลิงก์ปลอมเปิดหน้าฉลอง/LevelUp)
