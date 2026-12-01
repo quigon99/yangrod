@@ -19,6 +19,7 @@
 ## Stack
 - Expo (SDK 58) + React Native + **TypeScript** + Expo Router (หน้าจออยู่ใน `src/app/`)
 - Animation: `react-native-reanimated` · Haptics: `expo-haptics`
+  - **โปรเจกต์เปิด React Compiler ไว้** (`app.json` → `experiments.reactCompiler`): ทุกที่ที่ใช้ Reanimated shared value ต้องใช้ `.get()` / `.set()` เท่านั้น **ห้ามใช้ `.value`** (ทั้งอ่านและเขียน ทั้งใน component, `useEffect` และใน `useAnimatedStyle`/worklet) — ใช้ `.value` แล้ว animation จะไม่ทำงานแบบเงียบ ๆ ไม่มี error
 - การ์ด: `expo-image-picker`, `react-native-view-shot`, `expo-sharing`
 - Backend (เริ่ม Milestone 3): **Supabase** (Auth, Postgres + RLS, Edge Functions, Cron)
 - Push: `expo-notifications`
