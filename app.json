@@ -40,6 +40,15 @@
           "photosPermission": "ยังรอดขอเข้าถึงรูปภาพ เพื่อให้คุณเลือกรูปมาใส่การ์ด \"วันนี้ฉันยังรอด\"",
           "microphonePermission": false
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "ยังรอดขอเข้าถึงรูปภาพ เพื่อเซฟการ์ด \"วันนี้ฉันยังรอด\" ของคุณ",
+          "savePhotosPermission": "ยังรอดขอเพิ่มรูปลงอัลบั้ม เพื่อเซฟการ์ดไว้แชร์ใน TikTok/IG",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "experiments": {

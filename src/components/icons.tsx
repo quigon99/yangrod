@@ -173,6 +173,16 @@ export function DownloadIcon(p: IconProps) {
   );
 }
 
+/** โน้ตดนตรีแบบ TikTok — ปุ่มแชร์ไป TikTok */
+export function TikTokIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M14 3v11.5a4 4 0 1 1-4-4" />
+      <Path d="M14 3c.4 2.6 2.4 4.6 5 5" />
+    </Base>
+  );
+}
+
 /** เครื่องหมายบวก */
 export function PlusIcon(p: IconProps) {
   return (

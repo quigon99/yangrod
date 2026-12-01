@@ -1,5 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Keyboard,
@@ -15,21 +16,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { CARD_RATIO, DayCard } from '@/components/day-card';
-import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
+import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon, TikTokIcon } from '@/components/icons';
 import { Rise } from '@/components/motion';
+import { ShareCanvas, type ShareCanvasHandle } from '@/components/share-canvas';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
 import { useAppStore, useStreakToday } from '@/store/app-store';
 import { pickCardPhoto, type PhotoSource } from '@/lib/pick-photo';
+import { openShareSheet, saveToAlbum } from '@/lib/share-actions';
 import { colors, fonts } from '@/theme';
 
 // หน้าแต่งการ์ด (modal ไม่มี tab bar) ตาม design/Card.dc.html
 // ต้องพอดีจอโดยไม่เลื่อน: การ์ดย่อตามพื้นที่ที่เหลือ (สูงสุด 300×480)
 
-const SHARES = [
-  { key: 'ig', mark: 'IG', label: 'IG Story' },
-  { key: 'tiktok', mark: 'TT', label: 'TikTok' },
-  { key: 'line', mark: 'LINE', label: 'LINE' },
-] as const;
 
 // ความสูงของส่วนใต้การ์ดในก้อน editor — ใช้คำนวณว่าการ์ดสูงได้เท่าไร
 const EDITOR_GAP = 14;
@@ -38,7 +36,7 @@ const INPUT_HEIGHT = 48;
 const CONTROLS_HEIGHT = SOURCE_ROW_HEIGHT + INPUT_HEIGHT + EDITOR_GAP * 2;
 
 function comingSoon() {
-  Alert.alert('เร็ว ๆ นี้', 'แชร์และบันทึกรูปจะใช้ได้จริงใน Milestone 2');
+  Alert.alert('เร็ว ๆ นี้', 'แชร์ไป IG Story และ LINE กำลังจะมา ตอนนี้กด TikTok หรือเซฟลงอัลบั้มได้ก่อน');
 }
 
 function useKeyboardVisible() {
@@ -67,6 +65,10 @@ export default function CardScreen() {
   const profile = useAppStore((s) => s.profile);
   const streakDays = useStreakToday();
 
+  // ภาพแชร์: ถ่ายจากผืนวาดที่ซ่อนไว้ (ShareCanvas) — busy กันกดซ้ำระหว่างถ่าย/เปิด share sheet
+  const canvas = useRef<ShareCanvasHandle>(null);
+  const [busy, setBusy] = useState(false);
+
   const typed = text.trim();
   const line = typed || cardLines[lineIndex % cardLines.length];
 
@@ -87,6 +89,43 @@ export default function CardScreen() {
       }
     } finally {
       setPicking(false);
+    }
+  };
+
+  // TikTok: ภาพ 9:16 → share sheet ของระบบ ให้ผู้ใช้เลือก TikTok เอง (ยังไม่ใช้ TikTok SDK — v1.1)
+  const shareTikTok = async () => {
+    if (busy || !canvas.current) return;
+    setBusy(true);
+    try {
+      const uri = await canvas.current.renderShareImage('9:16');
+      const opened = await openShareSheet(uri, 'แชร์การ์ดไป TikTok');
+      if (!opened) {
+        Alert.alert('เปิดหน้าแชร์ไม่ได้', 'กด "เซฟลงอัลบั้ม" แล้วเปิด TikTok เลือกรูปจากอัลบั้มแทนได้เลย');
+      }
+    } catch {
+      Alert.alert('แชร์ไม่สำเร็จ', 'ลองใหม่อีกครั้ง หรือกด "เซฟลงอัลบั้ม" แทน');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ปุ่มสำรอง: เซฟภาพ 9:16 ลงอัลบั้ม (ขอสิทธิ์ตอนกดเท่านั้น)
+  const saveImage = async () => {
+    if (busy || !canvas.current) return;
+    setBusy(true);
+    try {
+      const uri = await canvas.current.renderShareImage('9:16');
+      const result = await saveToAlbum(uri);
+      if (result === 'saved') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        Alert.alert('เซฟแล้ว', 'เปิด TikTok แล้วเลือกจากอัลบั้มได้เลย');
+      } else {
+        Alert.alert('ยังเซฟไม่ได้', 'อนุญาตให้ยังรอดเพิ่มรูปลงอัลบั้มได้ที่ การตั้งค่า แล้วลองอีกครั้ง');
+      }
+    } catch {
+      Alert.alert('เซฟไม่สำเร็จ', 'ลองใหม่อีกครั้ง');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -165,25 +204,64 @@ export default function CardScreen() {
               แชร์ให้โลกรู้ว่ายังรอด
             </AppText>
             <View style={styles.shareRow}>
-              {SHARES.map((s) => (
-                <Pressable key={s.key} onPress={comingSoon} style={styles.shareItem} accessibilityRole="button">
-                  <View style={[styles.shareIcon, { backgroundColor: colors.border }]}>
-                    <AppText size={13} weight="extrabold">{s.mark}</AppText>
-                  </View>
-                  <AppText size={12}>{s.label}</AppText>
-                </Pressable>
-              ))}
-              <Pressable onPress={comingSoon} style={styles.shareItem} accessibilityRole="button">
-                <View style={[styles.shareIcon, { backgroundColor: colors.lime }]}>
-                  <DownloadIcon size={22} color={colors.bg} strokeWidth={2.4} />
-                </View>
-                <AppText size={12}>บันทึกรูป</AppText>
-              </Pressable>
+              <ShareButton label="IG Story" onPress={comingSoon} icon={<AppText size={13} weight="extrabold">IG</AppText>} />
+              <ShareButton
+                label="TikTok"
+                onPress={shareTikTok}
+                disabled={busy}
+                icon={<TikTokIcon size={24} color={colors.text} strokeWidth={2.2} />}
+              />
+              <ShareButton label="LINE" onPress={comingSoon} icon={<AppText size={13} weight="extrabold">LINE</AppText>} />
+              <ShareButton
+                label="เซฟลงอัลบั้ม"
+                onPress={saveImage}
+                disabled={busy}
+                highlight
+                icon={<DownloadIcon size={22} color={colors.bg} strokeWidth={2.4} />}
+              />
             </View>
           </Rise>
         )}
       </KeyboardAvoidingView>
+
+      {/* ผืนวาดซ่อนนอกจอ สำหรับถ่ายภาพแชร์ (การ์ดเดียวกับที่เห็น) */}
+      <ShareCanvas
+        ref={canvas}
+        line={line}
+        dayNumber={streakDays}
+        level={profile.level}
+        handle={profile.handle || profile.displayName}
+        photoUri={showPhoto ? photoUri : null}
+      />
     </SafeAreaView>
+  );
+}
+
+/** ปุ่มแชร์ 1 ช่อง: ไอคอนวง 56 + ชื่อ (ทั้งช่องแตะได้ สูงเกิน 44) */
+function ShareButton({
+  label,
+  icon,
+  onPress,
+  disabled = false,
+  highlight = false,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+  disabled?: boolean;
+  highlight?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.shareItem, disabled && { opacity: 0.5 }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}>
+      <View style={[styles.shareIcon, { backgroundColor: highlight ? colors.lime : colors.border }]}>{icon}</View>
+      <AppText size={12} numberOfLines={1}>{label}</AppText>
+    </Pressable>
   );
 }
 

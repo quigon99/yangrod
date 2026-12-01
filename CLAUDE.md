@@ -140,3 +140,5 @@ blocks(user_id, blocked_user_id)
 
 ## ค้างไว้ทำทีหลัง
 - [ ] **(ทำตอน M3 deep link)** โหมดฉลองหน้าสะสมตอนนี้รับผลกดรอดผ่าน URL params (`/profile/streak?celebrate=1&...` — `lib/celebration.ts`) → เปลี่ยนเป็น `pendingCelebration` ใน store ที่ `checkIn` เป็นคนตั้ง แล้วหน้าสะสมอ่านแล้วล้างทิ้ง (ใช้ได้ครั้งเดียว) **ไม่รับค่าจาก URL** (กันลิงก์ปลอมเปิดหน้าฉลอง/LevelUp)
+- [ ] **v1.1: TikTok Share Kit** — ตอนนี้แชร์ TikTok ผ่าน share sheet ของระบบ (`expo-sharing`) + ปุ่มเซฟลงอัลบั้ม; Share Kit ต้องรอแอปขึ้น App Store/Play แล้ว + มี Privacy Policy/ToS บนเว็บ · ใช้ภาพจาก `renderShareImage(format)` ใน `components/share-canvas.tsx` ได้เลย
+- [ ] **ภายหลัง: Login with TikTok** — Supabase ไม่รองรับ ต้องทำ custom OAuth ผ่าน Edge Function + Universal Link · **ต้องมี Sign in with Apple คู่เสมอ**
