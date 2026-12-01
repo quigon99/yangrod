@@ -7,17 +7,17 @@ import Svg, { Path } from 'react-native-svg';
 import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { BadgeGrid } from '@/components/badge-grid';
-import { CELEBRATE, CheckMark, Sparks, StreakFlip, XpBar } from '@/components/celebration';
+import { CELEBRATE, Sparks, StreakFlip, XpBar } from '@/components/celebration';
 import { FlameIcon } from '@/components/icons';
 import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
+import { WeekStrip } from '@/components/week-strip';
 import { badges, featuredPack } from '@/data/mock';
 import { parseCelebration } from '@/lib/celebration';
-import { recentWeek, todayISO, type WeekDayState } from '@/lib/checkin';
 import { useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
+import { bangkokToday, fromISODate } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
@@ -33,13 +33,6 @@ const VIEWS: { id: View_; label: string }[] = [
   { id: 'week', label: 'สัปดาห์' },
   { id: 'month', label: 'เดือน' },
 ];
-
-const DAY_LABEL: Record<WeekDayState, string> = {
-  done: 'รอดแล้ว',
-  today: 'วันนี้ ยังไม่ได้กด',
-  missed: 'พลาด',
-  before: 'ยังไม่ได้เริ่มใช้',
-};
 
 /** เวลาที่เหลือ (ms) ก่อนจุด "วันนี้" เด้ง นับจากตอนเปิดหน้า */
 function todayPopRemaining(startedAt: number): number {
@@ -61,11 +54,6 @@ export default function StreakScreen() {
   // จุด "วันนี้" เด้งหลังเลขพลิก — สลับมุมมองระหว่างฉลองให้เด้งตามเวลาที่เหลือ (ไม่เริ่มนับใหม่)
   const [startedAt] = useState(() => Date.now());
   const [todayDelay, setTodayDelay] = useState<number>(CELEBRATE.todayPop);
-
-  // 7 วันล่าสุดจากประวัติจริง: รอดแล้ว = วงเต็ม · วันนี้ยังไม่กด = วงประ · พลาด = วงแดงเข้ม · ก่อนเริ่มใช้ = วงขอบจาง
-  const DAY_STYLE = { done: styles.dayDone, today: styles.dayToday, missed: styles.dayMissed, before: styles.dayBefore };
-  const labels = recentThaiDayShortNames(7);
-  const week = recentWeek(checkIns, todayISO(), joinedAt).map((d, i) => ({ label: labels[i], status: d.status }));
 
   const pickView = (next: View_) => {
     if (next === view) return;
@@ -179,28 +167,8 @@ export default function StreakScreen() {
         </View>
 
         {view === 'week' ? (
-          <View style={styles.week}>
-            {week.map((d, i) => {
-              // โหมดฉลอง: วันนี้เริ่มเป็นวงประ แล้วเด้งเป็นวงเต็มมีเครื่องหมายถูกหลังเลขพลิก
-              const popToday = celebration && i === 6 && d.status === 'done';
-              return (
-                <View key={i} style={styles.day} accessibilityLabel={`${d.label} ${DAY_LABEL[d.status]}`}>
-                  {popToday ? (
-                    <Pop delay={i * 50} style={[styles.dayDot, styles.dayToday]}>
-                      <Pop delay={todayDelay} from={0.3} style={[styles.dayFill, styles.dayDone]}>
-                        <CheckMark size={16} />
-                      </Pop>
-                    </Pop>
-                  ) : (
-                    <Pop delay={i * 50} style={[styles.dayDot, DAY_STYLE[d.status]]}>
-                      {null}
-                    </Pop>
-                  )}
-                  <AppText size={12} color={colors.textMuted}>{d.label}</AppText>
-                </View>
-              );
-            })}
-          </View>
+          // 7 วันล่าสุด (โหมดฉลอง: จุดวันนี้เด้งเป็นสีหลังเลขพลิก)
+          <WeekStrip celebrateDelay={celebration ? todayDelay : undefined} />
         ) : (
           <MonthGrid
             history={checkIns}
@@ -290,25 +258,6 @@ const styles = StyleSheet.create({
   // segmented control แบบ pill — ปุ่มสูง 44 เพื่อให้แตะง่าย (design ใช้ 36)
   segment: { flexDirection: 'row', gap: 4, backgroundColor: colors.bg, borderRadius: radius.pill, padding: 4 },
   segmentItem: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-
-  week: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, alignItems: 'center', gap: 6 },
-  dayDot: { width: 32, height: 32, borderRadius: 16 },
-  dayDone: { backgroundColor: colors.lime },
-  dayToday: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.lime },
-  dayMissed: { backgroundColor: '#5A2A1E' },
-  dayBefore: { borderWidth: 1.5, borderColor: '#2A2A31' },
-  // วงเต็มที่เด้งทับวงประ "วันนี้" (โหมดฉลอง) — เลยขอบ 2 ให้ทับพอดี
-  dayFill: {
-    position: 'absolute',
-    top: -2,
-    left: -2,
-    right: -2,
-    bottom: -2,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 
   chips: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   chip: { borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 },
