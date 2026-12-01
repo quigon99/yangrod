@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
-  tint: { backgroundColor: 'rgba(28,28,33,0.7)' }, // #1C1C21 ทึบ 70%
+  tint: { backgroundColor: 'rgba(28,28,33,0.55)' }, // #1C1C21 ทึบ 55%
   pill: {
     position: 'absolute',
     left: 0,
