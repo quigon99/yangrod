@@ -29,4 +29,10 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     : context.resolveRequest(context, moduleName, platform);
 };
 
+/**
+ * Windows: Metro ล้มบ่อยด้วย EMFILE (เปิดไฟล์พร้อมกันเกินที่ระบบยอม) ตอน bundle หลายหน้าพร้อมกัน
+ * (เว็บ + iPhone) — จำกัด worker ให้น้อยลงเพื่อลดไฟล์ที่เปิดพร้อมกัน (เครื่องนี้มี 10 คอร์ ค่าเริ่มต้นใช้เกือบหมด)
+ */
+config.maxWorkers = 4;
+
 module.exports = config;
