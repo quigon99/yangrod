@@ -7,8 +7,10 @@ import { AppText } from '@/components/app-text';
 import { CATEGORY_ICON, roastLevelName } from '@/components/category-icon';
 import { ChevronLeftIcon, DiceIcon, LockIcon, PulseIcon } from '@/components/icons';
 import {
+  effectiveRoastLevel,
   fillRoast,
   freeCategories,
+  politeOnlyCategories,
   GANG_NAME_MAX,
   gangNameIdeas,
   proCategoryNames,
@@ -31,8 +33,12 @@ export default function CreateGangScreen() {
   const [name, setName] = useState(gangNameIdeas.run[0]);
   const [nameIndex, setNameIndex] = useState(0);
 
+  // หมวด "ยังไม่ตาย" ล็อกมุกเป็นสุภาพ — `level` ยังจำค่าที่ผู้ใช้เลือกไว้ เปลี่ยนหมวดกลับไปจะได้ค่าเดิม
+  const shownLevel = effectiveRoastLevel(category, level);
+  const levelLocked = politeOnlyCategories.includes(category);
+
   const categoryName = freeCategories.find((c) => c.id === category)?.name ?? '';
-  const roast = fillRoast(roastSamples[category][level], PREVIEW_FRIEND);
+  const roast = fillRoast(roastSamples[category][shownLevel], PREVIEW_FRIEND);
   const canCreate = name.trim().length > 0;
 
   const pickCategory = (id: GangCategory) => {
@@ -101,7 +107,7 @@ export default function CreateGangScreen() {
           />
           <View style={styles.tags}>
             <Tag text={`หมวด${categoryName}`} />
-            <Tag text={`มุกระดับ${roastLevelName(level)}`} />
+            <Tag text={`มุกระดับ${roastLevelName(shownLevel)}`} />
             <Tag text={`แซวเมื่อหายไป ${MISSING_DAYS} วัน`} />
           </View>
         </View>
@@ -144,14 +150,20 @@ export default function CreateGangScreen() {
           <AppText weight="semibold">ความแรงของมุกแซว</AppText>
           <View style={styles.segment}>
             {roastLevels.map((l) => {
-              const selected = l.id === level;
+              const selected = l.id === shownLevel;
+              const disabled = levelLocked && l.id !== shownLevel;
               return (
                 <Pressable
                   key={l.id}
                   onPress={() => setLevel(l.id)}
-                  style={[styles.segmentItem, selected && { backgroundColor: colors.coral }]}
+                  disabled={disabled}
+                  style={[
+                    styles.segmentItem,
+                    selected && { backgroundColor: colors.coral },
+                    disabled && { opacity: 0.35 },
+                  ]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected }}>
+                  accessibilityState={{ selected, disabled }}>
                   <AppText size={14} weight="semibold" color={selected ? colors.bg : colors.text}>
                     {l.name}
                   </AppText>
@@ -159,6 +171,11 @@ export default function CreateGangScreen() {
               );
             })}
           </View>
+          {levelLocked && (
+            <AppText size={12} color={colors.textMuted}>
+              หมวดนี้ใช้มุกสุภาพเสมอ เพราะเป็นเรื่องความปลอดภัย
+            </AppText>
+          )}
 
           {/* บับเบิลตัวอย่างมุก */}
           <View style={styles.bubbleRow}>

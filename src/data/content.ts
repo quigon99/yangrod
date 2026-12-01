@@ -28,13 +28,21 @@ export const roastLevels: { id: RoastLevel; name: string }[] = [
   { id: 'savage', name: 'แรง' },
 ];
 
+/** หมวดที่ล็อกมุกเป็น "สุภาพ" เสมอ เพราะเป็นเรื่องความปลอดภัย (ใช้ทั้งหน้าสร้างแก๊งและบอทใน M4-3) */
+export const politeOnlyCategories: GangCategory[] = ['alive'];
+
+/** ระดับมุกที่ใช้จริง: หมวดที่ล็อกสุภาพจะได้ 'polite' เสมอ ไม่ว่าผู้ใช้เลือกอะไรไว้ */
+export function effectiveRoastLevel(category: GangCategory, chosen: RoastLevel): RoastLevel {
+  return politeOnlyCategories.includes(category) ? 'polite' : chosen;
+}
+
 // ─── ชื่อแก๊งสุ่ม ───────────────────────────────────────
 
 /** ปุ่ม "สุ่มชื่อปั่น ๆ" สุ่มจากรายชื่อของหมวดที่เลือก */
 export const gangNameIdeas: Record<GangCategory, string[]> = {
   alive: [
     'แก๊งแม่ไม่ด่า',
-    'แก๊งยังไม่ตายแต่ใกล้แล้ว',
+    'แก๊งเหนื่อยแต่ยังไหว',
     'แก๊งรอดเพราะกาแฟ',
     'แก๊งออฟฟิศซินโดรม',
     'แก๊งเงินเดือนหมดวันที่ 5',
