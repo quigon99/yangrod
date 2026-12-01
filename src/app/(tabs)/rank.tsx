@@ -6,8 +6,9 @@ import Svg, { Path } from 'react-native-svg';
 import { AppText } from '@/components/app-text';
 import { GrowBar } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { me, weeklyBoards, type BoardEntry } from '@/data/mock';
+import { weeklyBoards, type BoardEntry } from '@/data/mock';
 import { getRank, RANK_TIERS, tierRangeLabel, XP_RULES, xpToNextLevel } from '@/lib/game';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าแรงก์ ตาม design/Rank.dc.html (ยังไม่มี animation — XP bar วิ่งใน M2-4)
@@ -34,9 +35,11 @@ export default function RankScreen() {
   const [boardIndex, setBoardIndex] = useState(0);
   const board = weeklyBoards[boardIndex];
 
-  const rank = getRank(me.level);
-  const xpNeeded = xpToNextLevel(me.level);
-  const progress = Math.min(1, me.xpInLevel / xpNeeded);
+  const level = useAppStore((s) => s.profile.level);
+  const xp = useAppStore((s) => s.profile.xp);
+  const rank = getRank(level);
+  const xpNeeded = xpToNextLevel(level);
+  const progress = Math.min(1, xp / xpNeeded);
 
   // อันดับของฉันในแก๊งแรก (แก๊งวิ่ง) สำหรับบรรทัดใต้ชื่อแรงก์
   const homeBoard = weeklyBoards[0];
@@ -48,7 +51,7 @@ export default function RankScreen() {
 
       {/* การ์ดแรงก์ → หน้าเลเวลอัป */}
       <Link href="/level-up" asChild>
-        <Pressable style={styles.rankCard} accessibilityLabel={`แรงก์ ${rank.label} เลเวล ${me.level}`}>
+        <Pressable style={styles.rankCard} accessibilityLabel={`แรงก์ ${rank.label} เลเวล ${level}`}>
           <View style={styles.rankHeader}>
             <View style={styles.bigShield}>
               <Shield size={64} fill={colors.lime} stroke={colors.lime} strokeWidth={1} />
@@ -59,7 +62,7 @@ export default function RankScreen() {
             <View style={{ flex: 1 }}>
               <AppText size={22} weight="extrabold" style={{ lineHeight: 30 }}>{rank.label}</AppText>
               <AppText size={14} color={colors.textMuted}>
-                Lv.{me.level}
+                Lv.{level}
                 {myPosition > 0 ? ` · อันดับ ${myPosition} ใน${homeBoard.label}สัปดาห์นี้` : ''}
               </AppText>
             </View>
@@ -70,9 +73,9 @@ export default function RankScreen() {
               <GrowBar fraction={progress} style={styles.xpFill} />
             </View>
             <View style={styles.rowBetween}>
-              <AppText size={13} color={colors.textMuted}>{me.xpInLevel} / {xpNeeded} XP</AppText>
+              <AppText size={13} color={colors.textMuted}>{xp} / {xpNeeded} XP</AppText>
               <AppText size={13} color={colors.textMuted}>
-                อีก {xpNeeded - me.xpInLevel} XP ถึง Lv.{me.level + 1}
+                อีก {xpNeeded - xp} XP ถึง Lv.{level + 1}
               </AppText>
             </View>
           </View>

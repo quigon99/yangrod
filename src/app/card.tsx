@@ -18,7 +18,7 @@ import { CARD_RATIO, DayCard } from '@/components/day-card';
 import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
 import { Rise } from '@/components/motion';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
-import { me } from '@/data/mock';
+import { useAppStore } from '@/store/app-store';
 import { pickCardPhoto, type PhotoSource } from '@/lib/pick-photo';
 import { colors, fonts } from '@/theme';
 
@@ -64,6 +64,8 @@ export default function CardScreen() {
   const [picking, setPicking] = useState(false);
   const [area, setArea] = useState<LayoutRectangle | null>(null);
   const keyboardVisible = useKeyboardVisible();
+  const profile = useAppStore((s) => s.profile);
+  const streakDays = useAppStore((s) => s.streak.current);
 
   const typed = text.trim();
   const line = typed || cardLines[lineIndex % cardLines.length];
@@ -113,9 +115,9 @@ export default function CardScreen() {
               <DayCard
                 width={cardWidth}
                 line={line}
-                dayNumber={me.streak}
-                level={me.level}
-                handle={me.handle}
+                dayNumber={streakDays}
+                level={profile.level}
+                handle={profile.handle}
                 photoUri={showPhoto ? photoUri : null}
               />
             </Rise>

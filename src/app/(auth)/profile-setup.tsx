@@ -7,13 +7,13 @@ import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { Checkbox } from '@/components/checkbox';
 import { Rise, Stagger } from '@/components/motion';
-import { defaultSettings, me } from '@/data/mock';
+import { initialOf, useAppStore } from '@/store/app-store';
 import { AUTH_PROVIDERS, isAuthProvider } from '@/lib/auth-providers';
 import { colors, fonts, radius } from '@/theme';
 
 // หน้ายืนยันรูป/ชื่อ + PDPA consent ตาม design/SignupProfile.dc.html
 // ปุ่ม "เริ่มใช้ยังรอด" กดไม่ได้จนกว่าจะติ๊กยินยอม (ค่าเริ่มต้นต้องไม่ติ๊ก — PDPA ต้องเป็นการกดยินยอมเอง)
-// M3-3 จะบันทึกเวลาที่ยินยอมลง profiles.consent_at
+// กดเริ่มใช้ → บันทึกชื่อ ตัวเลือก และเวลาที่ยินยอม (profile.consentAt) ลง store — M3-3 ส่งขึ้น profiles.consent_at
 
 const NAME_MAX = 30;
 
@@ -24,7 +24,10 @@ export default function ProfileSetupScreen() {
   const provider = isAuthProvider(params.provider) ? params.provider : 'line';
   const info = AUTH_PROVIDERS[provider];
 
-  const [name, setName] = useState(me.displayName);
+  const profile = useAppStore((s) => s.profile);
+  const remindTime = useAppStore((s) => s.settings.remindTime);
+  const completeOnboarding = useAppStore((s) => s.completeOnboarding);
+  const [name, setName] = useState(profile.displayName);
   const [options, setOptions] = useState<Record<OptionKey, boolean>>({ remind: true, shareStatus: true, sos: false });
   const [consent, setConsent] = useState(false);
 
@@ -33,6 +36,12 @@ export default function ProfileSetupScreen() {
 
   const start = () => {
     // M1: เข้าแอปเลย (ยังไม่มีบัญชีจริง) — dismissTo จะแทนที่หน้าสมัครทั้งหมด จึงย้อนกลับมาหน้าสมัครไม่ได้
+    completeOnboarding({
+      displayName: name,
+      remindEnabled: options.remind,
+      shareStatus: options.shareStatus,
+      sosEnabled: options.sos,
+    });
     router.dismissTo('/');
   };
 
@@ -52,8 +61,8 @@ export default function ProfileSetupScreen() {
         {/* รูปจากช่องทางที่ล็อกอิน */}
         <View style={styles.avatarRow}>
           <View style={styles.avatarWrap}>
-            <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
-              <AppText size={32} weight="bold">{name.trim().charAt(0) || me.initial}</AppText>
+            <View style={[styles.avatar, { backgroundColor: profile.avatarColor }]}>
+              <AppText size={32} weight="bold">{initialOf(name || profile.displayName)}</AppText>
             </View>
             {info.badge && (
               <View style={[styles.sourceBadge, { backgroundColor: info.badge.bg }]} accessibilityLabel={`รูปจาก ${info.name}`}>
@@ -94,7 +103,7 @@ export default function ProfileSetupScreen() {
         {/* ตัวเลือกเริ่มต้น */}
         <View style={styles.options}>
           <OptionRow checked={options.remind} onPress={() => toggle('remind')} divider label="เตือนให้กดทุกเช้า">
-            <AppText size={14} color={colors.textMuted}>{defaultSettings.remindTime}</AppText>
+            <AppText size={14} color={colors.textMuted}>{remindTime}</AppText>
           </OptionRow>
           <OptionRow checked={options.shareStatus} onPress={() => toggle('shareStatus')} divider label="ให้เพื่อนในแก๊งเห็นสถานะของฉัน" />
           <OptionRow

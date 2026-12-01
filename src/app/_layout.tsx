@@ -11,9 +11,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useStoreHydrated } from '@/store/app-store';
 import { colors } from '@/theme';
 
-// ซ่อน splash ไว้จนกว่าฟอนต์ Prompt จะโหลดเสร็จ
+// ซ่อน splash ไว้จนกว่าฟอนต์ Prompt และข้อมูลในเครื่อง (store) จะโหลดเสร็จ
 SplashScreen.preventAutoHideAsync();
 
 const navTheme = {
@@ -30,11 +31,14 @@ export default function RootLayout() {
     Prompt_800ExtraBold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hide();
-  }, [fontsLoaded, fontError]);
+  const storeReady = useStoreHydrated();
+  const fontsReady = fontsLoaded || !!fontError;
 
-  if (!fontsLoaded && !fontError) return null;
+  useEffect(() => {
+    if (fontsReady && storeReady) SplashScreen.hide();
+  }, [fontsReady, storeReady]);
+
+  if (!fontsReady || !storeReady) return null;
 
   return (
     <ThemeProvider value={navTheme}>

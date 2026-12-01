@@ -1,6 +1,5 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,11 +8,11 @@ import { BackButton } from '@/components/back-button';
 import { ChevronRightIcon } from '@/components/icons';
 import { Stagger } from '@/components/motion';
 import { useTabBarSpace } from '@/components/tab-bar';
-import { defaultSettings } from '@/data/mock';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าตั้งค่า ตาม design/Settings.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar)
-// สวิตช์เก็บใน state ไปก่อน (M2-1 จะย้ายไป store) · เมนูอื่นยังเป็น "เร็ว ๆ นี้"
+// ค่าตั้งค่าอยู่ใน store (บันทึกในเครื่อง ปิดแอปแล้วยังอยู่) · เมนูอื่นยังเป็น "เร็ว ๆ นี้"
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -29,23 +28,21 @@ function comingSoon(label: string, milestone: string) {
 
 export default function SettingsScreen() {
   const tabBarSpace = useTabBarSpace();
-  const [switches, setSwitches] = useState<Record<SwitchKey, boolean>>({
-    notifyFriendMissing: defaultSettings.notifyFriendMissing,
-    allowRoast: defaultSettings.allowRoast,
-  });
+  const settings = useAppStore((s) => s.settings);
+  const setSetting = useAppStore((s) => s.setSetting);
 
   const groups: { title: string; rows: Row[] }[] = [
     {
       title: 'บัญชี',
       rows: [
         { kind: 'link', label: 'แก้ไขโปรไฟล์', milestone: 'Milestone 3' },
-        { kind: 'link', label: 'บัญชีที่เชื่อมไว้', value: defaultSettings.linkedAccount, milestone: 'Milestone 3' },
+        { kind: 'link', label: 'บัญชีที่เชื่อมไว้', value: settings.linkedAccount, milestone: 'Milestone 3' },
       ],
     },
     {
       title: 'การแจ้งเตือน',
       rows: [
-        { kind: 'link', label: 'เวลาเตือนให้กดรอด', value: defaultSettings.remindTime, milestone: 'Milestone 2' },
+        { kind: 'link', label: 'เวลาเตือนให้กดรอด', value: settings.remindTime, milestone: 'Milestone 2' },
         { kind: 'switch', label: 'แจ้งเมื่อเพื่อนในแก๊งหายไป', key: 'notifyFriendMissing' },
         { kind: 'switch', label: 'ยอมให้เพื่อนแซวฉันได้', key: 'allowRoast' },
       ],
@@ -53,8 +50,8 @@ export default function SettingsScreen() {
     {
       title: 'ความเป็นส่วนตัวและความปลอดภัย',
       rows: [
-        { kind: 'link', label: 'ใครเห็นสถานะของฉัน', value: defaultSettings.statusVisibility, milestone: 'Milestone 4' },
-        { kind: 'link', label: 'ผู้ติดต่อฉุกเฉิน', value: `${defaultSettings.emergencyContacts} คน`, milestone: 'Milestone 4' },
+        { kind: 'link', label: 'ใครเห็นสถานะของฉัน', value: settings.statusVisibility, milestone: 'Milestone 4' },
+        { kind: 'link', label: 'ผู้ติดต่อฉุกเฉิน', value: `${settings.emergencyContacts} คน`, milestone: 'Milestone 4' },
         { kind: 'link', label: 'บล็อกและรายงาน', milestone: 'Milestone 4' },
       ],
     },
@@ -126,10 +123,10 @@ export default function SettingsScreen() {
                     <View key={r.label} style={[styles.row, divider]}>
                       <AppText size={15} style={{ flex: 1 }}>{r.label}</AppText>
                       <Switch
-                        value={switches[r.key]}
-                        onValueChange={(v) => setSwitches((s) => ({ ...s, [r.key]: v }))}
+                        value={settings[r.key]}
+                        onValueChange={(v) => setSetting(r.key, v)}
                         trackColor={{ false: colors.borderStrong, true: colors.lime }}
-                        thumbColor={switches[r.key] ? colors.bg : colors.text}
+                        thumbColor={settings[r.key] ? colors.bg : colors.text}
                         ios_backgroundColor={colors.borderStrong}
                         accessibilityLabel={r.label}
                       />

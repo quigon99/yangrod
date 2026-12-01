@@ -6,7 +6,8 @@ import { AppText } from '@/components/app-text';
 import { CATEGORY_ICON, roastLevelName } from '@/components/category-icon';
 import { PlusIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { gangs, type Member, type MemberStatus, type PhotoSource } from '@/data/mock';
+import type { Member, MemberStatus, PhotoSource } from '@/data/mock';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าแก๊ง ตาม design/Gang.dc.html (ยังไม่มี animation — ทำใน M2)
@@ -24,8 +25,10 @@ const SOURCE_BADGE: Record<PhotoSource, { letter: string; bg: string; label: str
 };
 
 export default function GangScreen() {
-  const [selectedId, setSelectedId] = useState(gangs[0].id);
+  const gangs = useAppStore((s) => s.gangs);
+  const [selectedId, setSelectedId] = useState(gangs[0]?.id ?? '');
   const gang = gangs.find((g) => g.id === selectedId) ?? gangs[0];
+  if (!gang) return null; // ยังไม่มีแก๊ง (M4 จะมีหน้าว่างชวนสร้างแก๊ง)
 
   const doneCount = gang.members.filter((m) => m.status === 'done').length;
   const total = gang.members.length;

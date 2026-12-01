@@ -17,9 +17,10 @@ import { AppText } from '@/components/app-text';
 import { FlameIcon, PlusIcon, ShieldIcon } from '@/components/icons';
 import { Beat, EASE_IN_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { me, todayGang, type MemberStatus } from '@/data/mock';
+import type { MemberStatus } from '@/data/mock';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { formatThaiDay } from '@/utils/thai-date';
+import { formatThaiDay, hoursLeftToday } from '@/utils/thai-date';
 
 // หน้า "วันนี้" ตาม design/Main.dc.html
 // animation: เนื้อหาเลื่อนขึ้นทีละส่วน (TabScreenScroll), ปุ่มเด้งเข้า + เต้นช้า ๆ + วงแหวนกระจาย,
@@ -86,7 +87,12 @@ function AnimatedPulse({ size, color }: { size: number; color: string }) {
 // ─── หน้าจอ ───────────────────────────────────────────
 
 export default function TodayScreen() {
-  const doneCount = todayGang.members.filter((m) => m.status === 'done').length;
+  const level = useAppStore((s) => s.profile.level);
+  const streakDays = useAppStore((s) => s.streak.current);
+  const gangs = useAppStore((s) => s.gangs);
+  // แก๊งที่โชว์ในหน้านี้ = แก๊งหมวด "ยังไม่ตาย" (ถ้าไม่มี ใช้แก๊งแรก)
+  const todayGang = gangs.find((g) => g.category === 'alive') ?? gangs[0];
+  const doneCount = todayGang ? todayGang.members.filter((m) => m.status === 'done').length : 0;
 
   const checkIn = () => {
     // สั่นแบบ "สำเร็จ" ตอนกดรอด (M2-2 จะบันทึกเช็กอินจริงก่อนไปหน้าการ์ด)
@@ -103,17 +109,17 @@ export default function TodayScreen() {
         </AppText>
         <View style={styles.pills}>
           <Link href="/rank" asChild>
-            <Pressable style={styles.pill} accessibilityLabel={`เลเวล ${me.level}`}>
+            <Pressable style={styles.pill} accessibilityLabel={`เลเวล ${level}`}>
               <ShieldIcon size={18} color={colors.lime} />
-              <AppText weight="semibold">Lv.{me.level}</AppText>
+              <AppText weight="semibold">Lv.{level}</AppText>
             </Pressable>
           </Link>
           <Link href="/profile/streak" asChild>
-            <Pressable style={styles.pill} accessibilityLabel={`Streak ${me.streak} วัน`}>
+            <Pressable style={styles.pill} accessibilityLabel={`Streak ${streakDays} วัน`}>
               <Flicker>
                 <FlameIcon size={18} color={colors.coral} />
               </Flicker>
-              <AppText weight="semibold">{me.streak}</AppText>
+              <AppText weight="semibold">{streakDays}</AppText>
             </Pressable>
           </Link>
         </View>
@@ -150,12 +156,13 @@ export default function TodayScreen() {
         </Pop>
         <Rise delay={430}>
           <AppText size={14} color={colors.textMuted} style={styles.hint}>
-            ถ้าไม่กดภายใน {me.hoursLeftToCheckIn} ชม. แก๊งจะเริ่มตามหาคุณ
+            ถ้าไม่กดภายใน {hoursLeftToday()} ชม. แก๊งจะเริ่มตามหาคุณ
           </AppText>
         </Rise>
       </View>
 
-      {/* การ์ดแก๊ง */}
+      {/* การ์ดแก๊ง (ยังไม่มีแก๊ง = ไม่โชว์) */}
+      {todayGang && (
       <Link href="/gang" asChild>
         <Pressable style={styles.gangCard}>
           <View style={styles.rowBetween}>
@@ -177,6 +184,7 @@ export default function TodayScreen() {
           <AppText size={14} color={colors.coral}>{todayGang.homeAlert}</AppText>
         </Pressable>
       </Link>
+      )}
 
       {/* สร้างแก๊งใหม่ */}
       <Link href="/gang/create" asChild>

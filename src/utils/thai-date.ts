@@ -46,6 +46,12 @@ export function monthsBetween(a: { year: number; month: number }, b: { year: num
   return b.year * 12 + b.month - (a.year * 12 + a.month);
 }
 
+/** เหลือกี่ชั่วโมงก่อนเที่ยงคืนวันนี้ (เวลาไทย) ปัดขึ้น 1–24 — ใช้กับ "ถ้าไม่กดภายใน X ชม." */
+export function hoursLeftToday(date: Date = new Date()): number {
+  const msIntoDay = (date.getTime() + BANGKOK_OFFSET_MS) % DAY_MS;
+  return Math.max(1, Math.ceil((DAY_MS - msIntoDay) / (60 * 60 * 1000)));
+}
+
 /** เช่น "พฤศจิกายน 2026" (ปี ค.ศ. ตามดีไซน์) */
 export function thaiMonthYear(year: number, month: number): string {
   return `${MONTHS[month - 1]} ${year}`;

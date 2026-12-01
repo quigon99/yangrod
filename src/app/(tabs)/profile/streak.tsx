@@ -10,9 +10,10 @@ import { FlameIcon } from '@/components/icons';
 import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { badges, checkInHistory, featuredPack, joinedAt, me } from '@/data/mock';
+import { badges, featuredPack } from '@/data/mock';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { bangkokToday, recentThaiDayShortNames } from '@/utils/thai-date';
+import { bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
@@ -25,6 +26,10 @@ const VIEWS: { id: View_; label: string }[] = [
 
 export default function StreakScreen() {
   const [view, setView] = useState<View_>('week');
+  const level = useAppStore((s) => s.profile.level);
+  const joinedAt = useAppStore((s) => s.profile.joinedAt);
+  const streak = useAppStore((s) => s.streak);
+  const checkIns = useAppStore((s) => s.checkIns);
   const earnedCount = badges.filter((b) => b.earned).length;
 
   // 7 วันล่าสุด: 6 วันก่อนหน้ารอดแล้ว (ข้อมูลจำลอง), วันนี้ยังไม่ได้กด → วงประ
@@ -44,7 +49,7 @@ export default function StreakScreen() {
         <AppText size={26} weight="extrabold" style={{ flex: 1 }}>สะสม</AppText>
         <Link href="/rank" asChild>
           <Pressable style={styles.rankPill}>
-            <AppText size={14} weight="semibold" color={colors.lime}>Lv.{me.level} · ดูแรงก์</AppText>
+            <AppText size={14} weight="semibold" color={colors.lime}>Lv.{level} · ดูแรงก์</AppText>
           </Pressable>
         </Link>
       </View>
@@ -56,9 +61,9 @@ export default function StreakScreen() {
             <FlameIcon size={52} color={colors.coral} strokeWidth={1.8} />
           </Flicker>
           <View style={{ flex: 1 }}>
-            <AppText size={40} weight="extrabold" style={{ lineHeight: 50 }}>{me.streak} วัน</AppText>
+            <AppText size={40} weight="extrabold" style={{ lineHeight: 50 }}>{streak.current} วัน</AppText>
             <AppText size={14} color={colors.textMuted}>
-              รอดติดต่อกัน · สถิติสูงสุด {me.bestStreak} วัน
+              รอดติดต่อกัน · สถิติสูงสุด {streak.best} วัน
             </AppText>
           </View>
         </View>
@@ -94,7 +99,7 @@ export default function StreakScreen() {
             ))}
           </View>
         ) : (
-          <MonthGrid history={checkInHistory} today={bangkokToday()} joined={joinedAt} />
+          <MonthGrid history={checkIns} today={bangkokToday()} joined={fromISODate(joinedAt)} />
         )}
       </View>
 

@@ -6,8 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
-import { levelUpMock, me } from '@/data/mock';
+import { levelUpMock } from '@/data/mock';
 import { getRank, RANK_TIERS } from '@/lib/game';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าเลเวลอัป (full-screen modal ไม่มี tab bar) ตาม design/LevelUp.dc.html
@@ -35,6 +36,7 @@ function goOn() {
 export default function LevelUpScreen() {
   const { width } = useWindowDimensions();
   const { fromLevel, toLevel, rewards } = levelUpMock;
+  const avatarColor = useAppStore((s) => s.profile.avatarColor);
 
   // สั่นแบบ "สำเร็จ" ครั้งเดียวตอนเปิดหน้าเลเวลอัป (animation ของหน้านี้ทำใน M2-5)
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function LevelUpScreen() {
             {rewards.map((r) => (
               <View key={r.id} style={styles.rewardRow}>
                 {r.kind === 'frame' ? (
-                  <View style={[styles.frameSample, { backgroundColor: me.avatarColor }]} />
+                  <View style={[styles.frameSample, { backgroundColor: avatarColor }]} />
                 ) : (
                   <View style={[styles.themeSample, { backgroundColor: r.color }]} />
                 )}

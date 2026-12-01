@@ -6,8 +6,9 @@ import { AppText } from '@/components/app-text';
 import { BadgeGrid } from '@/components/badge-grid';
 import { SettingsIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { badges, gangs, me, myCards, type MyCard } from '@/data/mock';
+import { badges, type MyCard } from '@/data/mock';
 import { getRank } from '@/lib/game';
+import { initialOf, useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าโปรไฟล์ ตาม design/Profile.dc.html (ยังไม่มี animation)
@@ -24,13 +25,17 @@ function comingSoon(what: string, milestone: string) {
 
 export default function ProfileScreen() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('การ์ดของฉัน');
-  const rank = getRank(me.level);
+  const profile = useAppStore((s) => s.profile);
+  const streakDays = useAppStore((s) => s.streak.current);
+  const cards = useAppStore((s) => s.cards);
+  const gangCount = useAppStore((s) => s.gangs.length);
+  const rank = getRank(profile.level);
 
   return (
     <TabScreenScroll contentContainerStyle={styles.content}>
       {/* หัว: @handle + ปุ่มตั้งค่า */}
       <View style={styles.rowBetween}>
-        <AppText size={20} weight="bold">@{me.handle}</AppText>
+        <AppText size={20} weight="bold">@{profile.handle}</AppText>
         <Link href="/profile/settings" asChild>
           <Pressable style={styles.iconButton} accessibilityRole="button" accessibilityLabel="ตั้งค่า">
             <SettingsIcon size={26} color={colors.text} strokeWidth={1.8} />
@@ -41,27 +46,27 @@ export default function ProfileScreen() {
       {/* รูป + ตัวเลข 3 ช่อง */}
       <View style={styles.statsRow}>
         <View style={styles.avatarWrap}>
-          <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
-            <AppText size={30} weight="bold">{me.initial}</AppText>
+          <View style={[styles.avatar, { backgroundColor: profile.avatarColor }]}>
+            <AppText size={30} weight="bold">{initialOf(profile.displayName)}</AppText>
           </View>
           <View style={styles.levelPill}>
-            <AppText size={11} weight="extrabold" color={colors.bg}>Lv.{me.level}</AppText>
+            <AppText size={11} weight="extrabold" color={colors.bg}>Lv.{profile.level}</AppText>
           </View>
         </View>
         <View style={styles.stats}>
           <Link href="/profile/streak" asChild>
-            <Pressable style={styles.stat} accessibilityLabel={`รอดมาแล้ว ${me.streak} วัน ดู Streak`}>
-              <AppText size={20} weight="bold">{me.streak}</AppText>
+            <Pressable style={styles.stat} accessibilityLabel={`รอดมาแล้ว ${streakDays} วัน ดู Streak`}>
+              <AppText size={20} weight="bold">{streakDays}</AppText>
               <AppText size={12} color={colors.textMuted}>วันที่รอด</AppText>
             </Pressable>
           </Link>
           <View style={styles.stat}>
-            <AppText size={20} weight="bold">{me.cardsCount}</AppText>
+            <AppText size={20} weight="bold">{profile.cardsTotal}</AppText>
             <AppText size={12} color={colors.textMuted}>การ์ด</AppText>
           </View>
           <Link href="/gang" asChild>
             <Pressable style={styles.stat}>
-              <AppText size={20} weight="bold">{gangs.length}</AppText>
+              <AppText size={20} weight="bold">{gangCount}</AppText>
               <AppText size={12} color={colors.textMuted}>แก๊ง</AppText>
             </Pressable>
           </Link>
@@ -70,9 +75,9 @@ export default function ProfileScreen() {
 
       {/* ชื่อ แรงก์ คำอธิบาย */}
       <View style={{ gap: 2 }}>
-        <AppText weight="semibold">{me.displayName}</AppText>
+        <AppText weight="semibold">{profile.displayName}</AppText>
         <AppText size={14} color={colors.lime}>{rank.label}</AppText>
-        <AppText size={14} color="#D4D4D0">{me.bio}</AppText>
+        <AppText size={14} color="#D4D4D0">{profile.bio}</AppText>
       </View>
 
       {/* ปุ่มแก้ไข / แชร์ */}
@@ -104,7 +109,7 @@ export default function ProfileScreen() {
         })}
       </View>
 
-      {tab === 'การ์ดของฉัน' ? <CardGrid cards={myCards} /> : <BadgeGrid items={badges} size="sm" />}
+      {tab === 'การ์ดของฉัน' ? <CardGrid cards={cards} /> : <BadgeGrid items={badges} size="sm" />}
     </TabScreenScroll>
   );
 }

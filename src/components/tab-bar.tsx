@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { GangIcon, PlusIcon, PulseIcon, ShieldIcon } from '@/components/icons';
 import { Beat } from '@/components/motion';
-import { me } from '@/data/mock';
+import { initialOf, useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
 
 // แถบเมนูล่างแบบลอย (แคปซูลกระจกฝ้า แบบ iOS 26) — 5 ปุ่มไอคอนล้วน
@@ -50,6 +50,7 @@ export function useTabBarSpace() {
 }
 
 export function TabBar({ state, position, emitter, navigateToTab }: MaterialTopTabBarProps) {
+  const profile = useAppStore((s) => s.profile);
   const insets = useSafeAreaInsets();
   const activeName = state.routes[state.index]?.name;
   const [barWidth, setBarWidth] = useState(0);
@@ -162,10 +163,10 @@ export function TabBar({ state, position, emitter, navigateToTab }: MaterialTopT
             accessibilityLabel={TAB_LABELS.profile}
             accessibilityState={{ selected: meActive }}>
             <Animated.View style={{ transform: [{ scale: scaleFor(indexOf('profile')) }] }}>
-              <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
-                <AppText size={12} weight="semibold">{me.initial}</AppText>
+              <View style={[styles.avatar, { backgroundColor: profile.avatarColor }]}>
+                <AppText size={12} weight="semibold">{initialOf(profile.displayName)}</AppText>
               </View>
-              {me.hasLevelUp && !meActive && (
+              {profile.hasLevelUp && !meActive && (
                 <View style={styles.upBadge}>
                   <AppText size={9} weight="extrabold" color={colors.bg} style={styles.upText}>
                     UP
