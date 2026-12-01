@@ -96,6 +96,8 @@ function DrawCheck({ size, color }: { size: number; color: string }) {
   const motionOk = useMotionOk();
   const draw = useSharedValue(motionOk ? 0 : 1);
   const pop = useSharedValue(1);
+  // เปลี่ยน key ทุกครั้งที่กลับมาหน้านี้ → ประกายเล่นใหม่
+  const [sparkKey, setSparkKey] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -103,6 +105,7 @@ function DrawCheck({ size, color }: { size: number; color: string }) {
         draw.set(1);
         return;
       }
+      setSparkKey((k) => k + 1);
       draw.set(0);
       draw.set(withDelay(200, withTiming(1, { duration: 500, easing: EASE_OUT })));
       pop.set(
@@ -122,13 +125,17 @@ function DrawCheck({ size, color }: { size: number; color: string }) {
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
 
   return (
-    <Animated.View style={[{ width: size, height: size }, popStyle]}>
-      <Animated.View style={[{ height: size, overflow: 'hidden' }, wipeStyle]}>
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
+    <View style={{ width: size, height: size }}>
+      {/* ประกายเล็ก ๆ กระจายออกตอนติ๊กเด้ง */}
+      {sparkKey > 0 && <Sparks key={sparkKey} radius={size * 0.85} from={0.45} size={5} count={8} delay={640} duration={600} />}
+      <Animated.View style={[{ width: size, height: size }, popStyle]}>
+        <Animated.View style={[{ height: size, overflow: 'hidden' }, wipeStyle]}>
+          <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+            <Path d="M5 12.5l4.5 4.5L19 7.5" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -311,6 +318,13 @@ export default function TodayScreen() {
                     <AppText size={28} weight="extrabold" color={colors.lime} style={{ lineHeight: 40 }}>
                       รอดแล้ววันนี้
                     </AppText>
+                    {/* ไฟ streak กระพริบ + จำนวนวันติด */}
+                    <View style={styles.doneStreak}>
+                      <Flicker>
+                        <FlameIcon size={18} color={colors.coral} />
+                      </Flicker>
+                      <AppText size={15} weight="semibold" color={colors.text}>{streakDays} วันติด</AppText>
+                    </View>
                   </>
                 ) : (
                   <>
@@ -431,6 +445,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.lime,
   },
+  doneStreak: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   haloDone: { backgroundColor: 'rgba(198,244,50,0.04)' },
   // กดแล้ววันนี้: สีจางลง
   bigButtonDone: {
