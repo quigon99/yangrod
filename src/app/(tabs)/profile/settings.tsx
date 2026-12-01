@@ -1,6 +1,202 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import Constants from 'expo-constants';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-// หน้าตั้งค่า (อยู่ใน Stack ของแท็บโปรไฟล์) — จะทำตาม design/Settings.dc.html ใน M1-7
-export default function Screen() {
-  return <PlaceholderScreen title="ตั้งค่า" />;
+import { AppText } from '@/components/app-text';
+import { BackButton } from '@/components/back-button';
+import { ChevronRightIcon } from '@/components/icons';
+import { useTabBarHeight } from '@/components/tab-bar';
+import { defaultSettings } from '@/data/mock';
+import { colors, radius } from '@/theme';
+
+// หน้าตั้งค่า ตาม design/Settings.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar)
+// สวิตช์เก็บใน state ไปก่อน (M2-1 จะย้ายไป store) · เมนูอื่นยังเป็น "เร็ว ๆ นี้"
+
+const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
+
+type SwitchKey = 'notifyFriendMissing' | 'allowRoast';
+
+type Row =
+  | { kind: 'link'; label: string; value?: string; milestone: string }
+  | { kind: 'switch'; label: string; key: SwitchKey };
+
+function comingSoon(label: string, milestone: string) {
+  Alert.alert('เร็ว ๆ นี้', `"${label}" จะใช้ได้ใน ${milestone}`);
 }
+
+export default function SettingsScreen() {
+  const tabBarHeight = useTabBarHeight();
+  const [switches, setSwitches] = useState<Record<SwitchKey, boolean>>({
+    notifyFriendMissing: defaultSettings.notifyFriendMissing,
+    allowRoast: defaultSettings.allowRoast,
+  });
+
+  const groups: { title: string; rows: Row[] }[] = [
+    {
+      title: 'บัญชี',
+      rows: [
+        { kind: 'link', label: 'แก้ไขโปรไฟล์', milestone: 'Milestone 3' },
+        { kind: 'link', label: 'บัญชีที่เชื่อมไว้', value: defaultSettings.linkedAccount, milestone: 'Milestone 3' },
+      ],
+    },
+    {
+      title: 'การแจ้งเตือน',
+      rows: [
+        { kind: 'link', label: 'เวลาเตือนให้กดรอด', value: defaultSettings.remindTime, milestone: 'Milestone 2' },
+        { kind: 'switch', label: 'แจ้งเมื่อเพื่อนในแก๊งหายไป', key: 'notifyFriendMissing' },
+        { kind: 'switch', label: 'ยอมให้เพื่อนแซวฉันได้', key: 'allowRoast' },
+      ],
+    },
+    {
+      title: 'ความเป็นส่วนตัวและความปลอดภัย',
+      rows: [
+        { kind: 'link', label: 'ใครเห็นสถานะของฉัน', value: defaultSettings.statusVisibility, milestone: 'Milestone 4' },
+        { kind: 'link', label: 'ผู้ติดต่อฉุกเฉิน', value: `${defaultSettings.emergencyContacts} คน`, milestone: 'Milestone 4' },
+        { kind: 'link', label: 'บล็อกและรายงาน', milestone: 'Milestone 4' },
+      ],
+    },
+    {
+      title: 'การซื้อและช่วยเหลือ',
+      rows: [
+        { kind: 'link', label: 'กู้คืนการซื้อ', milestone: 'Milestone 6' },
+        { kind: 'link', label: 'ช่วยเหลือและติดต่อเรา', milestone: 'Milestone 7' },
+        { kind: 'link', label: 'ข้อกำหนดและนโยบายความเป็นส่วนตัว', milestone: 'Milestone 7' },
+      ],
+    },
+  ];
+
+  // ตอนนี้ขึ้นกล่องยืนยันอย่างเดียว — ออกจากระบบจริงใน M3, ลบจริง (ยืนยัน 2 ชั้น) ใน M3-4
+  const confirmLogout = () => {
+    Alert.alert('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบใหม่เพื่อกลับมาใช้แก๊งของคุณ', [
+      { text: 'ยกเลิก', style: 'cancel' },
+      { text: 'ออกจากระบบ', style: 'destructive' },
+    ]);
+  };
+
+  const confirmDelete = () => {
+    Alert.alert(
+      'ลบบัญชีและข้อมูลทั้งหมด?',
+      'การ์ด XP streak และการเป็นสมาชิกแก๊งทั้งหมดจะถูกลบถาวร กู้คืนไม่ได้',
+      [
+        { text: 'ยกเลิก', style: 'cancel' },
+        { text: 'ลบบัญชี', style: 'destructive' },
+      ],
+    );
+  };
+
+  return (
+    <SafeAreaView edges={['top']} style={styles.safe}>
+      {/* หัว (ไม่เลื่อนตาม) */}
+      <View style={styles.header}>
+        <BackButton fallback="/profile" />
+        <AppText size={20} weight="bold">ตั้งค่า</AppText>
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarHeight + 16 }]}>
+        {/* กล่อง Pro */}
+        <View style={styles.proBox}>
+          <View style={{ flex: 1 }}>
+            <AppText size={15} weight="bold">ยังรอด Pro</AppText>
+            <AppText size={13} color="#C9D6A8">ทุกหมวด + ตั้งหมวดเอง + แก๊งไม่จำกัด</AppText>
+          </View>
+          <Pressable style={styles.proButton} onPress={() => comingSoon('ยังรอด Pro ฿99', 'Milestone 6')} accessibilityRole="button">
+            <AppText size={14} weight="bold" color={colors.bg}>฿99</AppText>
+          </Pressable>
+        </View>
+
+        {/* กลุ่มเมนู 4 กลุ่ม */}
+        {groups.map((g) => (
+          <View key={g.title} style={{ gap: 6 }}>
+            <AppText size={13} weight="semibold" color={colors.textDim} style={{ paddingLeft: 4 }}>
+              {g.title}
+            </AppText>
+            <View style={styles.group}>
+              {g.rows.map((r, i) => {
+                const divider = i < g.rows.length - 1 && styles.divider;
+                if (r.kind === 'switch') {
+                  return (
+                    <View key={r.label} style={[styles.row, divider]}>
+                      <AppText size={15} style={{ flex: 1 }}>{r.label}</AppText>
+                      <Switch
+                        value={switches[r.key]}
+                        onValueChange={(v) => setSwitches((s) => ({ ...s, [r.key]: v }))}
+                        trackColor={{ false: colors.borderStrong, true: colors.lime }}
+                        thumbColor={switches[r.key] ? colors.bg : colors.text}
+                        ios_backgroundColor={colors.borderStrong}
+                        accessibilityLabel={r.label}
+                      />
+                    </View>
+                  );
+                }
+                return (
+                  <Pressable
+                    key={r.label}
+                    onPress={() => comingSoon(r.label, r.milestone)}
+                    style={[styles.row, divider]}
+                    accessibilityRole="button">
+                    <AppText size={15} style={{ flex: 1 }}>{r.label}</AppText>
+                    {r.value ? <AppText size={14} color={colors.textDim}>{r.value}</AppText> : null}
+                    <ChevronRightIcon size={16} color="#6E6E76" />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+
+        {/* ออกจากระบบ / ลบบัญชี / เวอร์ชัน */}
+        <View style={styles.footer}>
+          <Pressable onPress={confirmLogout} style={styles.footerButton} accessibilityRole="button">
+            <AppText size={15} weight="semibold">ออกจากระบบ</AppText>
+          </Pressable>
+          <Pressable onPress={confirmDelete} style={styles.footerButton} accessibilityRole="button">
+            <AppText size={14} color={colors.coral}>ลบบัญชีและข้อมูลทั้งหมด</AppText>
+          </Pressable>
+          <AppText size={12} color="#6E6E76">ยังรอด เวอร์ชัน {APP_VERSION}</AppText>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingTop: 20,
+    paddingHorizontal: 24,
+    paddingBottom: 12,
+  },
+  content: { paddingHorizontal: 24, gap: 18 },
+
+  proBox: {
+    backgroundColor: colors.limeDeep,
+    borderWidth: 1,
+    borderColor: '#3A4A1C',
+    borderRadius: 18,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  proButton: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    backgroundColor: colors.lime,
+    justifyContent: 'center',
+  },
+
+  group: { backgroundColor: colors.surface2, borderRadius: radius.md, paddingHorizontal: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50 },
+  divider: { borderBottomWidth: 1, borderBottomColor: '#22222A' },
+
+  footer: { alignItems: 'center', gap: 4, paddingTop: 4 },
+  footerButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+});

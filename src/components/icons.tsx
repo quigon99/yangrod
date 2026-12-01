@@ -112,6 +112,15 @@ export function SettingsIcon(p: IconProps) {
   );
 }
 
+/** ลูกศรไปต่อ — แถวเมนูที่กดเข้าไปได้ */
+export function ChevronRightIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M9 5l7 7-7 7" />
+    </Base>
+  );
+}
+
 /** ลูกศรย้อนกลับ */
 export function ChevronLeftIcon(p: IconProps) {
   return (

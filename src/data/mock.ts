@@ -113,6 +113,17 @@ export const badges: Badge[] = [
   { id: 'broke', mark: '฿0', name: 'รอดเงินเดือนหมด', earned: false },
 ];
 
+// ─── ค่าตั้งค่า (M2-1 จะย้ายไปเก็บใน store) ────────────
+
+export const defaultSettings = {
+  remindTime: '08:00', // เวลาเตือนให้กดรอด (M2-6)
+  notifyFriendMissing: true, // แจ้งเมื่อเพื่อนในแก๊งหายไป
+  allowRoast: true, // ยอมให้เพื่อนแซวฉันได้
+  linkedAccount: 'LINE',
+  statusVisibility: 'เฉพาะแก๊ง',
+  emergencyContacts: 1,
+};
+
 // ─── ของขาย (M6) ───────────────────────────────────────
 
 export const featuredPack = { title: 'ธีมการ์ด "ออฟฟิศซินโดรม"', subtitle: 'ข้อความใหม่ 30 แบบ', price: '฿29' };
