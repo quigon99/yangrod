@@ -43,7 +43,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="card" options={{ presentation: 'modal' }} />
         <Stack.Screen name="gang/create" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="streak" />
         <Stack.Screen name="level-up" options={{ presentation: 'fullScreenModal' }} />
       </Stack>
     </ThemeProvider>

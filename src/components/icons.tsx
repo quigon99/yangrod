@@ -101,6 +101,17 @@ export function LockIcon(p: IconProps) {
   );
 }
 
+/** แถบเลื่อน — ปุ่มตั้งค่า */
+export function SettingsIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <Circle cx="16" cy="7" r="2" />
+      <Circle cx="10" cy="17" r="2" />
+    </Base>
+  );
+}
+
 /** ลูกศรย้อนกลับ */
 export function ChevronLeftIcon(p: IconProps) {
   return (

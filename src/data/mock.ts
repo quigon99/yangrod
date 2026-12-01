@@ -40,6 +40,9 @@ export const me = {
   streak: 47,
   hasLevelUp: true, // โชว์ป้าย "UP" บนแท็บโปรไฟล์
   hoursLeftToCheckIn: 14,
+  bio: 'รอดจากรถติดสาทรมา 47 วันติด',
+  bestStreak: 63, // สถิติ streak สูงสุด
+  cardsCount: 52, // จำนวนการ์ดทั้งหมดที่เคยทำ
   xpInLevel: 640, // XP ที่สะสมในเลเวลปัจจุบัน (ต้องใช้ทั้งหมดดูที่ xpToNextLevel ใน lib/game.ts)
 };
 
@@ -82,6 +85,37 @@ export const gangs: Gang[] = [
 
 /** แก๊งที่โชว์ในหน้า "วันนี้" (หมวดยังไม่ตาย) */
 export const todayGang = gangs.find((g) => g.id === 'office')!;
+
+// ─── การ์ดของฉัน (grid ในหน้าโปรไฟล์) ──────────────────
+
+export type MyCard = { id: string; day: number; text: string; withPhoto: boolean };
+
+/** การ์ดล่าสุด เรียงใหม่ → เก่า (การ์ดแบบรูปใช้สีพื้นแทนรูปจริงไปก่อน) */
+export const myCards: MyCard[] = [
+  { id: 'c47', day: 47, text: 'รอดจากประชุมที่ควรเป็นแค่อีเมล', withPhoto: false },
+  { id: 'c46', day: 46, text: 'วิ่งหนีหมาได้ 5 กม.', withPhoto: true },
+  { id: 'c45', day: 45, text: 'รอดจากวันจันทร์แบบหวุดหวิด', withPhoto: false },
+  { id: 'c44', day: 44, text: 'รอดเพราะกาแฟแก้วที่ 3', withPhoto: true },
+  { id: 'c43', day: 43, text: 'รอดจากแชตกลุ่มตอนตีหนึ่ง', withPhoto: false },
+  { id: 'c42', day: 42, text: 'ตื่นทันรถตู้ครั้งแรก', withPhoto: true },
+];
+
+// ─── Badge (M5-2 จะคำนวณจริง) ──────────────────────────
+
+export type Badge = { id: string; mark: string; name: string; earned: boolean };
+
+export const badges: Badge[] = [
+  { id: 'monday10', mark: 'x10', name: 'รอดวันจันทร์ 10 ครั้ง', earned: true },
+  { id: 'days30', mark: '30', name: 'รอดครบ 30 วัน', earned: true },
+  { id: 'exam', mark: 'สอบ', name: 'รอดช่วงสอบ', earned: true },
+  { id: 'days100', mark: '100', name: 'รอดครบ 100 วัน', earned: false },
+  { id: 'songkran', mark: 'น้ำ', name: 'รอดสงกรานต์', earned: false },
+  { id: 'broke', mark: '฿0', name: 'รอดเงินเดือนหมด', earned: false },
+];
+
+// ─── ของขาย (M6) ───────────────────────────────────────
+
+export const featuredPack = { title: 'ธีมการ์ด "ออฟฟิศซินโดรม"', subtitle: 'ข้อความใหม่ 30 แบบ', price: '฿29' };
 
 // ─── อันดับรายสัปดาห์ (หน้าแรงก์) ──────────────────────
 

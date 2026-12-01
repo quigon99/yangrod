@@ -62,7 +62,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
     );
   };
 
-  const meActive = activeName === 'profile';
+  // หน้า Streak และตั้งค่าเป็นหน้าย่อยของโปรไฟล์ → ไฮไลต์แท็บโปรไฟล์
+  const meActive = activeName === 'profile' || activeName === 'streak' || activeName === 'settings';
 
   return (
     <View style={[styles.bar, { paddingBottom: bottomPadding(insets.bottom) }]}>
