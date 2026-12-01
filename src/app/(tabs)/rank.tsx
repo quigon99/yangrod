@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
+import { PlusIcon } from '@/components/icons';
 import { GrowBar } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { weeklyBoards, type BoardEntry } from '@/data/mock';
+import { effectiveXpWeek, todayISO } from '@/lib/checkin';
 import { getRank, RANK_TIERS, tierRangeLabel, XP_RULES, xpToNextLevel } from '@/lib/game';
-import { useAppStore } from '@/store/app-store';
+import { buildBoards, myPosition, type BoardEntry } from '@/lib/leaderboard';
+import { initialOf, useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าแรงก์ ตาม design/Rank.dc.html (ยังไม่มี animation — XP bar วิ่งใน M2-4)
@@ -33,17 +35,25 @@ function Shield({ size, fill, stroke, strokeWidth }: { size: number; fill: strin
 
 export default function RankScreen() {
   const [boardIndex, setBoardIndex] = useState(0);
-  const board = weeklyBoards[boardIndex];
-
-  const level = useAppStore((s) => s.profile.level);
-  const xp = useAppStore((s) => s.profile.xp);
+  const profile = useAppStore((s) => s.profile);
+  const gangs = useAppStore((s) => s.gangs);
+  const { level, xp } = profile;
   const rank = getRank(level);
   const xpNeeded = xpToNextLevel(level);
   const progress = Math.min(1, xp / xpNeeded);
 
-  // อันดับของฉันในแก๊งแรก (แก๊งวิ่ง) สำหรับบรรทัดใต้ชื่อแรงก์
-  const homeBoard = weeklyBoards[0];
-  const myPosition = homeBoard.entries.findIndex((e) => e.isMe) + 1;
+  // ตารางอันดับจากแก๊งจริงใน store · แถว "คุณ" = ชื่อ/Lv/xp_week จริง (xp_week รีเซ็ตทุกวันจันทร์)
+  const boards = buildBoards(gangs, {
+    displayName: profile.displayName,
+    initial: initialOf(profile.displayName),
+    photoColor: profile.avatarColor,
+    level,
+    xpWeek: effectiveXpWeek(profile, todayISO()),
+  });
+  const board = boards[Math.min(boardIndex, boards.length - 1)];
+  // อันดับของฉันในแก๊งแรก สำหรับบรรทัดใต้ชื่อแรงก์ (ยังไม่มีแก๊ง = ไม่โชว์)
+  const homeBoard = boards[0];
+  const homePosition = homeBoard ? myPosition(homeBoard) : 0;
 
   return (
     <TabScreenScroll contentContainerStyle={styles.content}>
@@ -63,7 +73,7 @@ export default function RankScreen() {
               <AppText size={22} weight="extrabold" style={{ lineHeight: 30 }}>{rank.label}</AppText>
               <AppText size={14} color={colors.textMuted}>
                 Lv.{level}
-                {myPosition > 0 ? ` · อันดับ ${myPosition} ใน${homeBoard.label}สัปดาห์นี้` : ''}
+                {homeBoard && homePosition > 0 ? ` · อันดับ ${homePosition} ใน${homeBoard.label}สัปดาห์นี้` : ''}
               </AppText>
             </View>
           </View>
@@ -114,9 +124,24 @@ export default function RankScreen() {
           <AppText weight="semibold">อันดับสัปดาห์นี้</AppText>
           <AppText size={12} color={colors.textMuted}>รีเซ็ตทุกวันจันทร์</AppText>
         </View>
+        {!board ? (
+          // ยังไม่มีแก๊ง → ชวนสร้างแก๊ง
+          <View style={styles.empty}>
+            <AppText size={15} color={colors.textMuted} style={{ textAlign: 'center' }}>
+              {'สร้างแก๊งแล้วแข่ง XP\nกับเพื่อนทุกสัปดาห์'}
+            </AppText>
+            <Link href="/gang/create" asChild>
+              <Pressable style={styles.emptyButton} accessibilityRole="button">
+                <PlusIcon size={18} color={colors.bg} strokeWidth={2.4} />
+                <AppText size={15} weight="semibold" color={colors.bg}>สร้างแก๊ง</AppText>
+              </Pressable>
+            </Link>
+          </View>
+        ) : (
+        <>
         <View style={styles.segment}>
-          {weeklyBoards.map((b, i) => {
-            const selected = i === boardIndex;
+          {boards.map((b, i) => {
+            const selected = b.id === board.id;
             return (
               <Pressable
                 key={b.id}
@@ -136,6 +161,8 @@ export default function RankScreen() {
             <BoardRow key={entry.id} entry={entry} position={i + 1} />
           ))}
         </View>
+        </>
+        )}
       </View>
 
       {/* วิธีได้ XP */}
@@ -218,6 +245,16 @@ const styles = StyleSheet.create({
   position: { width: 22, textAlign: 'center' },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 
+  empty: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 20, gap: 12, alignItems: 'center' },
+  emptyButton: {
+    minHeight: 48,
+    paddingHorizontal: 20,
+    borderRadius: radius.pill,
+    backgroundColor: colors.lime,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: { backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
 });

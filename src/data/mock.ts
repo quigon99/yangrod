@@ -21,6 +21,7 @@ export type Member = {
   status: MemberStatus;
   statusText: string;
   streakDays: number;
+  xpWeek?: number; // XP สัปดาห์นี้ (หน้าแรงก์) — ข้อมูลจริงมาใน M4/M5
 };
 
 export type Gang = {
@@ -59,12 +60,12 @@ export const gangs: Gang[] = [
     roast: { targetName: 'ต้น', text: 'ต้นโดนหมากัดหรือเปล่า ไม่มาวิ่ง 2 วันแล้ว' },
     homeAlert: 'ต้น ไม่ได้วิ่งมา 2 วันแล้ว — ไปแซวหน่อย',
     members: [
-      { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', photoSource: 'line', level: 32, levelUp: true, status: 'done', statusText: 'วิ่งแล้ว 5.2 กม.', streakDays: 38 },
-      { id: 'boss', name: 'บอส', initial: 'บ', photoColor: '#3E6B8C', photoSource: 'facebook', level: 23, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 3.0 กม.', streakDays: 21 },
-      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', photoSource: 'line', level: 18, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 7.5 กม.', streakDays: 15 },
-      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', photoSource: 'line', level: 9, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 2.4 กม.', streakDays: 6 },
-      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', photoSource: 'facebook', level: 14, levelUp: false, status: 'waiting', statusText: 'ยังไม่ได้วิ่งวันนี้', streakDays: 12 },
-      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', photoSource: 'line', level: 12, levelUp: false, status: 'missing', statusText: 'หายไป 2 วัน', streakDays: 0 },
+      { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', photoSource: 'line', level: 32, levelUp: true, status: 'done', statusText: 'วิ่งแล้ว 5.2 กม.', streakDays: 38, xpWeek: 420 },
+      { id: 'boss', name: 'บอส', initial: 'บ', photoColor: '#3E6B8C', photoSource: 'facebook', level: 23, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 3.0 กม.', streakDays: 21, xpWeek: 385 },
+      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', photoSource: 'line', level: 18, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 7.5 กม.', streakDays: 15, xpWeek: 340 },
+      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', photoSource: 'line', level: 9, levelUp: false, status: 'done', statusText: 'วิ่งแล้ว 2.4 กม.', streakDays: 6, xpWeek: 190 },
+      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', photoSource: 'facebook', level: 14, levelUp: false, status: 'waiting', statusText: 'ยังไม่ได้วิ่งวันนี้', streakDays: 12, xpWeek: 210 },
+      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', photoSource: 'line', level: 12, levelUp: false, status: 'missing', statusText: 'หายไป 2 วัน', streakDays: 0, xpWeek: 260 },
     ],
   },
   {
@@ -76,12 +77,12 @@ export const gangs: Gang[] = [
     roast: { targetName: 'ต้น', text: 'ต้นเงียบไป 2 วันแล้ว ทักไปถามไถ่หน่อยไหม' },
     homeAlert: 'ต้น ไม่ได้กดมา 2 วันแล้ว — ไปทักหน่อย',
     members: [
-      { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', photoSource: 'line', level: 32, levelUp: true, status: 'done', statusText: 'รอดแล้ว 07:42', streakDays: 38 },
-      { id: 'boss', name: 'บอส', initial: 'บ', photoColor: '#3E6B8C', photoSource: 'facebook', level: 23, levelUp: false, status: 'done', statusText: 'รอดแล้ว 08:15', streakDays: 47 },
-      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', photoSource: 'line', level: 18, levelUp: false, status: 'done', statusText: 'รอดแล้ว 09:03', streakDays: 15 },
-      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', photoSource: 'line', level: 9, levelUp: false, status: 'done', statusText: 'รอดแล้ว 10:20', streakDays: 6 },
-      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', photoSource: 'facebook', level: 14, levelUp: false, status: 'waiting', statusText: 'ยังไม่ได้กดวันนี้', streakDays: 12 },
-      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', photoSource: 'line', level: 12, levelUp: false, status: 'missing', statusText: 'หายไป 2 วัน', streakDays: 0 },
+      { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', photoSource: 'line', level: 32, levelUp: true, status: 'done', statusText: 'รอดแล้ว 07:42', streakDays: 38, xpWeek: 420 },
+      { id: 'boss', name: 'บอส', initial: 'บ', photoColor: '#3E6B8C', photoSource: 'facebook', level: 23, levelUp: false, status: 'done', statusText: 'รอดแล้ว 08:15', streakDays: 47, xpWeek: 385 },
+      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', photoSource: 'line', level: 18, levelUp: false, status: 'done', statusText: 'รอดแล้ว 09:03', streakDays: 15, xpWeek: 340 },
+      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', photoSource: 'line', level: 9, levelUp: false, status: 'done', statusText: 'รอดแล้ว 10:20', streakDays: 6, xpWeek: 190 },
+      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', photoSource: 'facebook', level: 14, levelUp: false, status: 'waiting', statusText: 'ยังไม่ได้กดวันนี้', streakDays: 12, xpWeek: 210 },
+      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', photoSource: 'line', level: 12, levelUp: false, status: 'missing', statusText: 'หายไป 2 วัน', streakDays: 0, xpWeek: 260 },
     ],
   },
 ];
@@ -101,19 +102,6 @@ export const myCards: MyCard[] = [
   { id: 'c44', day: 44, text: 'รอดเพราะกาแฟแก้วที่ 3', withPhoto: true },
   { id: 'c43', day: 43, text: 'รอดจากแชตกลุ่มตอนตีหนึ่ง', withPhoto: false },
   { id: 'c42', day: 42, text: 'ตื่นทันรถตู้ครั้งแรก', withPhoto: true },
-];
-
-// ─── Badge (M5-2 จะคำนวณจริง) ──────────────────────────
-
-export type Badge = { id: string; mark: string; name: string; earned: boolean };
-
-export const badges: Badge[] = [
-  { id: 'monday10', mark: 'x10', name: 'รอดวันจันทร์ 10 ครั้ง', earned: true },
-  { id: 'days30', mark: '30', name: 'รอดครบ 30 วัน', earned: true },
-  { id: 'exam', mark: 'สอบ', name: 'รอดช่วงสอบ', earned: true },
-  { id: 'days100', mark: '100', name: 'รอดครบ 100 วัน', earned: false },
-  { id: 'songkran', mark: 'น้ำ', name: 'รอดสงกรานต์', earned: false },
-  { id: 'broke', mark: '฿0', name: 'รอดเงินเดือนหมด', earned: false },
 ];
 
 // ─── ค่าตั้งค่า (M2-1 จะย้ายไปเก็บใน store) ────────────
@@ -180,57 +168,3 @@ function makeMockHistory(): CheckInHistory {
 
 /** วันที่กดรอดแยกตามหมวด (ข้อมูลจำลอง) */
 export const checkInHistory: CheckInHistory = makeMockHistory();
-
-// ─── อันดับรายสัปดาห์ (หน้าแรงก์) ──────────────────────
-
-export type BoardEntry = {
-  id: string;
-  name: string;
-  initial: string;
-  photoColor: string;
-  level: number;
-  xpWeek: number;
-  isMe?: boolean;
-};
-
-export type BoardTab = { id: string; label: string; entries: BoardEntry[] };
-
-const boardMe: BoardEntry = { id: 'boss', name: 'คุณ (บอส)', initial: 'บ', photoColor: '#3E6B8C', level: 23, xpWeek: 385, isMe: true };
-const boardMint: BoardEntry = { id: 'mint', name: 'มิ้นท์', initial: 'ม', photoColor: '#6B4E8C', level: 32, xpWeek: 420 };
-
-/** เรียงจาก XP สัปดาห์นี้มากไปน้อยแล้ว (ตามดีไซน์) */
-export const weeklyBoards: BoardTab[] = [
-  {
-    id: 'run',
-    label: 'แก๊งวิ่ง',
-    entries: [
-      boardMint,
-      boardMe,
-      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', level: 18, xpWeek: 340 },
-      { id: 'jay', name: 'เจ', initial: 'จ', photoColor: '#8C7A4E', level: 14, xpWeek: 210 },
-      { id: 'golf', name: 'กอล์ฟ', initial: 'ก', photoColor: '#4E8C6B', level: 9, xpWeek: 190 },
-    ],
-  },
-  {
-    id: 'office',
-    label: 'แก๊งออฟฟิศ',
-    entries: [
-      boardMe,
-      { id: 'noon', name: 'นุ่น', initial: 'น', photoColor: '#8C5A4E', level: 27, xpWeek: 350 },
-      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', level: 12, xpWeek: 260 },
-      { id: 'bank', name: 'แบงก์', initial: 'แ', photoColor: '#4E6B8C', level: 16, xpWeek: 240 },
-      { id: 'fon', name: 'ฝน', initial: 'ฝ', photoColor: '#7A4E8C', level: 11, xpWeek: 200 },
-    ],
-  },
-  {
-    id: 'all',
-    label: 'เพื่อนทั้งหมด',
-    entries: [
-      boardMint,
-      boardMe,
-      { id: 'noon', name: 'นุ่น', initial: 'น', photoColor: '#8C5A4E', level: 27, xpWeek: 350 },
-      { id: 'ploy', name: 'พลอย', initial: 'พ', photoColor: '#8C4E62', level: 18, xpWeek: 340 },
-      { id: 'ton', name: 'ต้น', initial: 'ต', photoColor: '#5A5A66', level: 12, xpWeek: 260 },
-    ],
-  },
-];

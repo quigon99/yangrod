@@ -17,6 +17,7 @@ import { colors, radius } from '@/theme';
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
 type SwitchKey = 'notifyFriendMissing' | 'allowRoast';
+const SWITCH_OFF = '#33333B';
 
 type Row =
   | { kind: 'link'; label: string; value?: string; milestone: string }
@@ -145,9 +146,10 @@ export default function SettingsScreen() {
                       <Switch
                         value={settings[r.key]}
                         onValueChange={(v) => setSetting(r.key, v)}
-                        trackColor={{ false: colors.borderStrong, true: colors.lime }}
-                        thumbColor={settings[r.key] ? colors.bg : colors.text}
-                        ios_backgroundColor={colors.borderStrong}
+                        // Switch ของ RN ปกติ: ราง lime/เทาเข้ม ปุ่มขาวนวลเสมอ
+                        trackColor={{ false: SWITCH_OFF, true: colors.lime }}
+                        thumbColor={colors.text}
+                        ios_backgroundColor={SWITCH_OFF}
                         accessibilityLabel={r.label}
                       />
                     </View>

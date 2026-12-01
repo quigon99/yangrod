@@ -1,7 +1,7 @@
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import type { Badge } from '@/data/mock';
+import type { Badge } from '@/lib/badges';
 import { colors } from '@/theme';
 
 // grid Badge 3 คอลัมน์ ใช้ร่วมกันในหน้าโปรไฟล์ (size="sm") และหน้า Streak (size="md")

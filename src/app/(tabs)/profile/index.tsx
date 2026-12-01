@@ -6,7 +6,8 @@ import { AppText } from '@/components/app-text';
 import { BadgeGrid } from '@/components/badge-grid';
 import { SettingsIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { badges, type MyCard } from '@/data/mock';
+import type { MyCard } from '@/data/mock';
+import { computeBadges } from '@/lib/badges';
 import { getRank } from '@/lib/game';
 import { initialOf, useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
@@ -29,6 +30,10 @@ export default function ProfileScreen() {
   const streakDays = useStreakToday();
   const cards = useAppStore((s) => s.cards);
   const gangCount = useAppStore((s) => s.gangs.length);
+  const checkIns = useAppStore((s) => s.checkIns);
+  const bestStreak = useAppStore((s) => s.streak.best);
+  // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)
+  const badges = computeBadges({ checkIns, bestStreak });
   const rank = getRank(profile.level);
 
   return (
@@ -125,7 +130,7 @@ function CardGrid({ cards }: { cards: MyCard[] }) {
       <View style={styles.emptyCards}>
         <AppText size={15} weight="semibold">ยังไม่มีการ์ด</AppText>
         <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
-          กด &quot;ยังไม่ตาย&quot; ในหน้าวันนี้ แล้วการ์ดใบแรกจะมาอยู่ตรงนี้
+          {'กด "ยังไม่ตาย" ในหน้าวันนี้\nแล้วการ์ดใบแรกจะมาอยู่ตรงนี้'}
         </AppText>
       </View>
     );

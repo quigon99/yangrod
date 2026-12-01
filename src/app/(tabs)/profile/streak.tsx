@@ -13,7 +13,8 @@ import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { WeekStrip } from '@/components/week-strip';
-import { badges, featuredPack } from '@/data/mock';
+import { featuredPack } from '@/data/mock';
+import { computeBadges } from '@/lib/badges';
 import { parseCelebration } from '@/lib/celebration';
 import { useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
@@ -46,6 +47,8 @@ export default function StreakScreen() {
   const streakDays = useStreakToday();
   const bestStreak = useAppStore((s) => s.streak.best);
   const checkIns = useAppStore((s) => s.checkIns);
+  // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)
+  const badges = computeBadges({ checkIns, bestStreak });
   const earnedCount = badges.filter((b) => b.earned).length;
 
   const navigation = useNavigation();

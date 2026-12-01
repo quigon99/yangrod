@@ -267,7 +267,7 @@ export default function TodayScreen() {
           <View style={styles.meText}>
             <AppText size={16} weight="bold" numberOfLines={1}>{profile.displayName || 'ฉัน'}</AppText>
             <AppText size={13} color={colors.textMuted} numberOfLines={1}>
-              {rank.tierName} · Lv.{profile.level}
+              {rank.label} · Lv.{profile.level}
             </AppText>
             <View style={styles.xpRow}>
               <View style={styles.xpTrack}>

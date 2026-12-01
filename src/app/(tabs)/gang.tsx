@@ -35,7 +35,7 @@ function EmptyGangs() {
       <View style={styles.empty}>
         <AppText size={17} weight="semibold">ยังไม่มีแก๊ง</AppText>
         <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
-          สร้างแก๊งแล้วชวนเพื่อนมากดรอดด้วยกัน ใครหายไปแก๊งจะรู้
+          {'สร้างแก๊งแล้วชวนเพื่อนมากดรอดด้วยกัน\nใครหายไป ทั้งแก๊งจะรู้'}
         </AppText>
         <Link href="/gang/create" asChild>
           <Pressable style={styles.emptyButton} accessibilityRole="button">
