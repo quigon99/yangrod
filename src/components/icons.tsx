@@ -58,6 +58,16 @@ export function FlameIcon(p: IconProps) {
   );
 }
 
+/** คนวิ่ง — หมวดวิ่ง/ออกกำลัง */
+export function RunIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Circle cx="14" cy="4.5" r="2" />
+      <Path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1" />
+    </Base>
+  );
+}
+
 /** เครื่องหมายบวก */
 export function PlusIcon(p: IconProps) {
   return (

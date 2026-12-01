@@ -92,7 +92,7 @@ export default function TodayScreen() {
                 );
               })}
             </View>
-            <AppText size={14} color={colors.coral}>{todayGang.alert}</AppText>
+            <AppText size={14} color={colors.coral}>{todayGang.homeAlert}</AppText>
           </Pressable>
         </Link>
 
