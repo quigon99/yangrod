@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { ChevronRightIcon } from '@/components/icons';
-import { useTabBarHeight } from '@/components/tab-bar';
+import { useTabBarSpace } from '@/components/tab-bar';
 import { defaultSettings } from '@/data/mock';
 import { colors, radius } from '@/theme';
 
@@ -27,7 +27,7 @@ function comingSoon(label: string, milestone: string) {
 }
 
 export default function SettingsScreen() {
-  const tabBarHeight = useTabBarHeight();
+  const tabBarSpace = useTabBarSpace();
   const [switches, setSwitches] = useState<Record<SwitchKey, boolean>>({
     notifyFriendMissing: defaultSettings.notifyFriendMissing,
     allowRoast: defaultSettings.allowRoast,
@@ -97,7 +97,7 @@ export default function SettingsScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: tabBarHeight + 16 }]}>
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace + 16 }]}>
         {/* กล่อง Pro */}
         <View style={styles.proBox}>
           <View style={{ flex: 1 }}>

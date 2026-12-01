@@ -41,7 +41,7 @@
 | Streak.dc.html | Streak + Badge (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/streak` |
 | Settings.dc.html | ตั้งค่า (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/settings` |
 | LevelUp.dc.html | เอฟเฟกต์เลเวลอัป (full-screen modal) | `/level-up` |
-| TabBar.dc.html | แถบเมนูล่าง 5 ปุ่ม icon-only | custom tabBar ของ Expo Router |
+| TabBar.dc.html | แถบเมนูล่าง 5 ปุ่ม icon-only (ปุ่ม/ไอคอนตามไฟล์นี้ แต่หน้าตาแถบเป็นแคปซูลลอย — ดูด้านล่าง) | custom tabBar ของ Expo Router (`src/components/tab-bar.tsx`) |
 
 ### Design tokens
 ```ts
@@ -57,6 +57,11 @@ font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
 ```
 - โหมดมืดอย่างเดียว · ปุ่มกดได้สูง ≥ 44pt · ห้ามใช้ emoji เป็นไอคอน (ใช้ SVG/ไอคอน set)
 - Tab bar: วันนี้ · แก๊ง · [+ ปุ่มกลางสีเขียว → /card] · แรงก์ · โปรไฟล์ (รูปโปรไฟล์ + ป้าย "UP" เมื่อเลเวลอัป)
+  - **แคปซูลลอยแบบ iOS 26** (แทนแถบเต็มความกว้างใน TabBar.dc.html): ห่างขอบซ้าย-ขวา 16, เหนือ home indicator 8 (เครื่องไม่มี home indicator: 16 จากขอบล่าง), สูง 64, มุมโค้งเต็ม
+  - กระจกฝ้า: `expo-blur` (tint dark) ทับด้วย `#1C1C21` ทึบ 70% · ขอบ 1px `rgba(255,255,255,0.08)` · เงาด้านล่าง
+  - แท็บที่เลือก: พื้นแคปซูล `#1C2410` (limeDeep) หลังไอคอน + ไอคอนสี lime · พื้นเลื่อนตามแท็บด้วย reanimated (Reduce Motion → สลับทันที) · ไม่มีจุดใต้ไอคอนแล้ว
+  - ไม่ใช้ Native Tabs (Liquid Glass จริง) เพราะทำปุ่ม + สีเขียวขนาดใหญ่, รูปโปรไฟล์มีวงขอบ และป้าย UP ตัวอักษรสีเข้มบน iOS ไม่ได้ (เช็กแล้วกับ SDK 58)
+  - เนื้อหาเลื่อนผ่านใต้แถบได้ → **ทุกหน้าที่มีแถบต้องเว้นที่ด้านล่างด้วย `useTabBarSpace()`** (หรือใช้ `TabScreenScroll` ซึ่งเว้นให้แล้ว + 12) เลื่อนสุดแล้วของชิ้นสุดท้ายต้องไม่โดนบัง
 - ไม่มี tab bar ใน: สมัคร, การ์ด, สร้างแก๊ง, เลเวลอัป
 - หน้าย่อยที่ต้องมี tab bar (เช่น Streak, ตั้งค่า) ให้ push ใน Stack ที่ซ้อนอยู่ในแท็บนั้น (`(tabs)/<แท็บ>/_layout.tsx`) — ได้ปัดขอบซ้ายย้อนกลับแบบ iOS และ tab bar ไฮไลต์แท็บแม่ · ห้ามใช้ `href: null` (SDK 58 จะ redirect ออกจากหน้า)
 - Animation ทุกหน้า: เนื้อหาเลื่อนขึ้นทีละส่วน (stagger ~60ms), ปุ่มหลักเต้นช้า ๆ + วงแหวนกระจาย, ไฟ streak กระพริบ, XP bar วิ่ง

@@ -1,6 +1,9 @@
+import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
@@ -8,38 +11,65 @@ import { GangIcon, PlusIcon, PulseIcon, ShieldIcon } from '@/components/icons';
 import { me } from '@/data/mock';
 import { colors } from '@/theme';
 
-// แถบเมนูล่าง 5 ปุ่มแบบไอคอนล้วน ตาม design/TabBar.dc.html
+// แถบเมนูล่างแบบลอย (แคปซูลกระจกฝ้า แบบ iOS 26) — 5 ปุ่มไอคอนล้วน
 // ลำดับ: วันนี้ · แก๊ง · [+ ไปหน้าการ์ด] · แรงก์ · โปรไฟล์
+// ทำเองแทน Native Tabs เพราะ Native Tabs ทำปุ่ม + สีเขียว, รูปโปรไฟล์มีวงขอบ และป้าย UP สีตาม design ไม่ได้
 
 const ON = colors.lime;
 const OFF = colors.textDim;
 
-const TAB_LABELS: Record<string, string> = {
-  index: 'วันนี้',
-  gang: 'แก๊ง',
-  rank: 'แรงก์',
-  profile: 'โปรไฟล์',
-};
+// ขนาด/ตำแหน่งของแคปซูล
+const BAR_HEIGHT = 64;
+const SIDE_MARGIN = 16; // ห่างขอบจอซ้าย-ขวา
+const ABOVE_HOME_INDICATOR = 8; // ห่างเหนือ home indicator
+const MIN_BOTTOM = 16; // เครื่องที่ไม่มี home indicator
+const PILL_WIDTH = 56; // พื้นแคปซูลหลังแท็บที่เลือก
+const PILL_HEIGHT = 44;
 
-// ขนาดของแถบ: เส้นขอบ 1 + padding บน 8 + ปุ่ม 52 + padding ล่าง (อย่างน้อย 22 หรือเท่า home indicator)
-const BAR_BORDER = 1;
-const BAR_PAD_TOP = 8;
-const ITEM_HEIGHT = 52;
-const MIN_PAD_BOTTOM = 22;
+// ลำดับช่อง (ช่องที่ 2 คือปุ่ม +)
+const SLOTS = ['index', 'gang', 'plus', 'rank', 'profile'] as const;
+const TAB_LABELS: Record<string, string> = { index: 'วันนี้', gang: 'แก๊ง', rank: 'แรงก์', profile: 'โปรไฟล์' };
 
-function bottomPadding(insetBottom: number) {
-  return Math.max(insetBottom, MIN_PAD_BOTTOM);
+/** ระยะจากขอบล่างจอถึงใต้แคปซูล */
+function barBottom(insetBottom: number) {
+  return insetBottom > 0 ? insetBottom + ABOVE_HOME_INDICATOR : MIN_BOTTOM;
 }
 
-/** ความสูงจริงของ tab bar บนเครื่องนี้ — ใช้เว้นที่ด้านล่างของหน้าที่เลื่อนได้ */
-export function useTabBarHeight() {
+/**
+ * ความสูงที่หน้าจอต้องเว้นด้านล่าง เพื่อให้เลื่อนสุดแล้วของชิ้นสุดท้ายไม่โดนแถบบัง
+ * (= ระยะจากขอบล่างจอถึงขอบบนของแคปซูล) — หน้าที่มีแถบต้องใช้ค่านี้ (หรือใช้ TabScreenScroll)
+ */
+export function useTabBarSpace() {
   const insets = useSafeAreaInsets();
-  return BAR_BORDER + BAR_PAD_TOP + ITEM_HEIGHT + bottomPadding(insets.bottom);
+  return barBottom(insets.bottom) + BAR_HEIGHT;
 }
 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const activeName = state.routes[state.index]?.name;
+  const activeSlot = SLOTS.indexOf(activeName as (typeof SLOTS)[number]);
+
+  // ตำแหน่งพื้นแคปซูลของแท็บที่เลือก (คำนวณจากความกว้างจริงของแถบ)
+  const [barWidth, setBarWidth] = useState(0);
+  const slotWidth = barWidth / SLOTS.length;
+  const pillX = useSharedValue(0);
+  const pillPlaced = useRef(false); // ครั้งแรกวางตรงตำแหน่งเลย ไม่ต้องเลื่อนมาจากซ้าย
+  const targetX = activeSlot * slotWidth + (slotWidth - PILL_WIDTH) / 2;
+
+  // หมายเหตุ: โปรเจกต์เปิด React Compiler → ต้องใช้ .set()/.get() ของ shared value แทน .value
+  useEffect(() => {
+    if (barWidth === 0 || activeSlot < 0) return;
+    if (!pillPlaced.current || reduceMotion) {
+      // ครั้งแรก หรือเปิด Reduce Motion → สลับทันที
+      pillX.set(targetX);
+      pillPlaced.current = true;
+    } else {
+      pillX.set(withSpring(targetX, { damping: 22, stiffness: 220, mass: 0.8 }));
+    }
+  }, [targetX, reduceMotion, barWidth, activeSlot, pillX]);
+
+  const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: pillX.get() }] }));
 
   // เหมือน tab bar มาตรฐาน: ส่ง tabPress ก่อน (Stack ในแท็บจะเด้งกลับหน้าแรกเองถ้ากดแท็บที่เปิดอยู่)
   const goTo = (name: string) => {
@@ -55,83 +85,102 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
       <Pressable
         key={name}
         onPress={() => goTo(name)}
-        style={styles.item}
+        style={styles.slot}
         accessibilityRole="tab"
         accessibilityLabel={TAB_LABELS[name]}
         accessibilityState={{ selected: active }}>
         <Icon size={26} color={active ? ON : OFF} strokeWidth={active ? 2.4 : 1.8} />
-        <View style={[styles.dot, active && styles.dotOn]} />
       </Pressable>
     );
   };
 
-  // Streak และตั้งค่าอยู่ใน Stack ของแท็บโปรไฟล์ → activeName เป็น 'profile' อยู่แล้ว
   const meActive = activeName === 'profile';
 
   return (
-    <View style={[styles.bar, { paddingBottom: bottomPadding(insets.bottom) }]}>
-      {iconTab('index', PulseIcon)}
-      {iconTab('gang', GangIcon)}
+    <View style={[styles.shadow, { bottom: barBottom(insets.bottom) }]} pointerEvents="box-none">
+      <View style={styles.capsule} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+        {/* กระจกฝ้า + สีทับ */}
+        <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} />
+        <View style={[StyleSheet.absoluteFill, styles.tint]} />
 
-      <Pressable
-        onPress={() => router.push('/card')}
-        style={styles.item}
-        accessibilityRole="button"
-        accessibilityLabel="กดรอดและทำการ์ด">
-        <View style={styles.plus}>
-          <PlusIcon size={22} color={colors.bg} strokeWidth={2.6} />
-        </View>
-      </Pressable>
+        {/* พื้นแคปซูลของแท็บที่เลือก (ไม่ขึ้นตอนอยู่หน้าที่ไม่ใช่ 4 แท็บหลัก) */}
+        {barWidth > 0 && activeSlot >= 0 && <Animated.View style={[styles.pill, pillStyle]} />}
 
-      {iconTab('rank', ShieldIcon)}
+        <View style={styles.row}>
+          {iconTab('index', PulseIcon)}
+          {iconTab('gang', GangIcon)}
 
-      <Pressable
-        onPress={() => goTo('profile')}
-        style={styles.item}
-        accessibilityRole="tab"
-        accessibilityLabel={TAB_LABELS.profile}
-        accessibilityState={{ selected: meActive }}>
-        <View>
-          <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
-            <AppText size={12} weight="semibold">{me.initial}</AppText>
-          </View>
-          {me.hasLevelUp && !meActive && (
-            <View style={styles.upBadge}>
-              <AppText size={9} weight="extrabold" color={colors.bg} style={styles.upText}>
-                UP
-              </AppText>
+          <Pressable
+            onPress={() => router.push('/card')}
+            style={styles.slot}
+            accessibilityRole="button"
+            accessibilityLabel="กดรอดและทำการ์ด">
+            <View style={styles.plus}>
+              <PlusIcon size={22} color={colors.bg} strokeWidth={2.6} />
             </View>
-          )}
+          </Pressable>
+
+          {iconTab('rank', ShieldIcon)}
+
+          <Pressable
+            onPress={() => goTo('profile')}
+            style={styles.slot}
+            accessibilityRole="tab"
+            accessibilityLabel={TAB_LABELS.profile}
+            accessibilityState={{ selected: meActive }}>
+            <View>
+              <View style={[styles.avatar, { backgroundColor: me.avatarColor }]}>
+                <AppText size={12} weight="semibold">{me.initial}</AppText>
+              </View>
+              {me.hasLevelUp && !meActive && (
+                <View style={styles.upBadge}>
+                  <AppText size={9} weight="extrabold" color={colors.bg} style={styles.upText}>
+                    UP
+                  </AppText>
+                </View>
+              )}
+            </View>
+          </Pressable>
         </View>
-        <View style={[styles.dot, meActive && styles.dotOn]} />
-      </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // ลอยทับด้านล่างเสมอ (ทุกแพลตฟอร์มเหมือนกัน) หน้าจอต้องเว้นที่ด้วย useTabBarHeight()
-  bar: {
+  // ชั้นนอก: ตำแหน่ง + เงา (ห้าม overflow hidden ไม่งั้นเงาหาย)
+  shadow: {
+    position: 'absolute',
+    left: SIDE_MARGIN,
+    right: SIDE_MARGIN,
+    height: BAR_HEIGHT,
+    borderRadius: BAR_HEIGHT / 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 14,
+  },
+  // ชั้นใน: ตัดมุมโค้งให้กระจกฝ้า
+  capsule: {
+    flex: 1,
+    borderRadius: BAR_HEIGHT / 2,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  tint: { backgroundColor: 'rgba(28,28,33,0.7)' }, // #1C1C21 ทึบ 70%
+  pill: {
     position: 'absolute',
     left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    backgroundColor: colors.bg,
-    borderTopWidth: BAR_BORDER,
-    borderTopColor: '#222228',
-    paddingTop: BAR_PAD_TOP,
-    paddingHorizontal: 8,
+    top: (BAR_HEIGHT - 2 - PILL_HEIGHT) / 2, // -2 = ขอบบน/ล่าง
+    width: PILL_WIDTH,
+    height: PILL_HEIGHT,
+    borderRadius: PILL_HEIGHT / 2,
+    backgroundColor: colors.limeDeep,
   },
-  item: {
-    flex: 1,
-    height: ITEM_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
-  dotOn: { backgroundColor: ON },
+  row: { flex: 1, flexDirection: 'row' },
+  slot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   plus: {
     width: 48,
     height: 40,

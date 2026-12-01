@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, type ScrollViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useTabBarHeight } from '@/components/tab-bar';
+import { useTabBarSpace } from '@/components/tab-bar';
 import { colors } from '@/theme';
 
 /** ระยะห่างระหว่างเนื้อหาชิ้นสุดท้ายกับ tab bar (เท่ากับ margin-top 12px ใน design) */
@@ -12,12 +12,12 @@ const GAP_ABOVE_TAB_BAR = 12;
  * และเว้นที่ด้านล่างเท่ากับความสูง tab bar พอดี เนื้อหาชิ้นสุดท้ายจึงไม่โดนบัง
  */
 export function TabScreenScroll({ contentContainerStyle, children, ...rest }: ScrollViewProps) {
-  const tabBarHeight = useTabBarHeight();
+  const tabBarSpace = useTabBarSpace();
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[contentContainerStyle, { paddingBottom: tabBarHeight + GAP_ABOVE_TAB_BAR }]}
+        contentContainerStyle={[contentContainerStyle, { paddingBottom: tabBarSpace + GAP_ABOVE_TAB_BAR }]}
         {...rest}>
         {children}
       </ScrollView>
