@@ -3,20 +3,21 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert, Linking, Platform } from 'react-native';
 
-// เลือกรูปสำหรับการ์ด: เปิดกล้องหรืออัลบั้ม → ครอปเป็นแนวตั้ง 3:4 → คืน uri ของรูปที่ครอปแล้ว
+// เลือกรูปสำหรับการ์ด: เปิดกล้องหรืออัลบั้ม → ครอปเป็นแนวตั้ง 5:8 → คืน uri ของรูปที่ครอปแล้ว
 // คืน null ถ้าผู้ใช้กดยกเลิก หรือไม่ได้ให้สิทธิ์ (การ์ดจะอยู่แบบเดิม)
 
 export type PhotoSource = 'camera' | 'library';
 
-const ASPECT_W = 3;
-const ASPECT_H = 4;
-const OUTPUT_WIDTH = 1080; // ขนาดพอสำหรับ IG Story โดยไฟล์ไม่ใหญ่เกิน
+// 5:8 = สัดส่วนเดียวกับการ์ด (300×480 ใน day-card.tsx) รูปจึงพอดีการ์ด ไม่ถูกตัดซ้ำตอนแสดง
+const ASPECT_W = 5;
+const ASPECT_H = 8;
+const OUTPUT_WIDTH = 1080; // ได้รูป 1080×1728 พอสำหรับ IG Story โดยไฟล์ไม่ใหญ่เกิน
 
 const pickerOptions: ImagePicker.ImagePickerOptions = {
   mediaTypes: 'images',
   quality: 1,
-  // iOS: กรอบครอปของระบบเป็นสี่เหลี่ยมจัตุรัสเสมอ เลยไม่เปิด แล้วครอป 3:4 เองด้านล่าง
-  // Android: ให้ผู้ใช้ลากกรอบ 3:4 เองได้
+  // iOS: กรอบครอปของระบบเป็นสี่เหลี่ยมจัตุรัสเสมอ เลยไม่เปิด แล้วครอป 5:8 เองด้านล่าง
+  // Android: ให้ผู้ใช้ลากกรอบ 5:8 เองได้
   allowsEditing: Platform.OS === 'android',
   aspect: [ASPECT_W, ASPECT_H],
 };
@@ -53,7 +54,7 @@ export async function pickCardPhoto(source: PhotoSource): Promise<string | null>
   }
 }
 
-/** ครอปตรงกลางให้เป็น 3:4 แล้วย่อกว้าง 1080px */
+/** ครอปตรงกลางให้เป็น 5:8 แล้วย่อกว้าง 1080px */
 async function cropToPortrait(uri: string, width: number, height: number): Promise<string> {
   const target = ASPECT_W / ASPECT_H;
   let cropW = width;

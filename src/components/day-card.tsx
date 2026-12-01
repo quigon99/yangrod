@@ -17,7 +17,7 @@ type Props = {
   dayNumber: number;
   level: number;
   handle: string;
-  photoUri?: string | null; // มีรูป → การ์ดแบบรูป (รูปครอป 3:4 แล้ว) · ไม่มี → การ์ดพื้นสีเขียว
+  photoUri?: string | null; // มีรูป → การ์ดแบบรูป (รูปครอป 5:8 แล้ว เท่าการ์ดพอดี) · ไม่มี → การ์ดพื้นสีเขียว
 };
 
 export function DayCard({ width, line, dayNumber, level, handle, photoUri }: Props) {

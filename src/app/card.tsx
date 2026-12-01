@@ -52,7 +52,7 @@ function useKeyboardVisible() {
 export default function CardScreen() {
   const [lineIndex, setLineIndex] = useState(0);
   const [text, setText] = useState('');
-  const [photoUri, setPhotoUri] = useState<string | null>(null); // รูปที่ครอป 3:4 แล้ว
+  const [photoUri, setPhotoUri] = useState<string | null>(null); // รูปที่ครอป 5:8 แล้ว (เท่าสัดส่วนการ์ด)
   const [showPhoto, setShowPhoto] = useState(false); // false = การ์ดพื้นสี
   const [picking, setPicking] = useState(false);
   const [area, setArea] = useState<LayoutRectangle | null>(null);
