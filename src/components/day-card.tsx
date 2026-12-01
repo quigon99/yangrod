@@ -78,7 +78,8 @@ export function DayCard({ width, line, dayNumber, level, handle, photoUri }: Pro
           {line}
         </AppText>
       </View>
-      <View style={[styles.footerRow, { alignItems: 'flex-end' }]}>
+      {/* ตัวอักษรคนละขนาด (13 กับ 17) → จัดตามเส้นฐานตัวอักษร ให้ @handle กับ "ยังรอด" อยู่บรรทัดเดียวกัน */}
+      <View style={[styles.footerRow, { alignItems: 'baseline' }]}>
         <AppText size={n(13)} weight="semibold" color={colors.bg}>@{handle}</AppText>
         <AppText size={n(17)} weight="extrabold" color={colors.bg}>ยังรอด</AppText>
       </View>
