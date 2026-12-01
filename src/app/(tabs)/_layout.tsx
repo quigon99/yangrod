@@ -8,11 +8,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="gang" />
       <Tabs.Screen name="rank" />
+      {/* โปรไฟล์มี Stack ซ้อนข้างใน (profile/_layout.tsx): index, streak, settings — tab bar อยู่ครบทุกหน้า */}
       <Tabs.Screen name="profile" />
-      {/* หน้าย่อยของโปรไฟล์: มี tab bar แต่ TabBar ไม่วาดปุ่มให้ (ไฮไลต์ "โปรไฟล์" แทน)
-          ห้ามใส่ href: null — ใน SDK 58 จะ redirect ออกจากหน้านี้ทันที */}
-      <Tabs.Screen name="streak" />
-      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }

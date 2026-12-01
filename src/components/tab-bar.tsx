@@ -37,13 +37,16 @@ export function useTabBarHeight() {
   return BAR_BORDER + BAR_PAD_TOP + ITEM_HEIGHT + bottomPadding(insets.bottom);
 }
 
-export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const activeName = state.routes[state.index]?.name;
 
+  // เหมือน tab bar มาตรฐาน: ส่ง tabPress ก่อน (Stack ในแท็บจะเด้งกลับหน้าแรกเองถ้ากดแท็บที่เปิดอยู่)
   const goTo = (name: string) => {
     const route = state.routes.find((r) => r.name === name);
-    if (route) navigateToTab(route.key);
+    if (!route) return;
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (activeName !== name && !event.defaultPrevented) navigateToTab(route.key);
   };
 
   const iconTab = (name: string, Icon: typeof PulseIcon) => {
@@ -62,8 +65,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
     );
   };
 
-  // หน้า Streak และตั้งค่าเป็นหน้าย่อยของโปรไฟล์ → ไฮไลต์แท็บโปรไฟล์
-  const meActive = activeName === 'profile' || activeName === 'streak' || activeName === 'settings';
+  // Streak และตั้งค่าอยู่ใน Stack ของแท็บโปรไฟล์ → activeName เป็น 'profile' อยู่แล้ว
+  const meActive = activeName === 'profile';
 
   return (
     <View style={[styles.bar, { paddingBottom: bottomPadding(insets.bottom) }]}>

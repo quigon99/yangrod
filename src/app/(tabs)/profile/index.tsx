@@ -31,7 +31,7 @@ export default function ProfileScreen() {
       {/* หัว: @handle + ปุ่มตั้งค่า */}
       <View style={styles.rowBetween}>
         <AppText size={20} weight="bold">@{me.handle}</AppText>
-        <Link href="/settings" asChild>
+        <Link href="/profile/settings" asChild>
           <Pressable style={styles.iconButton} accessibilityRole="button" accessibilityLabel="ตั้งค่า">
             <SettingsIcon size={26} color={colors.text} strokeWidth={1.8} />
           </Pressable>
@@ -49,7 +49,7 @@ export default function ProfileScreen() {
           </View>
         </View>
         <View style={styles.stats}>
-          <Link href="/streak" asChild>
+          <Link href="/profile/streak" asChild>
             <Pressable style={styles.stat} accessibilityLabel={`รอดมาแล้ว ${me.streak} วัน ดู Streak`}>
               <AppText size={20} weight="bold">{me.streak}</AppText>
               <AppText size={12} color={colors.textMuted}>วันที่รอด</AppText>

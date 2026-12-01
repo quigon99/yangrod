@@ -1,16 +1,22 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BadgeGrid } from '@/components/badge-grid';
-import { FlameIcon } from '@/components/icons';
+import { ChevronLeftIcon, FlameIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { badges, featuredPack, me } from '@/data/mock';
 import { colors, radius } from '@/theme';
 import { recentThaiDayShortNames } from '@/utils/thai-date';
 
-// หน้า Streak + Badge ตาม design/Streak.dc.html (มี tab bar, ไฮไลต์ "โปรไฟล์")
+// หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // ยังไม่มี animation — ไฟกระพริบใน M2-4
+
+/** ย้อนกลับ — ถ้าเปิดหน้านี้ตรง ๆ (ไม่มีหน้าก่อนหน้า) ให้ไปหน้าโปรไฟล์แทน */
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/profile');
+}
 
 export default function StreakScreen() {
   // 7 วันล่าสุด: 6 วันก่อนหน้ารอดแล้ว (ข้อมูลจำลอง), วันนี้ยังไม่ได้กด → วงประ
@@ -19,9 +25,12 @@ export default function StreakScreen() {
 
   return (
     <TabScreenScroll contentContainerStyle={styles.content}>
-      {/* หัว */}
-      <View style={styles.rowBetween}>
-        <AppText size={26} weight="extrabold">สะสม</AppText>
+      {/* หัว: ปุ่มกลับ + ชื่อหน้า + ไปหน้าแรงก์ */}
+      <View style={styles.header}>
+        <Pressable onPress={goBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
+          <ChevronLeftIcon size={22} color={colors.text} />
+        </Pressable>
+        <AppText size={26} weight="extrabold" style={{ flex: 1 }}>สะสม</AppText>
         <Link href="/rank" asChild>
           <Pressable style={styles.rankPill}>
             <AppText size={14} weight="semibold" color={colors.lime}>Lv.{me.level} · ดูแรงก์</AppText>
@@ -77,6 +86,15 @@ export default function StreakScreen() {
 const styles = StyleSheet.create({
   content: { paddingTop: 28, paddingHorizontal: 24, gap: 20 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   rankPill: {
     minHeight: 44,
     paddingHorizontal: 14,

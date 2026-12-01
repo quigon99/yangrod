@@ -33,7 +33,7 @@ export default function TodayScreen() {
               <AppText weight="semibold">Lv.{me.level}</AppText>
             </Pressable>
           </Link>
-          <Link href="/streak" asChild>
+          <Link href="/profile/streak" asChild>
             <Pressable style={styles.pill} accessibilityLabel={`Streak ${me.streak} วัน`}>
               <FlameIcon size={18} color={colors.coral} />
               <AppText weight="semibold">{me.streak}</AppText>

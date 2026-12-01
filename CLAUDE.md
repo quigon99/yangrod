@@ -36,9 +36,9 @@
 | Gang.dc.html | แก๊ง | `/(tabs)/gang` |
 | CreateGang.dc.html | สร้างแก๊ง (modal) | `/gang/create` |
 | Rank.dc.html | แรงก์ + อันดับ | `/(tabs)/rank` |
-| Profile.dc.html | โปรไฟล์ (grid การ์ด / Badge) | `/(tabs)/profile` |
-| Streak.dc.html | Streak + Badge (หน้าย่อยของโปรไฟล์ มี tab bar) | `/(tabs)/streak` |
-| Settings.dc.html | ตั้งค่า (หน้าย่อยของโปรไฟล์ มี tab bar) | `/(tabs)/settings` |
+| Profile.dc.html | โปรไฟล์ (grid การ์ด / Badge) | `/(tabs)/profile/index` |
+| Streak.dc.html | Streak + Badge (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/streak` |
+| Settings.dc.html | ตั้งค่า (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/settings` |
 | LevelUp.dc.html | เอฟเฟกต์เลเวลอัป (full-screen modal) | `/level-up` |
 | TabBar.dc.html | แถบเมนูล่าง 5 ปุ่ม icon-only | custom tabBar ของ Expo Router |
 
@@ -57,6 +57,7 @@ font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
 - โหมดมืดอย่างเดียว · ปุ่มกดได้สูง ≥ 44pt · ห้ามใช้ emoji เป็นไอคอน (ใช้ SVG/ไอคอน set)
 - Tab bar: วันนี้ · แก๊ง · [+ ปุ่มกลางสีเขียว → /card] · แรงก์ · โปรไฟล์ (รูปโปรไฟล์ + ป้าย "UP" เมื่อเลเวลอัป)
 - ไม่มี tab bar ใน: สมัคร, การ์ด, สร้างแก๊ง, เลเวลอัป
+- หน้าย่อยที่ต้องมี tab bar (เช่น Streak, ตั้งค่า) ให้ push ใน Stack ที่ซ้อนอยู่ในแท็บนั้น (`(tabs)/<แท็บ>/_layout.tsx`) — ได้ปัดขอบซ้ายย้อนกลับแบบ iOS และ tab bar ไฮไลต์แท็บแม่ · ห้ามใช้ `href: null` (SDK 58 จะ redirect ออกจากหน้า)
 - Animation ทุกหน้า: เนื้อหาเลื่อนขึ้นทีละส่วน (stagger ~60ms), ปุ่มหลักเต้นช้า ๆ + วงแหวนกระจาย, ไฟ streak กระพริบ, XP bar วิ่ง
 - ต้องเคารพ "Reduce Motion" ของเครื่อง (`useReducedMotion`)
 
