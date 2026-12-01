@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
-import { CARD_BASE_WIDTH, CARD_RATIO, DayCard } from '@/components/day-card';
+import { CARD_RATIO, DayCard } from '@/components/day-card';
 import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
 import { me } from '@/data/mock';
@@ -29,6 +29,12 @@ const SHARES = [
   { key: 'tiktok', mark: 'TT', label: 'TikTok' },
   { key: 'line', mark: 'LINE', label: 'LINE' },
 ] as const;
+
+// ความสูงของส่วนใต้การ์ดในก้อน editor — ใช้คำนวณว่าการ์ดสูงได้เท่าไร
+const EDITOR_GAP = 14;
+const SOURCE_ROW_HEIGHT = 44;
+const INPUT_HEIGHT = 48;
+const CONTROLS_HEIGHT = SOURCE_ROW_HEIGHT + INPUT_HEIGHT + EDITOR_GAP * 2;
 
 function comingSoon() {
   Alert.alert('เร็ว ๆ นี้', 'แชร์และบันทึกรูปจะใช้ได้จริงใน Milestone 2');
@@ -61,8 +67,10 @@ export default function CardScreen() {
   const typed = text.trim();
   const line = typed || cardLines[lineIndex % cardLines.length];
 
-  // ขนาดการ์ด = ใหญ่สุดที่ใส่ในพื้นที่ได้ ไม่เกิน 300×480
-  const cardWidth = area ? Math.min(CARD_BASE_WIDTH, area.width, area.height * CARD_RATIO) : 0;
+  // ขนาดการ์ด = ใหญ่สุดที่ใส่ได้ (คงสัดส่วน 5:8) หลังหักที่ของแถวปุ่มเลือกรูปและช่องพิมพ์
+  // พื้นที่ที่เหลือ (ถ้ามี) จะไปอยู่เหนือแถวแชร์ เหมือน margin-top: auto ใน design
+  const cardMaxHeight = area ? Math.max(0, area.height - CONTROLS_HEIGHT) : 0;
+  const cardWidth = area ? Math.floor(Math.min(area.width, cardMaxHeight * CARD_RATIO)) : 0;
 
   // ยกเลิก/ไม่ให้สิทธิ์ → pickCardPhoto คืน null และการ์ดอยู่แบบเดิม
   const choosePhoto = async (source: PhotoSource) => {
@@ -85,7 +93,8 @@ export default function CardScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    // iOS เปิดหน้านี้เป็น sheet ที่เริ่มใต้แถบสถานะอยู่แล้ว ถ้าเว้นขอบบนซ้ำจะมีที่ว่างเกิน
+    <SafeAreaView style={styles.safe} edges={Platform.OS === 'ios' ? ['bottom'] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {/* หัว: ปุ่มกลับ + ชื่อหน้า */}
         <View style={styles.header}>
@@ -96,52 +105,54 @@ export default function CardScreen() {
           <View style={{ width: 44 }} />
         </View>
 
-        {/* การ์ด (ย่อให้พอดีพื้นที่ที่เหลือ) */}
-        <View style={styles.cardArea} onLayout={(e) => setArea(e.nativeEvent.layout)}>
+        {/* การ์ด + ปุ่มเลือกรูป + ช่องพิมพ์ — วัดพื้นที่ทั้งก้อนเพื่อขยายการ์ดให้เต็มที่ */}
+        <View style={styles.editor} onLayout={(e) => setArea(e.nativeEvent.layout)}>
           {cardWidth > 0 && (
-            <DayCard
-              width={cardWidth}
-              line={line}
-              dayNumber={me.streak}
-              level={me.level}
-              handle={me.handle}
-              photoUri={showPhoto ? photoUri : null}
-            />
+            <View style={styles.cardWrap}>
+              <DayCard
+                width={cardWidth}
+                line={line}
+                dayNumber={me.streak}
+                level={me.level}
+                handle={me.handle}
+                photoUri={showPhoto ? photoUri : null}
+              />
+            </View>
           )}
-        </View>
 
-        {/* เลือกพื้นหลัง */}
-        <View style={styles.sourceRow}>
-          <SourceButton
-            label="ถ่ายรูป"
-            disabled={picking}
-            onPress={() => choosePhoto('camera')}
-            icon={<CameraIcon size={18} color={colors.text} />}
-          />
-          <SourceButton
-            label="อัลบั้ม"
-            disabled={picking}
-            onPress={() => choosePhoto('library')}
-            icon={<AlbumIcon size={18} color={colors.text} />}
-          />
-          <SourceButton label="พื้นสี" onPress={() => setShowPhoto(false)} icon={<View style={styles.swatch} />} />
-        </View>
+          {/* เลือกพื้นหลัง */}
+          <View style={styles.sourceRow}>
+            <SourceButton
+              label="ถ่ายรูป"
+              disabled={picking}
+              onPress={() => choosePhoto('camera')}
+              icon={<CameraIcon size={18} color={colors.text} />}
+            />
+            <SourceButton
+              label="อัลบั้ม"
+              disabled={picking}
+              onPress={() => choosePhoto('library')}
+              icon={<AlbumIcon size={18} color={colors.text} />}
+            />
+            <SourceButton label="พื้นสี" onPress={() => setShowPhoto(false)} icon={<View style={styles.swatch} />} />
+          </View>
 
-        {/* พิมพ์ข้อความเอง + สุ่ม */}
-        <View style={styles.inputRow}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            maxLength={CARD_TEXT_MAX}
-            placeholder="พิมพ์เอง: วันนี้รอดจากอะไร?"
-            placeholderTextColor="#7A7A82"
-            style={styles.input}
-            returnKeyType="done"
-            accessibilityLabel="ข้อความบนการ์ด"
-          />
-          <Pressable onPress={shuffle} style={styles.shuffleButton} accessibilityRole="button" accessibilityLabel="สุ่มข้อความ">
-            <ShuffleIcon size={20} color={colors.lime} />
-          </Pressable>
+          {/* พิมพ์ข้อความเอง + สุ่ม */}
+          <View style={styles.inputRow}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              maxLength={CARD_TEXT_MAX}
+              placeholder="พิมพ์เอง: วันนี้รอดจากอะไร?"
+              placeholderTextColor="#7A7A82"
+              style={styles.input}
+              returnKeyType="done"
+              accessibilityLabel="ข้อความบนการ์ด"
+            />
+            <Pressable onPress={shuffle} style={styles.shuffleButton} accessibilityRole="button" accessibilityLabel="สุ่มข้อความ">
+              <ShuffleIcon size={20} color={colors.lime} />
+            </Pressable>
+          </View>
         </View>
 
         {/* แชร์ (ซ่อนตอนคีย์บอร์ดเปิด เพื่อให้เห็นการ์ดชัด ๆ) */}
@@ -199,7 +210,8 @@ function SourceButton({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  body: { flex: 1, paddingTop: 20, paddingHorizontal: 24, paddingBottom: 24, gap: 14 },
+  // ระยะบน 16 และระยะหัวข้อ→การ์ด 16 (เดิม 20 + พื้นที่ว่างรอบการ์ด)
+  body: { flex: 1, paddingTop: 16, paddingHorizontal: 24, paddingBottom: 24, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backButton: {
     width: 44,
@@ -209,11 +221,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardArea: { flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' },
+  editor: { flex: 1, minHeight: 0, gap: EDITOR_GAP },
+  cardWrap: { alignItems: 'center' },
   sourceRow: { flexDirection: 'row', gap: 8 },
   sourceButton: {
     flex: 1,
-    minHeight: 44,
+    height: SOURCE_ROW_HEIGHT,
     borderRadius: 14,
     backgroundColor: colors.surface,
     flexDirection: 'row',
@@ -225,7 +238,7 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', gap: 8 },
   input: {
     flex: 1,
-    height: 48,
+    height: INPUT_HEIGHT,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.borderStrong,
@@ -236,8 +249,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   shuffleButton: {
-    width: 48,
-    height: 48,
+    width: INPUT_HEIGHT,
+    height: INPUT_HEIGHT,
     borderRadius: 14,
     backgroundColor: colors.surface,
     alignItems: 'center',
