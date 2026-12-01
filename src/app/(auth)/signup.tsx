@@ -1,0 +1,144 @@
+import { router } from 'expo-router';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { AppText } from '@/components/app-text';
+import { PulseIcon } from '@/components/icons';
+import type { AuthProvider } from '@/lib/auth-providers';
+import { colors, radius } from '@/theme';
+
+// หน้าเลือกช่องทางสมัคร ตาม design/Signup.dc.html (ยังไม่มี animation)
+// M1: ทุกปุ่มไปหน้ายืนยันโปรไฟล์เลย — M3 จะล็อกอินจริง (Apple + Google ก่อน, LINE ทีหลัง)
+
+const APPLE_LOGO =
+  'M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.2-.9-2.2-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.6-1.3z';
+
+function continueWith(provider: AuthProvider) {
+  router.push({ pathname: '/profile-setup', params: { provider } });
+}
+
+function showLegal(what: string) {
+  Alert.alert(what, 'หน้านี้จะเพิ่มก่อนส่งแอปขึ้น Store (Milestone 7)');
+}
+
+export default function SignupScreen() {
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      {/* โลโก้ + ชื่อแอป */}
+      <View style={styles.hero}>
+        <View style={styles.haloOuter}>
+          <View style={styles.haloInner}>
+            <View style={styles.logo}>
+              <PulseIcon size={72} color={colors.bg} strokeWidth={2.2} />
+            </View>
+          </View>
+        </View>
+        <View style={styles.titleBlock}>
+          <AppText size={44} weight="extrabold" style={styles.appName}>ยังรอด</AppText>
+          <AppText size={17} color="#D4D4D0" style={styles.tagline}>
+            {'แก๊งที่คอยเช็กว่าเพื่อนยังรอด\nจากวิ่ง ตื่นเช้า หรือชีวิตวันจันทร์'}
+          </AppText>
+        </View>
+      </View>
+
+      {/* ปุ่มล็อกอิน */}
+      <View style={styles.buttons}>
+        <Pressable onPress={() => continueWith('line')} style={[styles.button, { backgroundColor: colors.line }]} accessibilityRole="button">
+          <View style={styles.lineMark}>
+            <AppText size={9} weight="extrabold" color={colors.line}>LINE</AppText>
+          </View>
+          <AppText weight="semibold" color={colors.bg}>ต่อด้วย LINE</AppText>
+        </Pressable>
+
+        <Pressable onPress={() => continueWith('apple')} style={[styles.button, { backgroundColor: colors.text }]} accessibilityRole="button">
+          <Svg width={20} height={20} viewBox="0 0 24 24" fill={colors.bg}>
+            <Path d={APPLE_LOGO} />
+          </Svg>
+          <AppText weight="semibold" color={colors.bg}>ต่อด้วย Apple</AppText>
+        </Pressable>
+
+        <Pressable onPress={() => continueWith('facebook')} style={[styles.button, { backgroundColor: colors.facebook }]} accessibilityRole="button">
+          <View style={[styles.roundMark, { backgroundColor: '#FFFFFF' }]}>
+            <AppText size={16} weight="extrabold" color={colors.facebook}>f</AppText>
+          </View>
+          <AppText weight="semibold" color="#FFFFFF">ต่อด้วย Facebook</AppText>
+        </Pressable>
+
+        <Pressable onPress={() => continueWith('google')} style={[styles.button, styles.outline]} accessibilityRole="button">
+          <View style={[styles.roundMark, { backgroundColor: colors.text }]}>
+            <AppText size={15} weight="extrabold" color={colors.bg}>G</AppText>
+          </View>
+          <AppText weight="semibold">ต่อด้วย Google</AppText>
+        </Pressable>
+
+        <AppText size={12} color={colors.textMuted} style={styles.legal}>
+          การสมัครถือว่ายอมรับ{' '}
+          <AppText size={12} style={styles.link} onPress={() => showLegal('ข้อกำหนดการใช้งาน')}>
+            ข้อกำหนดการใช้งาน
+          </AppText>{' '}
+          และ{' '}
+          <AppText size={12} style={styles.link} onPress={() => showLegal('นโยบายความเป็นส่วนตัว')}>
+            นโยบายความเป็นส่วนตัว
+          </AppText>
+        </AppText>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg, paddingTop: 48, paddingHorizontal: 24, paddingBottom: 28 },
+
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20 },
+  // วงแหวนจาง 2 ชั้นรอบโลโก้ (box-shadow 14px และ 30px ใน design)
+  haloOuter: {
+    width: 208,
+    height: 208,
+    borderRadius: 104,
+    backgroundColor: 'rgba(198,244,50,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  haloInner: {
+    width: 176,
+    height: 176,
+    borderRadius: 88,
+    backgroundColor: 'rgba(198,244,50,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logo: {
+    width: 148,
+    height: 148,
+    borderRadius: 74,
+    backgroundColor: colors.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  titleBlock: { alignItems: 'center', gap: 8 },
+  appName: { letterSpacing: -1, lineHeight: 56 },
+  tagline: { textAlign: 'center', lineHeight: 26 },
+
+  buttons: { gap: 12 },
+  button: {
+    minHeight: 52,
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  outline: { borderWidth: 1, borderColor: '#44444C' },
+  lineMark: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    backgroundColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundMark: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  legal: { textAlign: 'center', lineHeight: 19, paddingTop: 6 },
+  link: { color: colors.text, textDecorationLine: 'underline' },
+});

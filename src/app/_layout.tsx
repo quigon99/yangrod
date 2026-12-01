@@ -41,6 +41,8 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Screen name="(tabs)" />
+        {/* สมัคร/ล็อกอิน: ปิดการปัดย้อนกลับ เพื่อไม่ให้ปัดกลับเข้าแอปหลังออกจากระบบ */}
+        <Stack.Screen name="(auth)" options={{ gestureEnabled: false }} />
         <Stack.Screen name="card" options={{ presentation: 'modal' }} />
         <Stack.Screen name="gang/create" options={{ presentation: 'modal' }} />
         <Stack.Screen name="level-up" options={{ presentation: 'fullScreenModal' }} />

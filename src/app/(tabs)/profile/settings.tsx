@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -66,11 +67,12 @@ export default function SettingsScreen() {
     },
   ];
 
-  // ตอนนี้ขึ้นกล่องยืนยันอย่างเดียว — ออกจากระบบจริงใน M3, ลบจริง (ยืนยัน 2 ชั้น) ใน M3-4
+  // M1: ยืนยันแล้วไปหน้าสมัคร (ยังไม่มีบัญชีจริง — ออกจากระบบจริงใน M3)
+  // ลบบัญชี: ขึ้นกล่องยืนยันอย่างเดียว — ลบจริง (ยืนยัน 2 ชั้น) ใน M3-4
   const confirmLogout = () => {
     Alert.alert('ออกจากระบบ?', 'คุณจะต้องเข้าสู่ระบบใหม่เพื่อกลับมาใช้แก๊งของคุณ', [
       { text: 'ยกเลิก', style: 'cancel' },
-      { text: 'ออกจากระบบ', style: 'destructive' },
+      { text: 'ออกจากระบบ', style: 'destructive', onPress: () => router.replace('/signup') },
     ]);
   };
 
