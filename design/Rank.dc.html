@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — แรงก์และเลเวล</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+<div class="stagger" style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 0; overflow: hidden">
+  <div style="font-size: 26px; font-weight: 800">แรงก์</div>
+
+  <a href="LevelUp.dc.html" style="background: #1C1C21; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div class="pop" style="position: relative; width: 64px; height: 64px; flex-shrink: 0; animation-delay: .2s">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="#C6F432" stroke="#C6F432" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #0E0E10; font-size: 18px; font-weight: 800; padding-bottom: 4px">II</div>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-size: 22px; font-weight: 800; line-height: 1.2">นักเอาตัวรอด II</span>
+        <span style="font-size: 14px; color: #A1A1A6">Lv.23 · อันดับ 2 ในแก๊งวิ่งสัปดาห์นี้</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="height: 10px; border-radius: 999px; background: #2A2A31">
+        <div class="grow" style="width: 71%; height: 10px; border-radius: 999px; background: #C6F432"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #A1A1A6">
+        <span>640 / 900 XP</span><span>อีก 260 XP ถึง Lv.24</span>
+      </div>
+    </div>
+  </a>
+
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+    <sc-for list="{{tiers}}" as="t" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; opacity: {{t.opacity}}">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="{{t.stroke}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+        <span style="font-size: 11px; line-height: 1.3; font-weight: {{t.weight}}">{{t.name}}</span>
+        <span style="font-size: 10px; color: #A1A1A6">{{t.range}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 16px; font-weight: 600">อันดับสัปดาห์นี้</span>
+      <span style="font-size: 12px; color: #A1A1A6">รีเซ็ตทุกวันจันทร์</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #1C1C21; border-radius: 999px; padding: 4px">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+        <button type="button" onClick="{{tb.pick}}" aria-pressed="{{tb.selected}}" style="min-height: 36px; border-radius: 999px; border: 0; background: {{tb.bg}}; color: {{tb.fg}}; font-size: 13px; font-weight: 600">{{tb.name}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{board}}" as="r" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 4px 10px; border-radius: 14px; background: {{r.rowBg}}">
+          <span style="width: 22px; font-size: 16px; font-weight: 800; color: {{r.posColor}}; text-align: center">{{r.pos}}</span>
+          <div style="width: 34px; height: 34px; border-radius: 50%; background: {{r.photo}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{r.initial}}</div>
+          <div style="flex-grow: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 500">{{r.name}}</span>
+            <span style="font-size: 12px; color: #A1A1A6">Lv.{{r.lv}} · {{r.tier}}</span>
+          </div>
+          <span style="font-size: 14px; font-weight: 600">{{r.xp}} XP</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px">
+    <span style="color: #A1A1A6; width: 100%">วิธีได้ XP</span>
+    <span style="background: #1C1C21; border-radius: 999px; padding: 5px 10px">กดรอด +10</span>
+    <span style="background: #1C1C21; border-radius: 999px; padding: 5px 10px">Streak โบนัสสูงสุด +20</span>
+    <span style="background: #1C1C21; border-radius: 999px; padding: 5px 10px">ช่วยเพื่อนกลับมา +30</span>
+    <span style="background: #1C1C21; border-radius: 999px; padding: 5px 10px">ชวนเพื่อน +50</span>
+  </div>
+</div>
+  <div style="margin-top: 8px; flex-shrink: 0"><dc-import name="TabBar" active="rank" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0 }; }
+  renderVals() {
+    const tierNames = [
+      ['มือใหม่หัดรอด', 'Lv.1–9'], ['ผู้รอดชีวิต', 'Lv.10–19'], ['นักเอาตัวรอด', 'Lv.20–34'],
+      ['เซียนรอด', 'Lv.35–49'], ['ตำนานผู้ไม่ตาย', 'Lv.50+']
+    ];
+    const tiers = tierNames.map(([name, range], i) => ({
+      name, range,
+      fill: i === 2 ? '#C6F432' : (i < 2 ? '#3A3F2A' : 'none'),
+      stroke: i <= 2 ? '#C6F432' : '#55555E',
+      opacity: i > 2 ? 0.6 : 1,
+      weight: i === 2 ? 700 : 400
+    }));
+    const tierOf = (lv) => lv >= 50 ? 'ตำนานผู้ไม่ตาย' : lv >= 35 ? 'เซียนรอด' : lv >= 20 ? 'นักเอาตัวรอด' : lv >= 10 ? 'ผู้รอดชีวิต' : 'มือใหม่หัดรอด';
+    const lists = [
+      [['มิ้นท์', 'ม', '#6B4E8C', 31, 420], ['คุณ (บอส)', 'บ', '#3E6B8C', 23, 385], ['พลอย', 'พ', '#8C4E62', 18, 340], ['เจ', 'จ', '#8C7A4E', 14, 210], ['กอล์ฟ', 'ก', '#4E8C6B', 9, 190]],
+      [['คุณ (บอส)', 'บ', '#3E6B8C', 23, 385], ['นุ่น', 'น', '#8C5A4E', 27, 350], ['ต้น', 'ต', '#5A5A66', 12, 260], ['แบงก์', 'แ', '#4E6B8C', 16, 240], ['ฝน', 'ฝ', '#7A4E8C', 11, 200]],
+      [['มิ้นท์', 'ม', '#6B4E8C', 31, 420], ['คุณ (บอส)', 'บ', '#3E6B8C', 23, 385], ['นุ่น', 'น', '#8C5A4E', 27, 350], ['พลอย', 'พ', '#8C4E62', 18, 340], ['ต้น', 'ต', '#5A5A66', 12, 260]]
+    ];
+    const posColors = ['#C6F432', '#F4F4F0', '#FF7A59'];
+    const board = lists[this.state.tab].map(([name, initial, photo, lv, xp], i) => ({
+      pos: i + 1, name, initial, photo, lv, xp, tier: tierOf(lv),
+      posColor: posColors[i] || '#A1A1A6',
+      rowBg: name.indexOf('คุณ') === 0 ? '#1C2410' : 'transparent'
+    }));
+    const tabs = ['แก๊งวิ่ง', 'แก๊งออฟฟิศ', 'เพื่อนทั้งหมด'].map((name, i) => ({
+      name, selected: this.state.tab === i ? 'true' : 'false',
+      bg: this.state.tab === i ? '#F4F4F0' : 'transparent',
+      fg: this.state.tab === i ? '#0E0E10' : '#F4F4F0',
+      pick: () => this.setState({ tab: i })
+    }));
+    return { tiers, board, tabs };
+  }
+}
+</script>
+</body>
+</html>

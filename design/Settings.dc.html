@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — ตั้งค่า</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button,input{font-family:inherit}
+button{cursor:pointer}
+input.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:#33333B;position:relative;margin:0;flex-shrink:0;cursor:pointer;transition:background .15s}
+input.sw::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#F4F4F0;transition:left .15s}
+input.sw:checked{background:#C6F432}
+input.sw:checked::before{left:21px;background:#0E0E10}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; gap: 12px; padding: 20px 24px 12px">
+    <a href="Profile.dc.html" aria-label="กลับ" style="width: 44px; height: 44px; border-radius: 50%; background: #1C1C21; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F4F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="font-size: 20px; font-weight: 700">ตั้งค่า</div>
+  </div>
+
+  <div class="stagger" style="flex-grow: 1; overflow-y: auto; padding: 0 24px 16px; display: flex; flex-direction: column; gap: 18px">
+    <div style="background: #1C2410; border: 1px solid #3A4A1C; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex-grow: 1; display: flex; flex-direction: column">
+        <span style="font-size: 15px; font-weight: 700">ยังรอด Pro</span>
+        <span style="font-size: 13px; color: #C9D6A8">ทุกหมวด + ตั้งหมวดเอง + แก๊งไม่จำกัด</span>
+      </div>
+      <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #C6F432; color: #0E0E10; font-size: 14px; font-weight: 700">฿99</button>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; font-weight: 600; color: #8E8E96; padding-left: 4px">{{g.title}}</div>
+        <div style="background: #16161A; border-radius: 16px; padding: 0 14px">
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: {{r.divider}}">
+              <span style="flex-grow: 1; font-size: 15px">{{r.label}}</span>
+              <sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{ false }}">
+                <input class="sw" type="checkbox" role="switch" aria-label="{{r.label}}" checked="{{r.on}}" onChange="{{r.toggle}}">
+              </sc-if>
+              <sc-if value="{{r.isLink}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 14px; color: #8E8E96">{{r.value}}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E6E76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display: flex; flex-direction: column; gap: 4px; align-items: center; padding-top: 4px">
+      <button type="button" style="min-height: 44px; border: 0; background: transparent; color: #F4F4F0; font-size: 15px; font-weight: 600">ออกจากระบบ</button>
+      <button type="button" style="min-height: 44px; border: 0; background: transparent; color: #FF7A59; font-size: 14px">ลบบัญชีและข้อมูลทั้งหมด</button>
+      <span style="font-size: 12px; color: #6E6E76">ยังรอด เวอร์ชัน 1.0.0</span>
+    </div>
+  </div>
+
+  <div style="flex-shrink: 0"><dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { remind: true, lost: true, roastMe: true }; }
+  renderVals() {
+    const s = this.state;
+    const link = (label, value) => ({ label, value, isLink: true, isSwitch: false });
+    const sw = (label, key) => ({ label, isSwitch: true, isLink: false, on: s[key], toggle: () => this.setState({ [key]: !s[key] }) });
+    const raw = [
+      { title: 'บัญชี', rows: [link('แก้ไขโปรไฟล์', ''), link('บัญชีที่เชื่อมไว้', 'LINE')] },
+      { title: 'การแจ้งเตือน', rows: [link('เวลาเตือนให้กดรอด', '08:00'), sw('แจ้งเมื่อเพื่อนในแก๊งหายไป', 'lost'), sw('ยอมให้เพื่อนแซวฉันได้', 'roastMe')] },
+      { title: 'ความเป็นส่วนตัวและความปลอดภัย', rows: [link('ใครเห็นสถานะของฉัน', 'เฉพาะแก๊ง'), link('ผู้ติดต่อฉุกเฉิน', '1 คน'), link('บล็อกและรายงาน', '')] },
+      { title: 'การซื้อและช่วยเหลือ', rows: [link('กู้คืนการซื้อ', ''), link('ช่วยเหลือและติดต่อเรา', ''), link('ข้อกำหนดและนโยบายความเป็นส่วนตัว', '')] }
+    ];
+    const groups = raw.map((g) => ({
+      title: g.title,
+      rows: g.rows.map((r, i) => ({ ...r, divider: i < g.rows.length - 1 ? '1px solid #22222A' : '0' }))
+    }));
+    return { groups };
+  }
+}
+</script>
+</body>
+</html>

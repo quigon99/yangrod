@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — แถบเมนูด้านล่าง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 5px rgba(198,244,50,.45)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.on{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}
+.bob{animation:bob 1.4s ease-in-out infinite}
+.beat{animation:beat 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<nav aria-label="เมนูหลัก" style="width: 390px; height: 84px; box-sizing: border-box; background: #0E0E10; border-top: 1px solid #222228; font-family: Prompt, sans-serif; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; padding: 8px 8px 22px">
+  <a href="Main.dc.html" aria-label="วันนี้" style="height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{homeColor}}; text-decoration: none">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="{{homeFx}}" stroke-width="{{homeStroke}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+    <span style="width: 4px; height: 4px; border-radius: 50%; background: {{homeDot}}"></span>
+  </a>
+  <a href="Gang.dc.html" aria-label="แก๊ง" style="height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{gangColor}}; text-decoration: none">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="{{gangFx}}" stroke-width="{{gangStroke}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.3 4.4 2 5 5.4"/></svg>
+    <span style="width: 4px; height: 4px; border-radius: 50%; background: {{gangDot}}"></span>
+  </a>
+  <a href="Card.dc.html" aria-label="กดรอดและทำการ์ด" style="height: 52px; display: flex; align-items: center; justify-content: center; text-decoration: none">
+    <span class="beat" style="width: 48px; height: 40px; border-radius: 14px; background: #C6F432; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </span>
+  </a>
+  <a href="Rank.dc.html" aria-label="แรงก์" style="height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{rankColor}}; text-decoration: none">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="{{rankFx}}" stroke-width="{{rankStroke}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+    <span style="width: 4px; height: 4px; border-radius: 50%; background: {{rankDot}}"></span>
+  </a>
+  <a href="Profile.dc.html" aria-label="โปรไฟล์" style="height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none">
+    <span style="position: relative; display: flex">
+      <span class="{{meFx}}" style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{meRing}}; background: #3E6B8C; color: #F4F4F0; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">บ</span>
+      <sc-if value="{{showUp}}" hint-placeholder-val="{{ true }}">
+        <span class="bob" style="position: absolute; top: -8px; right: -14px; font-size: 9px; font-weight: 800; color: #0E0E10; background: #C6F432; border-radius: 6px; padding: 1px 4px; border: 2px solid #0E0E10">UP</span>
+      </sc-if>
+    </span>
+    <span style="width: 4px; height: 4px; border-radius: 50%; background: {{meDot}}"></span>
+  </a>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","gang","rank","me","none"],"default":"home"},"$preview":{"width":390,"height":84}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'home';
+    const on = '#C6F432', off = '#8E8E96';
+    const v = {};
+    ['home', 'gang', 'rank'].forEach((k) => {
+      v[k + 'Color'] = a === k ? on : off;
+      v[k + 'Stroke'] = a === k ? 2.4 : 1.8;
+      v[k + 'Dot'] = a === k ? on : 'transparent';
+      v[k + 'Fx'] = a === k ? 'on' : '';
+    });
+    v.meRing = a === 'me' ? on : '#C6F432';
+    v.meFx = a === 'me' ? 'on' : 'glow';
+    v.showUp = a !== 'me';
+    v.meDot = a === 'me' ? on : 'transparent';
+    return v;
+  }
+}
+</script>
+</body>
+</html>

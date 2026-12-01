@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — สมัคร</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+</style>
+</helmet>
+<div class="stagger" style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column; padding: 48px 24px 28px">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center">
+    <div class="pop glow" style="width: 148px; height: 148px; border-radius: 50%; background: #C6F432; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 14px rgba(198,244,50,0.14), 0 0 0 30px rgba(198,244,50,0.06)">
+      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px">
+      <div style="font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.1">ยังรอด</div>
+      <div style="font-size: 17px; line-height: 1.5; color: #D4D4D0">แก๊งที่คอยเช็กว่าเพื่อนยังรอด<br>จากวิ่ง ตื่นเช้า หรือชีวิตวันจันทร์</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <a href="SignupProfile.dc.html" style="min-height: 52px; border-radius: 999px; background: #06C755; color: #0E0E10; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600">
+      <span style="width: 26px; height: 26px; border-radius: 8px; background: #0E0E10; color: #06C755; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center">LINE</span>ต่อด้วย LINE</a>
+    <a href="SignupProfile.dc.html" style="min-height: 52px; border-radius: 999px; background: #F4F4F0; color: #0E0E10; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#0E0E10" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.2-.9-2.2-3.6zM14.2 5.6c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.6-1.3z"/></svg>ต่อด้วย Apple</a>
+    <a href="SignupProfile.dc.html" style="min-height: 52px; border-radius: 999px; background: #1565D8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600">
+      <span style="width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; color: #1565D8; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center">f</span>ต่อด้วย Facebook</a>
+    <a href="SignupProfile.dc.html" style="min-height: 52px; border-radius: 999px; border: 1px solid #44444C; color: #F4F4F0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 600; box-sizing: border-box">
+      <span style="width: 26px; height: 26px; border-radius: 50%; background: #F4F4F0; color: #0E0E10; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center">G</span>ต่อด้วย Google</a>
+    <div style="font-size: 12px; line-height: 1.6; color: #A1A1A6; text-align: center; padding-top: 6px">การสมัครถือว่ายอมรับ <a href="#terms" style="color: #F4F4F0; text-decoration: underline">ข้อกำหนดการใช้งาน</a> และ <a href="#privacy" style="color: #F4F4F0; text-decoration: underline">นโยบายความเป็นส่วนตัว</a></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

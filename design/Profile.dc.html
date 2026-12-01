@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — โปรไฟล์</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+<div class="stagger" style="flex-grow: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 0; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="font-size: 20px; font-weight: 700">@tossapon</div>
+    <a href="Settings.dc.html" aria-label="ตั้งค่า" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F4F4F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </a>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 18px">
+    <div style="position: relative; width: 84px; height: 84px; flex-shrink: 0">
+      <div class="pop glow" style="width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%; border: 3px solid #C6F432; background: #3E6B8C; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700">บ</div>
+      <div style="position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); background: #C6F432; color: #0E0E10; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; white-space: nowrap">Lv.23</div>
+    </div>
+    <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center">
+      <a href="Streak.dc.html" style="display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700">47</span><span style="font-size: 12px; color: #A1A1A6">วันที่รอด</span></a>
+      <div style="display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700">52</span><span style="font-size: 12px; color: #A1A1A6">การ์ด</span></div>
+      <a href="Gang.dc.html" style="display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700">2</span><span style="font-size: 12px; color: #A1A1A6">แก๊ง</span></a>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 16px; font-weight: 600">บอส</span>
+    <span style="font-size: 14px; color: #C6F432">นักเอาตัวรอด II</span>
+    <span style="font-size: 14px; color: #D4D4D0">รอดจากรถติดสาทรมา 47 วันติด</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <button type="button" style="min-height: 40px; border-radius: 12px; border: 0; background: #1C1C21; color: #F4F4F0; font-size: 14px; font-weight: 600">แก้ไขโปรไฟล์</button>
+    <button type="button" style="min-height: 40px; border-radius: 12px; border: 0; background: #1C1C21; color: #F4F4F0; font-size: 14px; font-weight: 600">แชร์โปรไฟล์</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #222228; margin: 0 -24px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+      <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="min-height: 44px; border: 0; border-bottom: 2px solid {{t.line}}; background: transparent; color: {{t.fg}}; font-size: 14px; font-weight: 600">{{t.name}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{showCards}}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: -12px -24px 0">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+        <div class="pop" style="animation-delay: {{c.delay}}; aspect-ratio: 3 / 4; background: {{c.bg}}; color: {{c.fg}}; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+          <span style="align-self: flex-start; font-size: 10px; font-weight: 700; background: #0E0E10; color: #C6F432; border-radius: 999px; padding: 2px 6px">วันที่ {{c.day}}</span>
+          <span style="font-size: 12px; font-weight: 700; line-height: 1.3">{{c.text}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{showBadges}}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{badges}}" as="b" hint-placeholder-count="6">
+        <div style="background: #1C1C21; border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: {{b.opacity}}">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: {{b.bg}}; color: {{b.fg}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">{{b.mark}}</div>
+          <span style="font-size: 12px; text-align: center; line-height: 1.3">{{b.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+  <div style="margin-top: 8px; flex-shrink: 0"><dc-import name="TabBar" active="me" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0 }; }
+  renderVals() {
+    const lime = { bg: '#C6F432', fg: '#0E0E10' };
+    const photo = { bg: '#2F4A5E', fg: '#F4F4F0' };
+    const tabs = ['การ์ดของฉัน', 'Badge'].map((name, i) => ({
+      name, selected: this.state.tab === i ? 'true' : 'false',
+      fg: this.state.tab === i ? '#F4F4F0' : '#8E8E96',
+      line: this.state.tab === i ? '#C6F432' : 'transparent',
+      pick: () => this.setState({ tab: i })
+    }));
+    const got = { bg: '#C6F432', fg: '#0E0E10', opacity: 1 };
+    const locked = { bg: '#2A2A31', fg: '#6E6E76', opacity: 0.6 };
+    return {
+      tabs,
+      showCards: this.state.tab === 0,
+      showBadges: this.state.tab === 1,
+      cards: [
+        { day: 47, text: 'รอดจากประชุมที่ควรเป็นแค่อีเมล', ...lime },
+        { day: 46, text: 'วิ่งหนีหมาได้ 5 กม.', ...photo },
+        { day: 45, text: 'รอดจากวันจันทร์แบบหวุดหวิด', ...lime },
+        { day: 44, text: 'รอดเพราะกาแฟแก้วที่ 3', ...photo },
+        { day: 43, text: 'รอดจากแชตกลุ่มตอนตีหนึ่ง', ...lime },
+        { day: 42, text: 'ตื่นทันรถตู้ครั้งแรก', ...photo }
+      ].map((c, i) => ({ ...c, delay: (0.35 + i * 0.06).toFixed(2) + 's' })),
+      badges: [
+        { mark: 'x10', name: 'รอดวันจันทร์ 10 ครั้ง', ...got },
+        { mark: '30', name: 'รอดครบ 30 วัน', ...got },
+        { mark: 'สอบ', name: 'รอดช่วงสอบ', ...got },
+        { mark: '100', name: 'รอดครบ 100 วัน', ...locked },
+        { mark: 'น้ำ', name: 'รอดสงกรานต์', ...locked },
+        { mark: '฿0', name: 'รอดเงินเดือนหมด', ...locked }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

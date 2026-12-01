@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — แก๊ง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+  <div class="stagger" style="display: flex; flex-direction: column; gap: 16px; padding: 28px 24px 0; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 26px; font-weight: 800">แก๊งยังรอด</div>
+      <div style="font-size: 14px; color: #A1A1A6">เช็กว่าเพื่อนยังรอดจาก... อยู่ไหม</div>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #F4F4F0; color: #0E0E10; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1"/></svg>แก๊งวิ่ง</button>
+      <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #33333B; background: transparent; color: #F4F4F0; font-size: 14px; display: flex; align-items: center; gap: 6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>แก๊งออฟฟิศ</button>
+      <a href="CreateGang.dc.html" aria-label="สร้างแก๊งใหม่" style="width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 1px solid #33333B; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F4F0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </a>
+    </div>
+
+    <div style="background: #2B1812; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 17px; font-weight: 600; line-height: 1.45">"ต้นโดนหมากัดหรือเปล่า ไม่มาวิ่ง 2 วันแล้ว"</div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #FF7A59; color: #0E0E10; font-size: 15px; font-weight: 600">แซวต้นใน LINE</button>
+        <span style="font-size: 13px; color: #D9A595">โหมดมุก: ฮา</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 14px">
+        <span>วิ่งแล้ววันนี้</span><span style="color: #A1A1A6">4 จาก 6 คน</span>
+      </div>
+      <div style="height: 8px; border-radius: 999px; background: #22222A">
+        <div style="width: 66%; height: 8px; border-radius: 999px; background: #C6F432"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{members}}" as="m" hint-placeholder-count="6">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #1E1E24">
+          <div style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+            <div class="{{m.fx}}" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{m.ring}}; background: {{m.photo}}; color: #F4F4F0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">{{m.initial}}</div>
+            <div aria-label="{{m.srcName}}" style="position: absolute; right: -2px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #0E0E10; background: {{m.srcBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800">{{m.src}}</div>
+          </div>
+          <div style="flex-grow: 1; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 500">{{m.name}} <span style="font-size: 12px; font-weight: 600; color: #C6F432; background: #1C2410; border-radius: 6px; padding: 1px 6px">Lv.{{m.lv}}</span><sc-if value="{{m.up}}" hint-placeholder-val="{{ false }}"> <span class="pop" style="display: inline-block; animation-delay: .6s; font-size: 11px; font-weight: 800; color: #0E0E10; background: #C6F432; border-radius: 6px; padding: 1px 6px">LEVEL UP!</span></sc-if></span>
+            <span style="font-size: 13px; color: {{m.statusColor}}">{{m.status}}</span>
+          </div>
+          <span style="font-size: 13px; color: #A1A1A6">{{m.streak}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top: 12px; flex-shrink: 0"><dc-import name="TabBar" active="gang" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { ring: '#C6F432', statusColor: '#C6F432', fx: '', up: false };
+    const wait = { ring: '#33333B', statusColor: '#A1A1A6', fx: '', up: false };
+    const lost = { ring: '#FF7A59', statusColor: '#FF7A59', fx: 'warn', up: false };
+    const line = { src: 'L', srcName: 'รูปจาก LINE', srcBg: '#06C755' };
+    const fb = { src: 'f', srcName: 'รูปจาก Facebook', srcBg: '#1877F2' };
+    return {
+      members: [
+        { initial: 'ม', photo: '#6B4E8C', name: 'มิ้นท์', lv: 32, status: 'วิ่งแล้ว 5.2 กม.', streak: '38 วัน', ...done, ...line, fx: 'glow', up: true },
+        { initial: 'บ', photo: '#3E6B8C', name: 'บอส', lv: 23, status: 'วิ่งแล้ว 3.0 กม.', streak: '21 วัน', ...done, ...fb },
+        { initial: 'พ', photo: '#8C4E62', name: 'พลอย', lv: 18, status: 'วิ่งแล้ว 7.5 กม.', streak: '15 วัน', ...done, ...line },
+        { initial: 'ก', photo: '#4E8C6B', name: 'กอล์ฟ', lv: 9, status: 'วิ่งแล้ว 2.4 กม.', streak: '6 วัน', ...done, ...line },
+        { initial: 'จ', photo: '#8C7A4E', name: 'เจ', lv: 14, status: 'ยังไม่ได้วิ่งวันนี้', streak: '12 วัน', ...wait, ...fb },
+        { initial: 'ต', photo: '#5A5A66', name: 'ต้น', lv: 12, status: 'หายไป 2 วัน', streak: '0 วัน', ...lost, ...line }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

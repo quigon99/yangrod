@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — วันนี้</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.32);opacity:0}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes ecg{0%{stroke-dashoffset:34}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-34}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.btn{animation:pop .7s .25s cubic-bezier(.2,.9,.25,1.2) both}
+.beat{animation:beat 2.4s 1.1s ease-in-out infinite}
+.btn:active{transform:scale(.93);transition:transform .1s}
+.ring{position:absolute;inset:0;border-radius:50%;background:#C6F432;animation:ring 2.4s 1s ease-out infinite;opacity:0}
+.ecg path{stroke-dasharray:34;animation:ecg 2.4s 1.1s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@keyframes toast{0%{transform:translateY(-140%);opacity:0}8%{transform:none;opacity:1}88%{transform:none;opacity:1}100%{transform:translateY(-140%);opacity:0}}
+.toast{animation:toast 5.5s 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 5px rgba(198,244,50,.45)}}
+.glow{animation:pop .5s cubic-bezier(.2,.8,.2,1) both,glow 1.6s 1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+  <a href="Gang.dc.html" class="toast" style="position: absolute; top: 14px; left: 16px; right: 16px; z-index: 5; background: #F4F4F0; color: #0E0E10; border-radius: 18px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.45)">
+    <span style="width: 36px; height: 36px; border-radius: 50%; background: #6B4E8C; color: #F4F4F0; border: 2px solid #C6F432; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0">ม</span>
+    <span style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">มิ้นท์ เลเวลอัปเป็น Lv.32!</span><span style="font-size: 12px; color: #55555E">ขึ้นแรงก์ "นักเอาตัวรอด I" · ไปยินดีกัน</span></span>
+    <span style="font-size: 11px; font-weight: 800; background: #C6F432; border-radius: 6px; padding: 3px 6px">UP</span>
+  </a>
+  <div style="display: flex; flex-direction: column; gap: 24px; padding: 28px 24px 0; flex-grow: 1">
+    <div class="rise" style="display: flex; justify-content: space-between; align-items: center">
+      <div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">ยังรอด</div>
+      <div style="display: flex; gap: 8px">
+        <a href="Rank.dc.html" aria-label="เลเวล 23 แรงก์ นักเอาตัวรอด" style="display: flex; align-items: center; gap: 6px; background: #1C1C21; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-sizing: border-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+          <span style="font-size: 16px; font-weight: 600">Lv.23</span>
+        </a>
+        <a href="Streak.dc.html" aria-label="Streak 47 วัน" style="display: flex; align-items: center; gap: 6px; background: #1C1C21; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-sizing: border-box">
+          <svg class="flame" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z"/></svg>
+          <span style="font-size: 16px; font-weight: 600">47</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="rise" style="display: flex; flex-direction: column; gap: 4px; animation-delay: .08s">
+      <div style="font-size: 14px; color: #A1A1A6">วันจันทร์ 1 ธันวาคม</div>
+      <div style="font-size: 30px; font-weight: 600; line-height: 1.25">วันนี้ยังรอดอยู่ไหม?</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 12px 0">
+      <div class="btn" style="position: relative; width: 232px; height: 232px">
+        <div class="ring"></div>
+        <div class="ring" style="animation-delay: 2.2s"></div>
+        <div class="beat" style="position: relative; width: 232px; height: 232px; border-radius: 50%; box-shadow: 0 0 0 14px rgba(198,244,50,0.12)">
+          <a href="Card.dc.html" style="width: 232px; height: 232px; border-radius: 50%; background: {{accent}}; color: #0E0E10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+            <svg class="ecg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+            <span style="font-size: 34px; font-weight: 800; line-height: 1.1">ยังไม่ตาย</span>
+            <span style="font-size: 14px; font-weight: 500">แตะเพื่อยืนยัน · +10 XP</span>
+          </a>
+        </div>
+      </div>
+      <div class="rise" style="font-size: 14px; color: #A1A1A6; text-align: center; padding-top: 14px; animation-delay: .55s">ถ้าไม่กดภายใน 14 ชม. แก๊งจะเริ่มตามหาคุณ</div>
+    </div>
+
+    <a class="rise" href="Gang.dc.html" style="animation-delay: .4s; background: #1C1C21; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <div style="font-size: 16px; font-weight: 600">แก๊งออฟฟิศ</div>
+        <div style="font-size: 14px; color: #A1A1A6">4/6 คนรอดแล้ว</div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{gang}}" as="m" hint-placeholder-count="6">
+          <div class="{{m.fx}}" style="animation-delay: {{m.delay}}; width: 36px; height: 36px; border-radius: 50%; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{m.initial}}</div>
+        </sc-for>
+      </div>
+      <div style="font-size: 14px; color: #FF7A59">ต้น ไม่ได้กดมา 2 วันแล้ว — ไปทักหน่อย</div>
+    </a>
+
+    <a class="rise" href="CreateGang.dc.html" style="animation-delay: .5s; min-height: 56px; box-sizing: border-box; border: 1.5px dashed #44444C; border-radius: 20px; padding: 10px 16px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 36px; height: 36px; border-radius: 50%; background: #1C2410; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-size: 15px; font-weight: 600">สร้างแก๊งใหม่</span>
+        <span style="font-size: 13px; color: #A1A1A6">เช่น "แก๊งแม่ไม่ด่า" หรือสุ่มชื่อปั่น ๆ</span>
+      </span>
+    </a>
+  </div>
+
+  <div style="margin-top: 12px; flex-shrink: 0"><dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C6F432","options":["#C6F432","#FF7A59","#7CC4FF","#F4F4F0"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = { bg: '#C6F432', fg: '#0E0E10' };
+    const wait = { bg: '#2A2A31', fg: '#A1A1A6' };
+    const lost = { bg: '#3A201A', fg: '#FF7A59' };
+    return {
+      accent: this.props.accent ?? '#C6F432',
+      gang: [
+        { initial: 'ม', ...done }, { initial: 'บ', ...done }, { initial: 'พ', ...done },
+        { initial: 'ก', ...done }, { initial: 'จ', ...wait }, { initial: 'ต', ...lost }
+      ].map((m, i) => ({ ...m, fx: i === 0 ? 'glow' : 'pop', delay: (0.6 + i * 0.07).toFixed(2) + 's' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

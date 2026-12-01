@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — ตั้งค่าโปรไฟล์</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button,input{font-family:inherit}
+button{cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:#C6F432;margin:0;flex-shrink:0}
+</style>
+</helmet>
+<div class="stagger" style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column; gap: 18px; padding: 20px 24px 24px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Signup.dc.html" aria-label="กลับ" style="width: 44px; height: 44px; border-radius: 50%; background: #1C1C21; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F4F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <span style="font-size: 14px; color: #A1A1A6">ขั้นที่ 2 จาก 2</span>
+  </div>
+
+  <div style="font-size: 26px; font-weight: 800">นี่คือคุณใช่ไหม?</div>
+
+  <div style="display: flex; align-items: center; gap: 16px">
+    <div style="position: relative; width: 88px; height: 88px; flex-shrink: 0">
+      <div style="width: 88px; height: 88px; box-sizing: border-box; border-radius: 50%; border: 3px solid #C6F432; background: #3E6B8C; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700">ต</div>
+      <div aria-label="รูปจาก LINE" style="position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; border-radius: 50%; border: 3px solid #0E0E10; background: #06C755; color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">L</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; color: #A1A1A6">ดึงรูปและชื่อจาก LINE แล้ว</span>
+      <button type="button" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #44444C; background: transparent; color: #F4F4F0; font-size: 14px">เปลี่ยนรูป</button>
+    </div>
+  </div>
+
+  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #A1A1A6">ชื่อที่เพื่อนในแก๊งเห็น
+    <input type="text" value="ต้น" style="height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px solid #33333B; background: #16161A; color: #F4F4F0; padding: 0 14px; font-size: 16px">
+  </label>
+
+  <div style="display: flex; flex-direction: column; gap: 4px; background: #16161A; border-radius: 18px; padding: 6px 16px">
+    <label style="display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 15px; border-bottom: 1px solid #22222A">
+      <input type="checkbox" checked="{{remind}}" onChange="{{toggleRemind}}">
+      <span style="flex-grow: 1">เตือนให้กดทุกเช้า</span><span style="color: #A1A1A6; font-size: 14px">08:00</span>
+    </label>
+    <label style="display: flex; align-items: center; gap: 12px; min-height: 52px; font-size: 15px; border-bottom: 1px solid #22222A">
+      <input type="checkbox" checked="{{share}}" onChange="{{toggleShare}}">
+      <span>ให้เพื่อนในแก๊งเห็นสถานะของฉัน</span>
+    </label>
+    <label style="display: flex; align-items: center; gap: 12px; min-height: 60px; font-size: 15px; line-height: 1.4">
+      <input type="checkbox" checked="{{sos}}" onChange="{{toggleSos}}">
+      <span>ถ้าหายไป 3 วัน ส่ง LINE หาผู้ติดต่อฉุกเฉิน<br><span style="font-size: 12px; color: #A1A1A6">ใช้กับหมวด "ยังไม่ตาย"</span></span>
+    </label>
+  </div>
+
+  <label style="display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.5; color: #D4D4D0">
+    <input type="checkbox" checked="{{consent}}" onChange="{{toggleConsent}}" style="margin-top: 2px">
+    <span>ยินยอมให้แสดงชื่อและรูปโปรไฟล์กับเพื่อนในแก๊ง ตาม<a href="#privacy" style="color: #F4F4F0; text-decoration: underline">นโยบายความเป็นส่วนตัว</a></span>
+  </label>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <a href="Main.dc.html" style="min-height: 52px; border-radius: 999px; background: {{ctaBg}}; color: {{ctaFg}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700">เริ่มใช้ยังรอด</a>
+    <a href="Gang.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #C6F432">มีโค้ดชวนจากเพื่อน? เข้าแก๊งเลย</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { remind: true, share: true, sos: false, consent: true }; }
+  renderVals() {
+    const s = this.state;
+    const flip = (k) => () => this.setState({ [k]: !s[k] });
+    return {
+      remind: s.remind, share: s.share, sos: s.sos, consent: s.consent,
+      toggleRemind: flip('remind'), toggleShare: flip('share'), toggleSos: flip('sos'), toggleConsent: flip('consent'),
+      ctaBg: s.consent ? '#C6F432' : '#2A2A31',
+      ctaFg: s.consent ? '#0E0E10' : '#6E6E76'
+    };
+  }
+}
+</script>
+</body>
+</html>

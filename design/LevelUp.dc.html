@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — เลเวลอัป</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0);opacity:1}100%{transform:translateY(900px) rotate(540deg);opacity:1}}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}55%{opacity:1;transform:scale(.9)}75%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes shine{0%,100%{text-shadow:0 0 0 rgba(198,244,50,0)}50%{text-shadow:0 0 18px rgba(198,244,50,.6)}}
+@keyframes count{0%{opacity:0;transform:translateY(10px) scale(.8)}100%{opacity:1;transform:none}}
+.rays{animation:spin 24s linear infinite}
+.conf{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:fall 3.2s linear infinite both}
+.slam{animation:slam .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.shine{animation:rise .5s .7s both,shine 2s 1.3s ease-in-out infinite}
+.count{animation:count .45s 1s cubic-bezier(.2,.8,.2,1.4) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.conf{display:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 24px 28px">
+  <svg class="rays" width="760" height="760" viewBox="-100 -100 200 200" aria-hidden="true" style="position: absolute; top: -40px; left: -185px">
+    <g fill="#C6F432" opacity="0.07">
+      <path d="M0 0 L-8 -100 L8 -100 Z"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(30)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(60)"/>
+      <path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(90)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(120)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(150)"/>
+      <path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(180)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(210)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(240)"/>
+      <path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(270)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(300)"/><path d="M0 0 L-8 -100 L8 -100 Z" transform="rotate(330)"/>
+    </g>
+  </svg>
+  <sc-for list="{{confetti}}" as="c" hint-placeholder-count="20">
+    <span class="conf" aria-hidden="true" style="left: {{c.left}}; background: {{c.color}}; animation-delay: {{c.delay}}; animation-duration: {{c.dur}}"></span>
+  </sc-for>
+
+  <div style="position: relative; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center">
+    <div class="slam" style="position: relative; width: 168px; height: 168px">
+      <svg width="168" height="168" viewBox="0 0 24 24" fill="#C6F432" stroke="#0E0E10" stroke-width="0.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+      <div class="count" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #0E0E10; padding-bottom: 10px">
+        <span style="font-size: 14px; font-weight: 700; line-height: 1">Lv.</span>
+        <span style="font-size: 56px; font-weight: 800; line-height: 1">24</span>
+      </div>
+    </div>
+    <div class="shine" style="font-size: 44px; font-weight: 800; letter-spacing: 1px; color: #C6F432; line-height: 1.1">LEVEL UP!</div>
+    <div class="rise" style="animation-delay: .85s; font-size: 18px; font-weight: 600">Lv.23 → Lv.24</div>
+    <div class="rise" style="animation-delay: .95s; font-size: 14px; color: #A1A1A6">ยังเป็น "นักเอาตัวรอด" · อีก 11 เลเวลถึง "เซียนรอด"</div>
+
+    <div class="rise" style="animation-delay: 1.15s; width: 100%; box-sizing: border-box; background: #1C1C21; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 6px">
+      <span style="font-size: 13px; color: #A1A1A6">ปลดล็อกแล้ว</span>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; border: 3px solid #C6F432; background: #3E6B8C; flex-shrink: 0"></span>
+        <span style="font-size: 15px">กรอบโปรไฟล์ "นักเอาตัวรอด"</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 36px; height: 36px; border-radius: 10px; background: #FF7A59; flex-shrink: 0"></span>
+        <span style="font-size: 15px">ธีมการ์ดใหม่ "ส้มอิฐ"</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rise" style="position: relative; animation-delay: 1.3s; width: 100%; display: flex; flex-direction: column; gap: 10px">
+    <a href="Card.dc.html" style="min-height: 54px; border-radius: 999px; background: #C6F432; color: #0E0E10; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700">อวดให้แก๊งรู้</a>
+    <a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #A1A1A6">ไปต่อ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = ['#C6F432', '#FF7A59', '#F4F4F0', '#7CC4FF'];
+    const confetti = [];
+    for (let i = 0; i < 20; i++) {
+      confetti.push({
+        left: ((i * 37) % 100) + '%',
+        color: colors[i % colors.length],
+        delay: ((i * 0.23) % 2.6).toFixed(2) + 's',
+        dur: (2.6 + (i % 5) * 0.35).toFixed(2) + 's'
+      });
+    }
+    return { confetti };
+  }
+}
+</script>
+</body>
+</html>

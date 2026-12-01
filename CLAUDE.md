@@ -1,0 +1,108 @@
+# ยังรอด (Yang Rod) — คู่มือสำหรับ Claude Code
+
+## วิธีทำงานกับเจ้าของโปรเจกต์
+- **ตอบเป็นภาษาไทยเสมอ** ศัพท์เทคนิคใช้ภาษาอังกฤษได้
+- เจ้าของ (Tossapon) เขียนโค้ดไม่คล่อง: อธิบายสั้น ๆ ว่าทำอะไรไปและทำไม ก่อนแก้ไฟล์ใหญ่ให้บอกแผนก่อน 2–3 บรรทัด
+- ทดสอบด้วย **iPhone ผ่าน Expo Go** (เครื่องพัฒนาเป็น Windows ARM — ไม่มี Android emulator / iOS simulator)
+- ทำทีละฟีเจอร์เล็ก ๆ เสร็จแล้ว `git add . && git commit -m "..." && git push` ทุกครั้งที่ใช้งานได้
+- ห้ามใส่ API key / secret ในโค้ด ใช้ไฟล์ `.env` (อยู่ใน `.gitignore`) และ `EXPO_PUBLIC_` เฉพาะค่าที่เปิดเผยได้
+- ห้ามรัน `npm audit fix --force`
+
+## แอปนี้คืออะไร
+แอป "แก๊ง" ที่คอยเช็กว่าเพื่อน **ยังรอดจาก ___ อยู่ไหม** (ยังไม่ตาย / วิ่ง / ตื่นเช้า ฯลฯ)
+- กดปุ่ม "ยังไม่ตาย" วันละครั้ง → ได้ XP + การ์ดมีมไว้แชร์ IG Story / TikTok / LINE
+- เพื่อนในแก๊งเห็นสถานะกัน ใครหายไป 2 วัน บอทจะแซวในแก๊ง (เช่น "ต้นโดนหมากัดหรือเปล่า ไม่มาวิ่ง 2 วันแล้ว")
+- มี Streak, Level/Rank แบบเกมออนไลน์, Badge, ตารางอันดับรายสัปดาห์
+- กลุ่มเป้าหมาย: วัยรุ่น–วัยทำงานไทย โทนสนุก แต่หมวด "ยังไม่ตาย" ต้องสุภาพ/กึ่งจริงจังเสมอ
+
+## Stack
+- Expo (SDK 58) + React Native + **TypeScript** + Expo Router (หน้าจออยู่ใน `src/app/`)
+- Animation: `react-native-reanimated` · Haptics: `expo-haptics`
+- การ์ด: `expo-image-picker`, `react-native-view-shot`, `expo-sharing`
+- Backend (เริ่ม Milestone 3): **Supabase** (Auth, Postgres + RLS, Edge Functions, Cron)
+- Push: `expo-notifications`
+- ซื้อในแอป (Milestone 6): **RevenueCat** (`react-native-purchases`) — ต้องใช้ development build ผ่าน EAS ไม่ใช่ Expo Go
+- Build/ส่ง Store: EAS Build + EAS Submit
+
+## Design (ต้องทำให้ตรง)
+ไฟล์ดีไซน์อยู่ใน `design/*.dc.html` (HTML mockup จาก Claude Design) — **อ่านไฟล์ของหน้านั้นก่อนสร้างหน้าจอทุกครั้ง** ใช้เป็นแบบเรื่อง layout, ข้อความ, สี, ขนาด (ไม่ต้อง copy โค้ด HTML)
+
+| ดีไซน์ | หน้าในแอป | Route |
+|---|---|---|
+| Signup.dc.html | เลือกช่องทางสมัคร | `/(auth)/signup` |
+| SignupProfile.dc.html | ยืนยันรูป/ชื่อ + PDPA consent | `/(auth)/profile-setup` |
+| Main.dc.html | วันนี้: ปุ่มยังไม่ตาย | `/(tabs)/index` |
+| Card.dc.html | แต่งการ์ด + แชร์ (modal, ไม่มี tab bar) | `/card` |
+| Gang.dc.html | แก๊ง | `/(tabs)/gang` |
+| CreateGang.dc.html | สร้างแก๊ง (modal) | `/gang/create` |
+| Rank.dc.html | แรงก์ + อันดับ | `/(tabs)/rank` |
+| Profile.dc.html | โปรไฟล์ (grid การ์ด / Badge) | `/(tabs)/profile` |
+| Streak.dc.html | Streak + Badge (หน้าย่อย) | `/streak` |
+| Settings.dc.html | ตั้งค่า | `/settings` |
+| LevelUp.dc.html | เอฟเฟกต์เลเวลอัป (full-screen modal) | `/level-up` |
+| TabBar.dc.html | แถบเมนูล่าง 5 ปุ่ม icon-only | custom tabBar ของ Expo Router |
+
+### Design tokens
+```ts
+colors = {
+  bg: '#0E0E10', surface: '#1C1C21', surface2: '#16161A', border: '#2A2A31', borderStrong: '#33333B',
+  text: '#F4F4F0', textMuted: '#A1A1A6', textDim: '#8E8E96',
+  lime: '#C6F432', limeDeep: '#1C2410',          // สีหลัก / ปุ่มหลัก / สถานะรอดแล้ว
+  coral: '#FF7A59', coralDeep: '#2B1812',        // เตือน / เพื่อนหาย / มุกแซว
+  line: '#06C755', facebook: '#1565D8',
+}
+radius = { sm: 12, md: 16, lg: 20, xl: 24, pill: 999 }
+font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
+```
+- โหมดมืดอย่างเดียว · ปุ่มกดได้สูง ≥ 44pt · ห้ามใช้ emoji เป็นไอคอน (ใช้ SVG/ไอคอน set)
+- Tab bar: วันนี้ · แก๊ง · [+ ปุ่มกลางสีเขียว → /card] · แรงก์ · โปรไฟล์ (รูปโปรไฟล์ + ป้าย "UP" เมื่อเลเวลอัป)
+- ไม่มี tab bar ใน: สมัคร, การ์ด, สร้างแก๊ง, เลเวลอัป
+- Animation ทุกหน้า: เนื้อหาเลื่อนขึ้นทีละส่วน (stagger ~60ms), ปุ่มหลักเต้นช้า ๆ + วงแหวนกระจาย, ไฟ streak กระพริบ, XP bar วิ่ง
+- ต้องเคารพ "Reduce Motion" ของเครื่อง (`useReducedMotion`)
+
+## กติกาเกม
+- เช็กอินได้วันละ 1 ครั้งต่อหมวดต่อแก๊ง (ตามเวลาไทย Asia/Bangkok)
+- XP: กดรอด +10 · โบนัส streak +2/วัน สูงสุด +20 · ช่วยเพื่อนกลับมา (ทักแล้วเพื่อนกดภายใน 24 ชม.) +30 ทั้งคู่ · ชวนเพื่อนเข้าแอป +50
+- Level: XP ที่ต้องใช้ขึ้นเลเวลถัดไป = `100 + (level * 35)` (ปรับได้ภายหลัง)
+- Rank: มือใหม่หัดรอด (1–9) · ผู้รอดชีวิต (10–19) · นักเอาตัวรอด (20–34) · เซียนรอด (35–49) · ตำนานผู้ไม่ตาย (50+) แต่ละขั้นแบ่ง III/II/I
+- อันดับแก๊ง: XP รายสัปดาห์ รีเซ็ตวันจันทร์ 00:00
+- หายไป N วัน (default 2) → บอทส่งมุกแซวในแก๊งตามหมวด + ระดับ (สุภาพ/ฮา/แรง) · ผู้ใช้ปิด "ยอมให้เพื่อนแซว" ได้
+- หมวด "ยังไม่ตาย": ถ้าเปิด SOS และหายไป 3 วัน → แจ้งผู้ติดต่อฉุกเฉิน (ข้อความสุภาพเท่านั้น)
+
+## ฟรี vs Pro
+- ฟรี: หมวด ยังไม่ตาย / วิ่ง-ออกกำลัง / ตื่นเช้า · 2 แก๊ง · ชวนเพื่อนไม่จำกัด · การ์ดมีลายน้ำ
+- Pro ฿99 (ซื้อครั้งเดียว, non-consumable): ทุกหมวด + ตั้งหมวดเอง + แก๊งไม่จำกัด + เขียนมุกเอง + เอาลายน้ำออก
+- ชุดมุก / ธีมการ์ด ฿29 ต่อชุด
+- **ห้ามขาย XP หรือเลเวล** ขายได้เฉพาะของแต่ง
+
+## Data model (Supabase, ร่าง)
+```
+profiles(id uuid pk = auth.uid, display_name, avatar_url, avatar_source, level, xp, xp_week,
+         remind_time, allow_roast bool, consent_at, created_at)
+gangs(id, name, category, roast_level smallint, missing_days smallint default 2, invite_code, owner_id, created_at)
+gang_members(gang_id, user_id, joined_at, role)            -- pk (gang_id, user_id)
+checkins(id, user_id, gang_id, category, local_date date, note, created_at)  -- unique(user_id, gang_id, local_date)
+cards(id, user_id, day_number, text, theme, image_url, created_at)
+xp_events(id, user_id, kind, amount, ref_id, created_at)
+badges(user_id, badge_key, earned_at)
+reports(id, reporter_id, target_user_id, reason, created_at)
+blocks(user_id, blocked_user_id)
+```
+- เปิด RLS ทุกตาราง: เห็นเฉพาะข้อมูลตัวเอง + สมาชิกแก๊งเดียวกัน
+- งานรายวัน (Edge Function + Cron): หาใครหายไป → ส่งมุก/Push, คำนวณ streak, รีเซ็ต xp_week วันจันทร์
+
+## ข้อกำหนด Store ที่ต้องมี
+- Sign in with Apple (เพราะมี Google/LINE/Facebook login)
+- ปุ่ม **ลบบัญชี** ในแอป · ปุ่ม **กู้คืนการซื้อ** · ลิงก์ Privacy Policy
+- เนื้อหาจากผู้ใช้ (รูป/ข้อความที่คนอื่นเห็น) → ต้องมี **รายงาน** และ **บล็อก**
+- PDPA: ขอความยินยอมก่อนแสดงชื่อ/รูปให้คนอื่นเห็น
+- มุกห้ามเกี่ยวกับการทำร้ายตัวเอง ความรุนแรง เชื้อชาติ รูปร่างหน้าตา
+
+## Roadmap
+- [ ] **M1 UI ทั้งหมด (ข้อมูลจำลอง)**: theme, ฟอนต์ Prompt, tab bar 5 ปุ่ม, ทุกหน้าตาม design, navigation ครบ
+- [ ] **M2 ลอจิกในเครื่อง**: กดรอด, streak, XP/level/rank, การ์ด (เลือกรูป, พิมพ์ข้อความ, สุ่มมุก, แปลงเป็นรูป, แชร์), animation + haptics
+- [ ] **M3 Supabase**: auth (Apple + Google ก่อน, LINE ทีหลัง), profiles, PDPA consent, ลบบัญชี
+- [ ] **M4 แก๊ง**: สร้าง/ชวนด้วยลิงก์-โค้ด, สถานะสมาชิก, มุกแซวอัตโนมัติ, push notification
+- [ ] **M5 เกม**: อันดับรายสัปดาห์, badge, หน้าเลเวลอัป, ป้าย UP
+- [ ] **M6 ทำเงิน**: RevenueCat (Pro ฿99, ชุดมุก ฿29), กู้คืนการซื้อ, ลายน้ำ
+- [ ] **M7 ปล่อย**: EAS Build → TestFlight → ส่งรีวิว App Store · Google Play closed test 12 คน 14 วัน

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — สร้างแก๊ง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button,input{font-family:inherit}
+button{cursor:pointer}
+input::placeholder{color:#5E6B3A}
+input:focus{outline:none}
+</style>
+</helmet>
+<div class="stagger" style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column; padding: 18px 24px 24px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Gang.dc.html" aria-label="กลับ" style="width: 44px; height: 44px; border-radius: 50%; background: #1C1C21; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F4F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <div style="font-size: 20px; font-weight: 700">สร้างแก๊งใหม่</div>
+  </div>
+
+  <div style="margin-top: 20px; background: #1C2410; border: 1.5px solid #C6F432; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: #C6F432">ชื่อแก๊ง</span>
+      <button type="button" onClick="{{randomName}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: #C6F432; color: #0E0E10; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8" cy="16" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/></svg>
+        สุ่มชื่อปั่น ๆ</button>
+    </div>
+    <label style="display: flex">
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">ชื่อแก๊ง</span>
+      <input type="text" maxlength="40" value="{{gangName}}" onChange="{{typeName}}" placeholder="ตั้งชื่อแก๊ง..." style="width: 100%; border: 0; background: transparent; color: #F4F4F0; font-size: 26px; font-weight: 800; padding: 0; line-height: 1.3">
+    </label>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 12px; background: #0E0E10; border-radius: 999px; padding: 4px 10px">หมวด{{catName}}</span>
+      <span style="font-size: 12px; background: #0E0E10; border-radius: 999px; padding: 4px 10px">มุกระดับ{{levelName}}</span>
+      <span style="font-size: 12px; background: #0E0E10; border-radius: 999px; padding: 4px 10px">แซวเมื่อหายไป 2 วัน</span>
+    </div>
+  </div>
+
+  <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 16px; font-weight: 600">ยังรอดจากอะไร?</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+        <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.selected}}" style="height: 84px; border-radius: 18px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"/></svg>
+          {{c.name}}
+        </button>
+      </sc-for>
+    </div>
+    <button type="button" style="min-height: 52px; border-radius: 16px; border: 1px solid #2A2A31; background: #141417; color: #F4F4F0; padding: 0 14px; display: flex; align-items: center; gap: 12px; text-align: left">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span style="flex-grow: 1; font-size: 13px; line-height: 1.4; color: #A1A1A6">อีก 6 หมวด: อ่านหนังสือ ออมเงิน ดื่มน้ำ นอนเร็ว เรียนภาษา และ<span style="color: #F4F4F0"> ตั้งหมวดเอง</span></span>
+      <span style="flex-shrink: 0; font-size: 13px; font-weight: 700; color: #0E0E10; background: #C6F432; border-radius: 999px; padding: 6px 10px">Pro ฿99</span>
+    </button>
+  </div>
+
+  <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 16px; font-weight: 600">ความแรงของมุกแซว</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #1C1C21; border-radius: 999px; padding: 4px">
+      <sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+        <button type="button" onClick="{{l.pick}}" aria-pressed="{{l.selected}}" style="min-height: 40px; border-radius: 999px; border: 0; background: {{l.bg}}; color: {{l.fg}}; font-size: 14px; font-weight: 600">{{l.name}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: flex-end; padding-top: 4px">
+      <div style="width: 32px; height: 32px; border-radius: 50%; background: #C6F432; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+      </div>
+      <div style="background: #1C1C21; border-radius: 18px 18px 18px 4px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 11px; color: #A1A1A6">บอทยังรอด · ตัวอย่างในแชตแก๊ง</span>
+        <span style="font-size: 15px; line-height: 1.45">{{roast}}</span>
+      </div>
+    </div>
+  </div>
+
+  <a href="Gang.dc.html" style="margin-top: auto; min-height: 54px; border-radius: 999px; background: #C6F432; color: #0E0E10; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700">สร้างแก๊งแล้วชวนเพื่อน</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'run', level: 1, name: 'แก๊งวิ่งหนีหมา', seed: 0 }; }
+  renderVals() {
+    const free = [
+      { id: 'alive', name: 'ยังไม่ตาย', icon: 'M3 12h4l2-5 4 10 2-5h6' },
+      { id: 'run', name: 'วิ่ง/ออกกำลัง', icon: 'M13 4.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1' },
+      { id: 'wake', name: 'ตื่นเช้า', icon: 'M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18' }
+    ];
+    const roasts = {
+      alive: ['ไม่มีใครเห็นต้นมา 2 วัน ใครว่างลองทักหน่อย', 'ต้นหายไป 2 วัน ยังรอดอยู่ไหมเพื่อน', 'ต้นเงียบไป 2 วัน ใครใกล้ไปเคาะประตูหน่อย'],
+      run: ['ต้นไม่ได้วิ่งมา 2 วันแล้ว ชวนกันหน่อย', 'ต้นโดนหมากัดหรือเปล่า ไม่มาวิ่ง 2 วันแล้ว', 'รองเท้าวิ่งของต้นเริ่มมีหยากไย่แล้ว'],
+      wake: ['ต้นยังไม่ได้ตื่นเช้ามา 2 วัน', 'ต้นยังอยู่ในผ้าห่ม ใครมีเบอร์ปลุกหน่อย', 'ผ้าห่มของต้นขอเป็นแฟนแล้ว']
+    };
+    const names = {
+      alive: ['แก๊งแม่ไม่ด่า', 'แก๊งยังไม่ตายแต่ใกล้แล้ว', 'แก๊งรอดเพราะกาแฟ', 'แก๊งออฟฟิศซินโดรม', 'แก๊งเงินเดือนหมดวันที่ 5', 'แก๊งงานท่วมหัว'],
+      run: ['แก๊งวิ่งหนีหมา', 'แก๊งวิ่งไล่ความอ้วน', 'แก๊ง 5 โลแล้วนอน', 'แก๊งกล้ามไม่มาสักที', 'แก๊งเหงื่อออกแต่น้ำหนักขึ้น', 'แก๊งวิ่งเพื่อหมูกระทะ'],
+      wake: ['แก๊งผ้าห่มดูด', 'แก๊งตื่นไม่ทันรถตู้', 'แก๊งนอนตีสามตื่นเจ็ดโมง', 'แก๊งกดเลื่อนนาฬิกา 5 รอบ', 'แก๊งตื่นก่อนไก่ (ในฝัน)', 'แก๊งหมอนรักฉัน']
+    };
+    const levelNames = ['สุภาพ', 'ฮา', 'แรง'];
+    const s = this.state;
+    const cats = free.map((c) => {
+      const sel = s.cat === c.id;
+      return {
+        name: c.name, icon: c.icon, selected: sel ? 'true' : 'false',
+        bg: sel ? '#C6F432' : '#1C1C21', fg: sel ? '#0E0E10' : '#F4F4F0',
+        border: sel ? '0' : '1px solid #2A2A31',
+        pick: () => this.setState({ cat: c.id, seed: 0, name: names[c.id][0] })
+      };
+    });
+    const levels = levelNames.map((n, i) => ({
+      name: n, selected: s.level === i ? 'true' : 'false',
+      bg: s.level === i ? '#FF7A59' : 'transparent',
+      fg: s.level === i ? '#0E0E10' : '#F4F4F0',
+      pick: () => this.setState({ level: i })
+    }));
+    const list = names[s.cat];
+    return {
+      cats, levels,
+      catName: free.find((c) => c.id === s.cat).name,
+      levelName: levelNames[s.level],
+      roast: roasts[s.cat][s.level],
+      gangName: s.name,
+      typeName: (e) => this.setState({ name: e.target.value }),
+      randomName: () => {
+        const next = s.seed + 1;
+        this.setState({ seed: next, name: list[next % list.length] });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
