@@ -55,13 +55,26 @@ export function TabBar({ state, position, emitter, navigateToTab }: MaterialTopT
   const [barWidth, setBarWidth] = useState(0);
   const slotWidth = barWidth / SLOT_COUNT;
 
-  // เปลี่ยนแท็บสำเร็จ (ทั้งปัดและแตะ) → สั่นเบา ๆ ครั้งเดียว (ไม่สั่นตอนเปิดแอป)
-  const lastIndex = useRef(state.index);
+  // สั่นสั้น ๆ แบบ Instagram — สั่น "ตอนที่ตัดสินใจ" ไม่รอ animation จบ
+  // - ปัด: สั่นทันทีที่นิ้วลากผ่านกึ่งกลางระหว่างสองแท็บ (position ปัดเศษแล้วเปลี่ยน) เหมือนมีจังหวะคลิกใต้นิ้ว
+  // - แตะ: สั่นทันทีตอนแตะ (ใน goTo) และไม่สั่นซ้ำตอนหน้าเลื่อนผ่านแท็บกลางทาง
+  const lastTick = useRef(state.index); // แท็บที่ position อยู่ใกล้สุดล่าสุด
+  const tapTarget = useRef<number | null>(null); // แท็บที่แตะไป ระหว่างที่หน้ายังเลื่อนไม่ถึง
   useEffect(() => {
-    if (lastIndex.current === state.index) return;
-    lastIndex.current = state.index;
-    Haptics.selectionAsync().catch(() => {});
-  }, [state.index]);
+    const id = position.addListener(({ value }) => {
+      const nearest = Math.round(value);
+      if (tapTarget.current !== null) {
+        // กำลังเลื่อนเพราะแตะ → ไม่สั่น และเลิกเงียบเมื่อถึงแท็บปลายทาง
+        if (Math.abs(value - tapTarget.current) < 0.01) tapTarget.current = null;
+        lastTick.current = nearest;
+        return;
+      }
+      if (nearest === lastTick.current) return;
+      lastTick.current = nearest;
+      Haptics.selectionAsync().catch(() => {});
+    });
+    return () => position.removeListener(id);
+  }, [position]);
 
   // พื้นแคปซูลเลื่อนตามนิ้ว: index ของแท็บ (0..3) → ตำแหน่ง x ของช่องนั้น
   const tabIndexes = state.routes.map((_, i) => i);
@@ -87,7 +100,11 @@ export function TabBar({ state, position, emitter, navigateToTab }: MaterialTopT
     const route = state.routes.find((r) => r.name === name);
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-    if (activeName !== name && !event.defaultPrevented) navigateToTab(route.key);
+    if (activeName !== name && !event.defaultPrevented) {
+      tapTarget.current = state.routes.indexOf(route);
+      Haptics.selectionAsync().catch(() => {});
+      navigateToTab(route.key);
+    }
   };
 
   const indexOf = (name: string) => state.routes.findIndex((r) => r.name === name);
