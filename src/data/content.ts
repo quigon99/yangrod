@@ -15,6 +15,13 @@ export const freeCategories: { id: GangCategory; name: string }[] = [
   { id: 'wake', name: 'ตื่นเช้า' },
 ];
 
+/** ชื่อหมวดแบบสั้น (หัวแถวในตารางรายเดือน) */
+export const categoryShortNames: Record<GangCategory, string> = {
+  alive: 'ยังไม่ตาย',
+  run: 'วิ่ง',
+  wake: 'ตื่นเช้า',
+};
+
 /** หมวดที่ต้องใช้ Pro (โชว์เป็นข้อความในแถว Pro ฿99) */
 export const proCategoryNames = ['อ่านหนังสือ', 'ออมเงิน', 'ดื่มน้ำ', 'นอนเร็ว', 'เรียนภาษา'];
 

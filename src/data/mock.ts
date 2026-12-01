@@ -1,5 +1,8 @@
 // ข้อมูลจำลองสำหรับ Milestone 1 — จะเปลี่ยนเป็นข้อมูลจริงใน M2/M3
 
+import type { CheckInHistory } from '@/lib/history';
+import { addMonths, bangkokToday, daysInMonth, toISODate, type CalendarDay } from '@/utils/thai-date';
+
 import type { GangCategory, RoastLevel } from './content';
 
 export type { GangCategory, RoastLevel };
@@ -138,6 +141,45 @@ export const levelUpMock = {
 // ─── ของขาย (M6) ───────────────────────────────────────
 
 export const featuredPack = { title: 'ธีมการ์ด "ออฟฟิศซินโดรม"', subtitle: 'ข้อความใหม่ 30 แบบ', price: '฿29' };
+
+// ─── ประวัติการกดรอด (หน้า Streak มุมมองเดือน) ─────────────
+// สร้างจากวันนี้ทุกครั้ง: เดือนก่อน + เดือนนี้ (ถึงวันนี้) ใช้วันที่พลาดแบบเดียวกับ design/Streak.dc.html
+// M2-1/M2-2 จะเปลี่ยนเป็นประวัติจริงจาก store — type เดียวกัน (CheckInHistory)
+
+const mockToday = bangkokToday();
+const mockPrevMonth = addMonths(mockToday.year, mockToday.month, -1);
+
+/** วันที่เริ่มใช้แอป — มุมมองเดือนย้อนได้ถึงเดือนนี้ */
+export const joinedAt: CalendarDay = { year: mockPrevMonth.year, month: mockPrevMonth.month, day: 1 };
+
+const MOCK_MISSED_DAYS: Record<GangCategory, number[]> = {
+  alive: [],
+  run: [3, 9, 10, 17, 24],
+  wake: [1, 2, 8, 14, 15, 21, 22, 28, 29],
+};
+const MOCK_DONE_TODAY: Record<GangCategory, boolean> = { alive: true, run: false, wake: true };
+
+function makeMockHistory(): CheckInHistory {
+  const history: CheckInHistory = {};
+  const months = [mockPrevMonth, { year: mockToday.year, month: mockToday.month }];
+  for (const category of ['alive', 'run', 'wake'] as GangCategory[]) {
+    const days: string[] = [];
+    for (const m of months) {
+      const isThisMonth = m.year === mockToday.year && m.month === mockToday.month;
+      const lastDay = isThisMonth ? mockToday.day : daysInMonth(m.year, m.month);
+      for (let day = 1; day <= lastDay; day++) {
+        const isToday = isThisMonth && day === mockToday.day;
+        const hit = isToday ? MOCK_DONE_TODAY[category] : !MOCK_MISSED_DAYS[category].includes(day);
+        if (hit) days.push(toISODate({ year: m.year, month: m.month, day }));
+      }
+    }
+    history[category] = days;
+  }
+  return history;
+}
+
+/** วันที่กดรอดแยกตามหมวด (ข้อมูลจำลอง) */
+export const checkInHistory: CheckInHistory = makeMockHistory();
 
 // ─── อันดับรายสัปดาห์ (หน้าแรงก์) ──────────────────────
 

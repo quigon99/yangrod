@@ -1,36 +1,46 @@
-import { Link, router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { Link } from 'expo-router';
+import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { BackButton } from '@/components/back-button';
 import { BadgeGrid } from '@/components/badge-grid';
-import { Flicker } from '@/components/motion';
-import { ChevronLeftIcon, FlameIcon } from '@/components/icons';
+import { FlameIcon } from '@/components/icons';
+import { MonthGrid } from '@/components/month-grid';
+import { Flicker, Pop } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
-import { badges, featuredPack, me } from '@/data/mock';
+import { badges, checkInHistory, featuredPack, joinedAt, me } from '@/data/mock';
 import { colors, radius } from '@/theme';
-import { recentThaiDayShortNames } from '@/utils/thai-date';
+import { bangkokToday, recentThaiDayShortNames } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
-// ยังไม่มี animation — ไฟกระพริบใน M2-4
+// การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
 
-/** ย้อนกลับ — ถ้าเปิดหน้านี้ตรง ๆ (ไม่มีหน้าก่อนหน้า) ให้ไปหน้าโปรไฟล์แทน */
-function goBack() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/profile');
-}
+type View_ = 'week' | 'month';
+const VIEWS: { id: View_; label: string }[] = [
+  { id: 'week', label: 'สัปดาห์' },
+  { id: 'month', label: 'เดือน' },
+];
 
 export default function StreakScreen() {
+  const [view, setView] = useState<View_>('week');
+  const earnedCount = badges.filter((b) => b.earned).length;
+
   // 7 วันล่าสุด: 6 วันก่อนหน้ารอดแล้ว (ข้อมูลจำลอง), วันนี้ยังไม่ได้กด → วงประ
   const week = recentThaiDayShortNames(7).map((label, i, all) => ({ label, isToday: i === all.length - 1 }));
-  const earnedCount = badges.filter((b) => b.earned).length;
+
+  const pickView = (next: View_) => {
+    if (next === view) return;
+    Haptics.selectionAsync().catch(() => {});
+    setView(next);
+  };
 
   return (
     <TabScreenScroll contentContainerStyle={styles.content}>
       {/* หัว: ปุ่มกลับ + ชื่อหน้า + ไปหน้าแรงก์ */}
       <View style={styles.header}>
-        <Pressable onPress={goBack} style={styles.backButton} accessibilityRole="button" accessibilityLabel="กลับ">
-          <ChevronLeftIcon size={22} color={colors.text} />
-        </Pressable>
+        <BackButton fallback="/profile" />
         <AppText size={26} weight="extrabold" style={{ flex: 1 }}>สะสม</AppText>
         <Link href="/rank" asChild>
           <Pressable style={styles.rankPill}>
@@ -52,14 +62,40 @@ export default function StreakScreen() {
             </AppText>
           </View>
         </View>
-        <View style={styles.week}>
-          {week.map((d, i) => (
-            <View key={i} style={styles.day} accessibilityLabel={d.isToday ? `${d.label} วันนี้ ยังไม่ได้กด` : `${d.label} รอดแล้ว`}>
-              <View style={[styles.dayDot, d.isToday ? styles.dayToday : styles.dayDone]} />
-              <AppText size={12} color={colors.textMuted}>{d.label}</AppText>
-            </View>
-          ))}
+
+        {/* สลับมุมมอง สัปดาห์ | เดือน */}
+        <View style={styles.segment} accessibilityRole="tablist">
+          {VIEWS.map((v) => {
+            const selected = v.id === view;
+            return (
+              <Pressable
+                key={v.id}
+                onPress={() => pickView(v.id)}
+                style={[styles.segmentItem, selected && { backgroundColor: colors.text }]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}>
+                <AppText size={14} weight="semibold" color={selected ? colors.bg : colors.text}>
+                  {v.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
         </View>
+
+        {view === 'week' ? (
+          <View style={styles.week}>
+            {week.map((d, i) => (
+              <View key={i} style={styles.day} accessibilityLabel={d.isToday ? `${d.label} วันนี้ ยังไม่ได้กด` : `${d.label} รอดแล้ว`}>
+                <Pop delay={i * 50} style={[styles.dayDot, d.isToday ? styles.dayToday : styles.dayDone]}>
+                  {null}
+                </Pop>
+                <AppText size={12} color={colors.textMuted}>{d.label}</AppText>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <MonthGrid history={checkInHistory} today={bangkokToday()} joined={joinedAt} />
+        )}
       </View>
 
       {/* Badge */}
@@ -90,14 +126,6 @@ const styles = StyleSheet.create({
   content: { paddingTop: 28, paddingHorizontal: 24, gap: 20 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   rankPill: {
     minHeight: 44,
     paddingHorizontal: 14,
@@ -106,8 +134,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  streakCard: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, gap: 16 },
+  streakCard: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 16 },
   streakHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+
+  // segmented control แบบ pill — ปุ่มสูง 44 เพื่อให้แตะง่าย (design ใช้ 36)
+  segment: { flexDirection: 'row', gap: 4, backgroundColor: colors.bg, borderRadius: radius.pill, padding: 4 },
+  segmentItem: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+
   week: { flexDirection: 'row', gap: 6 },
   day: { flex: 1, alignItems: 'center', gap: 6 },
   dayDot: { width: 32, height: 32, borderRadius: 16 },
