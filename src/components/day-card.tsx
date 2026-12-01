@@ -1,5 +1,5 @@
+import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
 import { colors } from '@/theme';
@@ -17,10 +17,10 @@ type Props = {
   dayNumber: number;
   level: number;
   handle: string;
-  withPhoto: boolean; // ตอนนี้ใช้รูปตัวอย่าง — รูปจริงมาใน M2-3
+  photoUri?: string | null; // มีรูป → การ์ดแบบรูป (รูปครอป 3:4 แล้ว) · ไม่มี → การ์ดพื้นสีเขียว
 };
 
-export function DayCard({ width, line, dayNumber, level, handle, withPhoto }: Props) {
+export function DayCard({ width, line, dayNumber, level, handle, photoUri }: Props) {
   const s = width / CARD_BASE_WIDTH; // ตัวคูณขนาด
   const height = width / CARD_RATIO;
   const n = (v: number) => Math.round(v * s * 10) / 10;
@@ -33,19 +33,11 @@ export function DayCard({ width, line, dayNumber, level, handle, withPhoto }: Pr
     </View>
   );
 
-  if (withPhoto) {
+  if (photoUri) {
     return (
-      <View style={[styles.card, { width, height, borderRadius: n(28), backgroundColor: '#2F4A5E' }]}>
-        <Svg width={width} height={height} viewBox="0 0 280 380" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-          <Rect width="280" height="380" fill="#2F4A5E" />
-          <Circle cx="206" cy="92" r="34" fill="#E8C76A" />
-          <Path d="M0 300 L70 200 L120 255 L180 170 L280 290 L280 380 L0 380 Z" fill="#1F3343" />
-          <Path d="M0 330 L90 270 L160 320 L230 260 L280 300 L280 380 L0 380 Z" fill="#16252F" />
-        </Svg>
+      <View style={[styles.card, { width, height, borderRadius: n(28), backgroundColor: colors.surface }]}>
+        <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors />
         <View style={{ position: 'absolute', top: n(16), left: n(16) }}>{dayTag}</View>
-        <View style={[styles.photoLabel, { top: n(18), right: n(16), paddingHorizontal: n(10), paddingVertical: n(4) }]}>
-          <AppText size={n(12)}>รูปของคุณ</AppText>
-        </View>
         <View style={{ position: 'absolute', left: n(16), right: n(16), bottom: n(16), gap: n(8), alignItems: 'flex-start' }}>
           <View style={{ backgroundColor: colors.lime, borderRadius: n(14), paddingHorizontal: n(14), paddingVertical: n(10) }}>
             <AppText size={n(24)} weight="extrabold" color={colors.bg} style={{ lineHeight: n(31) }}>
@@ -97,7 +89,6 @@ export function DayCard({ width, line, dayNumber, level, handle, withPhoto }: Pr
 const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
   dayTag: { backgroundColor: colors.bg, borderRadius: 999 },
-  photoLabel: { position: 'absolute', backgroundColor: 'rgba(14,14,16,0.55)', borderRadius: 999 },
   footerRow: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between' },
   glassPill: { backgroundColor: 'rgba(14,14,16,0.6)', borderRadius: 999 },
 });

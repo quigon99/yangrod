@@ -18,6 +18,7 @@ import { CARD_BASE_WIDTH, CARD_RATIO, DayCard } from '@/components/day-card';
 import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon } from '@/components/icons';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
 import { me } from '@/data/mock';
+import { pickCardPhoto, type PhotoSource } from '@/lib/pick-photo';
 import { colors, fonts } from '@/theme';
 
 // หน้าแต่งการ์ด (modal ไม่มี tab bar) ตาม design/Card.dc.html
@@ -51,7 +52,9 @@ function useKeyboardVisible() {
 export default function CardScreen() {
   const [lineIndex, setLineIndex] = useState(0);
   const [text, setText] = useState('');
-  const [withPhoto, setWithPhoto] = useState(false);
+  const [photoUri, setPhotoUri] = useState<string | null>(null); // รูปที่ครอป 3:4 แล้ว
+  const [showPhoto, setShowPhoto] = useState(false); // false = การ์ดพื้นสี
+  const [picking, setPicking] = useState(false);
   const [area, setArea] = useState<LayoutRectangle | null>(null);
   const keyboardVisible = useKeyboardVisible();
 
@@ -60,6 +63,21 @@ export default function CardScreen() {
 
   // ขนาดการ์ด = ใหญ่สุดที่ใส่ในพื้นที่ได้ ไม่เกิน 300×480
   const cardWidth = area ? Math.min(CARD_BASE_WIDTH, area.width, area.height * CARD_RATIO) : 0;
+
+  // ยกเลิก/ไม่ให้สิทธิ์ → pickCardPhoto คืน null และการ์ดอยู่แบบเดิม
+  const choosePhoto = async (source: PhotoSource) => {
+    if (picking) return;
+    setPicking(true);
+    try {
+      const uri = await pickCardPhoto(source);
+      if (uri) {
+        setPhotoUri(uri);
+        setShowPhoto(true);
+      }
+    } finally {
+      setPicking(false);
+    }
+  };
 
   const shuffle = () => {
     setLineIndex((i) => i + 1);
@@ -87,16 +105,26 @@ export default function CardScreen() {
               dayNumber={me.streak}
               level={me.level}
               handle={me.handle}
-              withPhoto={withPhoto}
+              photoUri={showPhoto ? photoUri : null}
             />
           )}
         </View>
 
         {/* เลือกพื้นหลัง */}
         <View style={styles.sourceRow}>
-          <SourceButton label="ถ่ายรูป" onPress={() => setWithPhoto(true)} icon={<CameraIcon size={18} color={colors.text} />} />
-          <SourceButton label="อัลบั้ม" onPress={() => setWithPhoto(true)} icon={<AlbumIcon size={18} color={colors.text} />} />
-          <SourceButton label="พื้นสี" onPress={() => setWithPhoto(false)} icon={<View style={styles.swatch} />} />
+          <SourceButton
+            label="ถ่ายรูป"
+            disabled={picking}
+            onPress={() => choosePhoto('camera')}
+            icon={<CameraIcon size={18} color={colors.text} />}
+          />
+          <SourceButton
+            label="อัลบั้ม"
+            disabled={picking}
+            onPress={() => choosePhoto('library')}
+            icon={<AlbumIcon size={18} color={colors.text} />}
+          />
+          <SourceButton label="พื้นสี" onPress={() => setShowPhoto(false)} icon={<View style={styles.swatch} />} />
         </View>
 
         {/* พิมพ์ข้อความเอง + สุ่ม */}
@@ -145,9 +173,24 @@ export default function CardScreen() {
   );
 }
 
-function SourceButton({ label, icon, onPress }: { label: string; icon: React.ReactNode; onPress: () => void }) {
+function SourceButton({
+  label,
+  icon,
+  onPress,
+  disabled = false,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <Pressable onPress={onPress} style={styles.sourceButton} accessibilityRole="button">
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.sourceButton, disabled && { opacity: 0.5 }]}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}>
       {icon}
       <AppText size={13}>{label}</AppText>
     </Pressable>

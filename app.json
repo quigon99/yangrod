@@ -32,6 +32,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "ยังรอดขอใช้กล้อง เพื่อถ่ายรูปใส่การ์ด \"วันนี้ฉันยังรอด\" ของคุณ",
+          "photosPermission": "ยังรอดขอเข้าถึงรูปภาพ เพื่อให้คุณเลือกรูปมาใส่การ์ด \"วันนี้ฉันยังรอด\"",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
