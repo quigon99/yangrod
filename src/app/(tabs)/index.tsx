@@ -96,16 +96,16 @@ export default function TodayScreen() {
   const todayGang = gangs.find((g) => g.category === 'alive') ?? gangs[0];
   const doneCount = todayGang ? todayGang.members.filter((m) => m.status === 'done').length : 0;
 
-  // กดรอดหมวด "ยังไม่ตาย" (วันละครั้ง ตามเวลาไทย) → บันทึก XP/streak แล้วไปหน้าการ์ด
+  // กดรอดหมวด "ยังไม่ตาย" (วันละครั้ง ตามเวลาไทย) → บันทึก XP/streak แล้วไปหน้า /survived (สั่นตอนเลขพลิกในหน้านั้น)
   // กดไปแล้ววันนี้ → ปุ่มเป็น "รอดแล้ววันนี้" แตะแล้วไปดูการ์ดเฉย ๆ ไม่ได้ XP ซ้ำ
   const checkIn = () => {
     const result = doCheckIn('alive');
     if (result.status === 'ok') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      router.push('/survived');
     } else {
       Haptics.selectionAsync().catch(() => {});
+      router.push('/card');
     }
-    router.push('/card');
   };
 
   return (

@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าเลเวลอัป (full-screen modal ไม่มี tab bar) ตาม design/LevelUp.dc.html
+// เลเวลมาจาก params (from, to) ที่หน้า /survived ส่งมาจากผล checkIn จริง · ของที่ปลดล็อกยังเป็นตัวอย่าง (M2-5)
 // ยังไม่มี animation — แสงหมุน, confetti, โล่กระแทกเข้า, LEVEL UP! เรืองแสง ทำใน M2-5
 
 const SHIELD_PATH = 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z';
@@ -35,8 +36,13 @@ function goOn() {
 
 export default function LevelUpScreen() {
   const { width } = useWindowDimensions();
-  const { fromLevel, toLevel, rewards } = levelUpMock;
+  const params = useLocalSearchParams<{ from?: string; to?: string }>();
+  const level = useAppStore((s) => s.profile.level);
   const avatarColor = useAppStore((s) => s.profile.avatarColor);
+  // ไม่มี params (เปิดตรง ๆ) → ใช้เลเวลปัจจุบัน
+  const toLevel = Number(params.to) || level;
+  const fromLevel = Number(params.from) || Math.max(1, toLevel - 1);
+  const { rewards } = levelUpMock;
 
   // สั่นแบบ "สำเร็จ" ครั้งเดียวตอนเปิดหน้าเลเวลอัป (animation ของหน้านี้ทำใน M2-5)
   useEffect(() => {

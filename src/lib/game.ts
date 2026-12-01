@@ -84,7 +84,9 @@ export function streakBonus(streakDays: number): number {
 
 /** วิธีได้ XP — ใช้ทั้งในกติกาและป้ายหน้าแรงก์ */
 export const XP_RULES = {
-  checkIn: 10, // กดรอด
+  checkIn: 10, // กดรอดหมวดแรกของวัน
+  extraCategory: 5, // หมวดถัด ๆ ไปในวันเดียวกัน ต่อหมวด
+  extraCategoryDailyMax: 10, // XP จากหมวดถัด ๆ ไปรวมไม่เกินนี้ต่อวัน (Pro กดได้หลายหมวดแต่ XP ไม่ได้เปรียบ — ห้ามขาย XP)
   streakBonusPerDay: 2, // โบนัส streak ต่อวัน
   streakBonusMax: 20, // โบนัส streak สูงสุด
   helpFriendBack: 30, // ช่วยเพื่อนกลับมา (ทั้งคู่)

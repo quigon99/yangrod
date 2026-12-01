@@ -49,6 +49,7 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" options={{ gestureEnabled: false }} />
         <Stack.Screen name="card" options={{ presentation: 'modal' }} />
         <Stack.Screen name="gang/create" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="survived" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="level-up" options={{ presentation: 'fullScreenModal' }} />
       </Stack>
     </ThemeProvider>

@@ -11,10 +11,10 @@ import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { badges, featuredPack } from '@/data/mock';
-import { hasAnyCheckIn, todayISO } from '@/lib/checkin';
+import { recentWeek, todayISO, type WeekDayState } from '@/lib/checkin';
 import { useAppStore, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { addDaysISO, bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
+import { bangkokToday, fromISODate, recentThaiDayShortNames } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
@@ -25,9 +25,7 @@ const VIEWS: { id: View_; label: string }[] = [
   { id: 'month', label: 'เดือน' },
 ];
 
-type DayState = 'done' | 'today' | 'missed' | 'before';
-
-const DAY_LABEL: Record<DayState, string> = {
+const DAY_LABEL: Record<WeekDayState, string> = {
   done: 'รอดแล้ว',
   today: 'วันนี้ ยังไม่ได้กด',
   missed: 'พลาด',
@@ -45,18 +43,8 @@ export default function StreakScreen() {
 
   // 7 วันล่าสุดจากประวัติจริง: รอดแล้ว = วงเต็ม · วันนี้ยังไม่กด = วงประ · พลาด = วงแดงเข้ม · ก่อนเริ่มใช้ = วงขอบจาง
   const DAY_STYLE = { done: styles.dayDone, today: styles.dayToday, missed: styles.dayMissed, before: styles.dayBefore };
-  const today = todayISO();
-  const week = recentThaiDayShortNames(7).map((label, i) => {
-    const date = addDaysISO(today, i - 6);
-    const status: DayState = hasAnyCheckIn(checkIns, date)
-      ? 'done'
-      : date === today
-        ? 'today'
-        : date < joinedAt
-          ? 'before'
-          : 'missed';
-    return { label, status };
-  });
+  const labels = recentThaiDayShortNames(7);
+  const week = recentWeek(checkIns, todayISO(), joinedAt).map((d, i) => ({ label: labels[i], status: d.status }));
 
   const pickView = (next: View_) => {
     if (next === view) return;

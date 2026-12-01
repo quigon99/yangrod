@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — รอดแล้ววันนี้</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.07) rotate(-4deg)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 10px rgba(255,122,89,.35))}50%{filter:drop-shadow(0 0 26px rgba(255,122,89,.7))}}
+@keyframes outUp{0%{transform:none;opacity:1}100%{transform:translateY(-100%);opacity:0}}
+@keyframes inUp{0%{transform:translateY(100%);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes fill{from{width:70.7%}to{width:74%}}
+.rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.pop{animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
+.flame{transform-origin:50% 85%;animation:pop .7s .1s cubic-bezier(.2,.9,.25,1.3) both,flick 1.8s .9s ease-in-out infinite,glow 1.8s .9s ease-in-out infinite}
+.old{animation:outUp .45s .75s cubic-bezier(.6,0,.4,1) both}
+.new{animation:inUp .45s .75s cubic-bezier(.6,0,.4,1) both}
+.spark{position:absolute;left:50%;top:55%;width:8px;height:8px;margin:-4px;border-radius:50%;animation:spark .9s .7s ease-out both}
+.fill{animation:fill 1s 1.5s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.old,.spark{display:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column; padding: 56px 24px 28px">
+  <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+    <div style="position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center">
+      <sc-for list="{{sparks}}" as="s" hint-placeholder-count="10">
+        <span class="spark" aria-hidden="true" style="background: {{s.color}}; --dx: {{s.dx}}; --dy: {{s.dy}}"></span>
+      </sc-for>
+      <svg class="flame" width="150" height="150" viewBox="0 0 24 24" fill="#FF7A59" stroke="#FF7A59" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.3 2.7-5.4.3 2.1 1.6 3.2 2.7 3.2 0-3.2-1.1-5.3.1-8.4z"/><path d="M12 13.5c.5 1.6 2.2 2.2 2.2 4a2.2 2.2 0 0 1-4.4 0c0-1 .6-1.6 1.1-2 .1.8.6 1.2 1.1 1.2 0-1.2-.4-2 0-3.2z" fill="#FFD3C4" stroke="#FFD3C4"/></svg>
+    </div>
+
+    <div style="display: flex; align-items: baseline; gap: 10px">
+      <div style="position: relative; height: 104px; overflow: hidden; display: flex; flex-direction: column">
+        <span class="old" style="font-size: 96px; font-weight: 800; line-height: 104px; letter-spacing: -3px">46</span>
+        <span class="new" style="position: absolute; top: 0; left: 0; font-size: 96px; font-weight: 800; line-height: 104px; letter-spacing: -3px; color: #FF7A59">47</span>
+      </div>
+      <span class="rise" style="animation-delay: .9s; font-size: 28px; font-weight: 800">วันติด!</span>
+    </div>
+    <div class="rise" style="animation-delay: 1s; font-size: 16px; color: #D4D4D0">รอดมาอีกวันแล้ว · สถิติสูงสุดของคุณ 63 วัน</div>
+
+    <div class="rise" style="animation-delay: 1.05s; width: 100%; box-sizing: border-box; background: #1C1C21; border-radius: 20px; padding: 14px 12px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 6px">
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <div class="{{d.fx}}" style="animation-delay: {{d.delay}}; width: 34px; height: 34px; border-radius: 50%; background: {{d.bg}}; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{d.today}}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E0E10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </sc-if>
+          </div>
+          <span style="font-size: 12px; color: {{d.labelColor}}; font-weight: {{d.weight}}">{{d.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px">
+      <div style="display: flex; gap: 8px; justify-content: center">
+        <span class="pop" style="animation-delay: 1.25s; font-size: 15px; font-weight: 700; color: #0E0E10; background: #C6F432; border-radius: 999px; padding: 6px 14px">+10 XP</span>
+        <span class="pop" style="animation-delay: 1.4s; font-size: 15px; font-weight: 700; color: #C6F432; background: #1C2410; border-radius: 999px; padding: 6px 14px">+20 โบนัส streak</span>
+      </div>
+      <div class="rise" style="animation-delay: 1.45s; display: flex; flex-direction: column; gap: 6px">
+        <div style="height: 10px; border-radius: 999px; background: #2A2A31; overflow: hidden">
+          <div class="fill" style="height: 10px; border-radius: 999px; background: #C6F432; width: 74%"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #A1A1A6">
+          <span>Lv.23 · 670 / 905 XP</span><span>อีก 235 XP ถึง Lv.24</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rise" style="animation-delay: 1.6s; width: 100%; box-sizing: border-box; border: 1px solid #2A2A31; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left">
+      <div style="display: flex">
+        <sc-for list="{{gang}}" as="g" hint-placeholder-count="5">
+          <span style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid #0E0E10; margin-left: {{g.ml}}; background: {{g.bg}}; color: #F4F4F0; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{g.i}}</span>
+        </sc-for>
+      </div>
+      <span style="font-size: 14px; line-height: 1.4">คุณเป็นคนที่ <span style="font-weight: 700; color: #C6F432">5</span> ของแก๊งวิ่งที่รอดวันนี้</span>
+    </div>
+  </div>
+
+  <div class="rise" style="animation-delay: 1.75s; display: flex; flex-direction: column; gap: 10px">
+    <a href="Card.dc.html" style="min-height: 54px; border-radius: 999px; background: #C6F432; color: #0E0E10; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      แต่งการ์ดอวดเพื่อน</a>
+    <a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #A1A1A6">เสร็จ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const labels = ['พ', 'พฤ', 'ศ', 'ส', 'อา', 'จ', 'อ'];
+    const week = labels.map((label, i) => {
+      const today = i === 6;
+      return {
+        label, today,
+        bg: today ? '#FF7A59' : '#C6F432',
+        fx: today ? 'pop' : '',
+        delay: today ? '1.15s' : '0s',
+        labelColor: today ? '#FF7A59' : '#A1A1A6',
+        weight: today ? 700 : 400
+      };
+    });
+    const colors = ['#FF7A59', '#C6F432', '#FFD3C4', '#F4F4F0'];
+    const sparks = [];
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      const r = 70 + (k % 3) * 12;
+      sparks.push({ color: colors[k % 4], dx: Math.round(Math.cos(a) * r) + 'px', dy: Math.round(Math.sin(a) * r) + 'px' });
+    }
+    const gang = [['ม', '#6B4E8C'], ['พ', '#8C4E62'], ['ก', '#4E8C6B'], ['จ', '#8C7A4E'], ['บ', '#3E6B8C']]
+      .map(([i, bg], n) => ({ i, bg, ml: n === 0 ? '0' : '-8px' }));
+    return { week, sparks, gang };
+  }
+}
+</script>
+</body>
+</html>

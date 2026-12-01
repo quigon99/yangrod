@@ -1,3 +1,4 @@
+import type { GangCategory } from '@/data/content';
 import { applyCheckIn, effectiveStreak, effectiveXpWeek, todayISO, type CheckInState } from '@/lib/checkin';
 
 // เวลาไทย = UTC+7 → สร้างเวลาด้วย UTC เพื่อให้ผลเหมือนกันทุกเครื่อง
@@ -39,12 +40,52 @@ describe('applyCheckIn', () => {
     expect(second.state).toBe(first);
   });
 
-  it('วันเดียวกันคนละหมวด → ได้ +10 แต่ streak ไม่เพิ่มและไม่มีโบนัส', () => {
+  it('วันเดียวกันคนละหมวด → หมวดที่ 2 ได้ +5 streak ไม่เพิ่มและไม่มีโบนัส', () => {
     const first = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 1)).state;
     const { state, result } = applyCheckIn(first, 'run', bkk(2026, 12, 1, 18));
-    expect(result).toMatchObject({ status: 'ok', xpGained: 10, bonus: 0, streak: 1 });
-    expect(state.progress.xp).toBe(20);
+    expect(result).toMatchObject({ status: 'ok', xpGained: 5, baseXp: 5, bonus: 0, streak: 1 });
+    expect(state.progress.xp).toBe(15);
     expect(state.streak.current).toBe(1);
+  });
+
+  it('กด 3 หมวดในวันเดียว = 10 + โบนัส + 10', () => {
+    // เมื่อวานรอดมาแล้ว 4 วัน → วันนี้ streak 5 โบนัส +8
+    const start: CheckInState = {
+      ...emptyState(),
+      streak: { current: 4, best: 4, lastCheckIn: '2026-11-30' },
+    };
+    let s = start;
+    const gains: number[] = [];
+    for (const cat of ['alive', 'run', 'wake'] as const) {
+      const { state, result } = applyCheckIn(s, cat, bkk(2026, 12, 1));
+      if (result.status === 'ok') gains.push(result.xpGained);
+      s = state;
+    }
+    expect(gains).toEqual([18, 5, 5]); // 10+8, +5, +5
+    expect(s.progress.xp).toBe(10 + 8 + 10);
+    expect(s.streak.current).toBe(5);
+  });
+
+  it('กด 5 หมวด (Pro) ได้ XP เท่ากับ 3 หมวด — ห้ามขาย XP', () => {
+    // หมวด Pro (ตั้งหมวดเอง) ยังไม่มีใน GangCategory → จำลองด้วยชื่อหมวดสมมติ
+    const cats = ['alive', 'run', 'wake', 'pro-office', 'pro-diet'] as unknown as GangCategory[];
+    const xpAfter = (n: number) => {
+      let s = emptyState();
+      for (const cat of cats.slice(0, n)) s = applyCheckIn(s, cat, bkk(2026, 12, 1)).state;
+      return s.progress.xp;
+    };
+    expect(xpAfter(3)).toBe(20);
+    expect(xpAfter(5)).toBe(xpAfter(3));
+  });
+
+  it('ผลลัพธ์มีค่าก่อน → หลัง สำหรับหน้า /survived', () => {
+    const start: CheckInState = {
+      progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null },
+      streak: { current: 2, best: 9, lastCheckIn: '2026-11-30' },
+      checkIns: { alive: ['2026-11-29', '2026-11-30'] },
+    };
+    const { result } = applyCheckIn(start, 'alive', bkk(2026, 12, 1));
+    expect(result).toMatchObject({ fromStreak: 2, streak: 3, bestStreak: 9, fromLevel: 1, fromXp: 130, level: 2, baseXp: 10, bonus: 4 });
   });
 
   it('ข้ามเที่ยงคืน (23:59 → 00:01 เวลาไทย) = คนละวัน: กดได้อีก และ streak ต่อเป็น 2', () => {
@@ -86,6 +127,10 @@ describe('applyCheckIn', () => {
 
 describe('effectiveStreak / effectiveXpWeek', () => {
   const streak = { current: 5, best: 9, lastCheckIn: '2026-12-01' };
+
+  it('กดล่าสุดเมื่อวาน และวันนี้ยังไม่กด → ยังแสดงเลขเดิม (ไม่ใช่ 0)', () => {
+    expect(effectiveStreak(streak, '2026-12-02')).toBe(5);
+  });
 
   it('กดวันนี้หรือเมื่อวาน → streak ยังนับ', () => {
     expect(effectiveStreak(streak, '2026-12-01')).toBe(5);
