@@ -6,10 +6,12 @@ import { colors } from '@/theme';
 
 /**
  * ปุ่มกลับวงกลมมุมซ้ายบน (44pt) — ถ้าเปิดหน้านี้ตรง ๆ ไม่มีหน้าก่อนหน้า ให้ไป `fallback` แทน
+ * ส่ง `onPress` เพื่อกำหนดปลายทางเอง (เช่น หน้าสะสมโหมดฉลอง → กลับหน้าวันนี้)
  */
-export function BackButton({ fallback }: { fallback: Href }) {
+export function BackButton({ fallback, onPress }: { fallback: Href; onPress?: () => void }) {
   const goBack = () => {
-    if (router.canGoBack()) router.back();
+    if (onPress) onPress();
+    else if (router.canGoBack()) router.back();
     else router.replace(fallback);
   };
   return (

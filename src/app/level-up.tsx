@@ -12,7 +12,7 @@ import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าเลเวลอัป (full-screen modal ไม่มี tab bar) ตาม design/LevelUp.dc.html
-// เลเวลมาจาก params (from, to) ที่หน้า /survived ส่งมาจากผล checkIn จริง · ของที่ปลดล็อกยังเป็นตัวอย่าง (M2-5)
+// เลเวลมาจาก params (from, to) ที่หน้าสะสมโหมดฉลองส่งมาจากผล checkIn จริง · ของที่ปลดล็อกยังเป็นตัวอย่าง (M2-5)
 // ยังไม่มี animation — แสงหมุน, confetti, โล่กระแทกเข้า, LEVEL UP! เรืองแสง ทำใน M2-5
 
 const SHIELD_PATH = 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z';

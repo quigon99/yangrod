@@ -78,7 +78,7 @@ describe('applyCheckIn', () => {
     expect(xpAfter(5)).toBe(xpAfter(3));
   });
 
-  it('ผลลัพธ์มีค่าก่อน → หลัง สำหรับหน้า /survived', () => {
+  it('ผลลัพธ์มีค่าก่อน → หลัง สำหรับหน้าสะสมโหมดฉลอง', () => {
     const start: CheckInState = {
       progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null },
       streak: { current: 2, best: 9, lastCheckIn: '2026-11-30' },

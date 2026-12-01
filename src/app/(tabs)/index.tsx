@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Link, router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedProps,
+  useAnimatedStyle,
   useSharedValue,
   withDelay,
   withRepeat,
@@ -14,10 +15,12 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
+import { CheckMark, Sparks } from '@/components/celebration';
 import { FlameIcon, PlusIcon, ShieldIcon } from '@/components/icons';
-import { Beat, EASE_IN_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
+import { Beat, EASE_IN_OUT, EASE_OUT, Flicker, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import type { MemberStatus } from '@/data/mock';
+import { celebrationParams } from '@/lib/celebration';
 import { useAppStore, useCheckedInToday, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 import { formatThaiDay, hoursLeftToday } from '@/utils/thai-date';
@@ -25,9 +28,11 @@ import { formatThaiDay, hoursLeftToday } from '@/utils/thai-date';
 // หน้า "วันนี้" ตาม design/Main.dc.html
 // animation: เนื้อหาเลื่อนขึ้นทีละส่วน (TabScreenScroll), ปุ่มเด้งเข้า + เต้นช้า ๆ + วงแหวนกระจาย,
 // เส้นชีพจรวาดวน, ไฟ streak กระพริบ, รูปเพื่อนเด้งเข้าทีละคน — ปิดทั้งหมดเมื่อเปิด Reduce Motion
+// กดรอดสำเร็จ: ปุ่มยุบ-เด้ง + วงแหวนขยายจาง + ประกาย (~650ms) แล้วไปหน้าสะสมโหมดฉลอง
 
 const BUTTON_SIZE = 232;
 const HALO = 14; // วงจางรอบปุ่ม (box-shadow 14px ใน design)
+const BURST_MS = 650; // เวลา animation ปุ่มตอนกดสำเร็จ ก่อนเปลี่ยนหน้า
 
 const MEMBER_STYLE: Record<MemberStatus, { bg: string; fg: string }> = {
   done: { bg: colors.lime, fg: colors.bg },
@@ -84,6 +89,30 @@ function AnimatedPulse({ size, color }: { size: number; color: string }) {
   );
 }
 
+// ─── วงแหวนขยายออกแล้วจางหาย ตอนกดสำเร็จ (ครั้งเดียว) ─────────
+
+function BurstRing() {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.set(withTiming(1, { duration: 600, easing: EASE_OUT }));
+    return () => cancelAnimation(p);
+  }, [p]);
+  const animated = useAnimatedStyle(() => ({
+    opacity: p.get() === 0 ? 0 : 0.9 * (1 - p.get()),
+    transform: [{ scale: 1 + 0.45 * p.get() }],
+  }));
+  return <Animated.View pointerEvents="none" style={[styles.burstRing, animated]} />;
+}
+
+/** re-render ทุกนาที เพื่อให้ "รอบใหม่ในอีก X ชม." และสถานะปุ่มเปลี่ยนเองตอนข้ามเที่ยงคืน */
+function useMinuteTick() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
+}
+
 // ─── หน้าจอ ───────────────────────────────────────────
 
 export default function TodayScreen() {
@@ -96,15 +125,66 @@ export default function TodayScreen() {
   const todayGang = gangs.find((g) => g.category === 'alive') ?? gangs[0];
   const doneCount = todayGang ? todayGang.members.filter((m) => m.status === 'done').length : 0;
 
-  // กดรอดหมวด "ยังไม่ตาย" (วันละครั้ง ตามเวลาไทย) → บันทึก XP/streak แล้วไปหน้า /survived (สั่นตอนเลขพลิกในหน้านั้น)
-  // กดไปแล้ววันนี้ → ปุ่มเป็น "รอดแล้ววันนี้" แตะแล้วไปดูการ์ดเฉย ๆ ไม่ได้ XP ซ้ำ
+  const motionOk = useMotionOk();
+  useMinuteTick();
+
+  // ปุ่มยุบ/เด้ง (scale) และส่ายซ้ายขวา (translateX)
+  const press = useSharedValue(1);
+  const shake = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shake.get() }, { scale: press.get() }],
+  }));
+  // กำลังเล่น animation กดสำเร็จ → ยังโชว์ปุ่ม "ยังไม่ตาย" จนกว่าจะเปลี่ยนหน้า
+  const [burst, setBurst] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const showDone = checkedIn && !burst;
+  const hoursLeft = hoursLeftToday();
+
+  // กดรอดหมวด "ยังไม่ตาย" ได้วันละครั้ง (เวลาไทย)
+  // สำเร็จ → สั่นแรง + animation ปุ่ม แล้วไปหน้าสะสมโหมดฉลองพร้อมผล checkIn
+  // กดแล้ว → ส่ายเบา ๆ + สั่นเตือน ไม่ได้ XP ไม่เปิดหน้าไหน
   const checkIn = () => {
+    if (burst) return;
     const result = doCheckIn('alive');
     if (result.status === 'ok') {
-      router.push('/survived');
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+      setBurst(true);
+      if (motionOk) {
+        press.set(
+          withSequence(
+            withTiming(0.92, { duration: 110, easing: EASE_OUT }),
+            withTiming(1.04, { duration: 170, easing: EASE_OUT }),
+            withTiming(1, { duration: 140, easing: EASE_IN_OUT }),
+          ),
+        );
+      }
+      const params = celebrationParams(result, 'alive');
+      timer.current = setTimeout(
+        () => {
+          router.push({ pathname: '/profile/streak', params });
+          setBurst(false);
+        },
+        motionOk ? BURST_MS : 0,
+      );
     } else {
-      Haptics.selectionAsync().catch(() => {});
-      router.push('/card');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      if (motionOk) {
+        shake.set(
+          withSequence(
+            withTiming(-8, { duration: 50 }),
+            withTiming(8, { duration: 80 }),
+            withTiming(-6, { duration: 70 }),
+            withTiming(4, { duration: 60 }),
+            withTiming(0, { duration: 50 }),
+          ),
+        );
+      }
     }
   };
 
@@ -141,54 +221,59 @@ export default function TodayScreen() {
         </AppText>
       </View>
 
-      {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง */}
+      {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ววันนี้" (จางลง) */}
       <View style={styles.buttonArea}>
         <Pop delay={250} duration={700} style={styles.buttonWrap}>
-          {!checkedIn && (
+          {!showDone && (
             <>
               <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
               <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
             </>
           )}
-          <Beat key={checkedIn ? 'done' : 'todo'} delay={1100} style={[styles.halo, checkedIn && styles.haloDone]}>
-            <Pressable
-              onPress={checkIn}
-              style={({ pressed }) => [
-                styles.bigButton,
-                checkedIn && styles.bigButtonDone,
-                pressed && { transform: [{ scale: 0.93 }] },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={checkedIn ? 'รอดแล้ววันนี้ แตะเพื่อดูการ์ดวันนี้' : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'}>
-              {checkedIn ? (
-                <>
-                  <ShieldIcon size={36} color={colors.lime} />
-                  <AppText size={28} weight="extrabold" color={colors.lime} style={{ lineHeight: 40 }}>
-                    รอดแล้ววันนี้
-                  </AppText>
-                  <AppText size={14} weight="medium" color={colors.textMuted}>
-                    แตะเพื่อดูการ์ดวันนี้
-                  </AppText>
-                </>
-              ) : (
-                <>
-                  <AnimatedPulse size={40} color={colors.bg} />
-                  <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-                    ยังไม่ตาย
-                  </AppText>
-                  <AppText size={14} weight="medium" color={colors.bg}>
-                    แตะเพื่อยืนยัน · +10 XP
-                  </AppText>
-                </>
-              )}
-            </Pressable>
-          </Beat>
+          {burst && motionOk && (
+            <>
+              <BurstRing />
+              <Sparks radius={BUTTON_SIZE / 2 + 26} from={0.7} size={7} delay={60} duration={560} count={12} />
+            </>
+          )}
+          <Animated.View style={pressStyle}>
+            <Beat
+              key={showDone ? 'done' : 'todo'}
+              delay={1100}
+              scale={showDone ? 1 : 1.035}
+              style={[styles.halo, showDone && styles.haloDone]}>
+              <Pressable
+                onPress={checkIn}
+                style={[styles.bigButton, showDone && styles.bigButtonDone]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showDone ? `รอดแล้ววันนี้ รอบใหม่ในอีก ${hoursLeft} ชั่วโมง` : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'
+                }>
+                {showDone ? (
+                  <>
+                    <CheckMark size={40} color={colors.lime} strokeWidth={2.6} />
+                    <AppText size={28} weight="extrabold" color={colors.lime} style={{ lineHeight: 40 }}>
+                      รอดแล้ววันนี้
+                    </AppText>
+                  </>
+                ) : (
+                  <>
+                    <AnimatedPulse size={40} color={colors.bg} />
+                    <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
+                      ยังไม่ตาย
+                    </AppText>
+                    <AppText size={14} weight="medium" color={colors.bg}>
+                      แตะเพื่อยืนยัน · +10 XP
+                    </AppText>
+                  </>
+                )}
+              </Pressable>
+            </Beat>
+          </Animated.View>
         </Pop>
         <Rise delay={430}>
           <AppText size={14} color={colors.textMuted} style={styles.hint}>
-            {checkedIn
-              ? 'เจอกันพรุ่งนี้ อย่าลืมกลับมากดต่อ streak'
-              : `ถ้าไม่กดภายใน ${hoursLeftToday()} ชม. แก๊งจะเริ่มตามหาคุณ`}
+            {showDone ? `รอบใหม่ในอีก ${hoursLeft} ชม.` : `ถ้าไม่กดภายใน ${hoursLeft} ชม. แก๊งจะเริ่มตามหาคุณ`}
           </AppText>
         </Rise>
       </View>
@@ -279,8 +364,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  haloDone: { backgroundColor: 'rgba(198,244,50,0.06)' },
-  bigButtonDone: { backgroundColor: colors.limeDeep, borderWidth: 2, borderColor: colors.lime },
+  // ตอนกดสำเร็จ: วงขอบ lime ขนาดเท่าปุ่ม ขยายออกแล้วจาง
+  burstRing: {
+    position: 'absolute',
+    top: HALO,
+    left: HALO,
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
+    borderWidth: 3,
+    borderColor: colors.lime,
+  },
+  haloDone: { backgroundColor: 'rgba(198,244,50,0.04)' },
+  // กดแล้ววันนี้: สีจางลง
+  bigButtonDone: {
+    backgroundColor: colors.limeDeep,
+    borderWidth: 2,
+    borderColor: 'rgba(198,244,50,0.35)',
+    opacity: 0.75,
+  },
   hint: { textAlign: 'center' },
   gangCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

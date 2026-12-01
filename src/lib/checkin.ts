@@ -41,7 +41,7 @@ export type CheckInResult =
       bonus: number; // โบนัส streak ที่ได้
       levelsGained: number; // ขึ้นกี่เลเวล (0 = ไม่ขึ้น)
       streak: number; // streak หลังกด
-      // ก่อน → หลัง สำหรับหน้า /survived (ตัวเลข streak พลิก, แถบ XP เติม, LevelUp)
+      // ก่อน → หลัง สำหรับหน้าสะสมโหมดฉลอง (ตัวเลข streak พลิก, แถบ XP เติม, LevelUp)
       fromStreak: number; // streak ที่แสดงก่อนกด (พลาดเกิน 1 วัน = 0)
       bestStreak: number; // สถิติสูงสุดหลังกด
       fromLevel: number;
@@ -91,7 +91,7 @@ export type WeekDayState = 'done' | 'today' | 'missed' | 'before';
 
 /**
  * 7 วันล่าสุด (เก่า → วันนี้) จากประวัติจริง: รอดแล้ว / วันนี้ยังไม่กด / พลาด / ก่อนเริ่มใช้
- * ใช้ทั้งหน้า Streak และหน้า /survived
+ * ใช้ในหน้าสะสม (Streak)
  */
 export function recentWeek(checkIns: CheckInHistory, today: string, joinedAt: string): { date: string; status: WeekDayState }[] {
   return Array.from({ length: 7 }, (_, i) => {

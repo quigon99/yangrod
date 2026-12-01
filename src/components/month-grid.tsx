@@ -6,7 +6,7 @@ import { AppText } from '@/components/app-text';
 import { CATEGORY_COLOR } from '@/components/category-icon';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Pop } from '@/components/motion';
-import { categoryShortNames } from '@/data/content';
+import { categoryShortNames, type GangCategory } from '@/data/content';
 import { buildMonth, GRID_COLUMNS, type CheckInHistory, type DayStatus } from '@/lib/history';
 import { colors } from '@/theme';
 import { addMonths, monthsBetween, thaiMonthYear, type CalendarDay } from '@/utils/thai-date';
@@ -45,9 +45,11 @@ type Props = {
   today: CalendarDay;
   /** วันที่สมัคร — ย้อนดูได้ถึงเดือนนี้ */
   joined: CalendarDay;
+  /** โหมดฉลองหลังกดรอด: ช่อง "วันนี้" ของหมวดนี้เริ่มเป็นกรอบว่าง แล้วเด้งเป็นสีหลัง delay (ms) */
+  celebrate?: { category: GangCategory; delay: number };
 };
 
-export function MonthGrid({ history, today, joined }: Props) {
+export function MonthGrid({ history, today, joined, celebrate }: Props) {
   // 0 = เดือนนี้, -1 = เดือนก่อน, ... (ห้ามเกินเดือนนี้ และห้ามย้อนก่อนเดือนที่สมัคร)
   const [offset, setOffset] = useState(0);
   const minOffset = -Math.max(0, monthsBetween(joined, today));
@@ -113,6 +115,12 @@ export function MonthGrid({ history, today, joined }: Props) {
               {row.cells.map((status, i) =>
                 status === 'outOfMonth' ? (
                   <View key={i} style={styles.cell} />
+                ) : status === 'todayDone' && celebrate?.category === row.category ? (
+                  <View key={i} style={[styles.cell, cellStyle('today', color)]}>
+                    <Pop delay={celebrate.delay} duration={450} from={0.3} style={[styles.cellFill, cellStyle(status, color)]}>
+                      {null}
+                    </Pop>
+                  </View>
                 ) : (
                   <Pop key={i} delay={150 + (i + 1) * 12} duration={450} style={[styles.cell, cellStyle(status, color)]}>
                     {null}
@@ -203,6 +211,8 @@ const styles = StyleSheet.create({
   rowName: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   swatch: { width: 10, height: 10, borderRadius: 3 },
   cell: { flex: 1, height: CELL_HEIGHT, borderRadius: 3 },
+  // ช่องสีที่เด้งทับกรอบ "วันนี้" (โหมดฉลอง) — เลยขอบกรอบ 1.5 ให้ทับพอดี
+  cellFill: { position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5, borderRadius: 3 },
 
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },

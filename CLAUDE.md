@@ -33,15 +33,15 @@
 |---|---|---|
 | Signup.dc.html | เลือกช่องทางสมัคร | `/(auth)/signup` |
 | SignupProfile.dc.html | ยืนยันรูป/ชื่อ + PDPA consent | `/(auth)/profile-setup` |
-| Main.dc.html | วันนี้: ปุ่มยังไม่ตาย | `/(tabs)/index` |
+| Main.dc.html | วันนี้: ปุ่มยังไม่ตาย (กดได้วันละครั้ง · กดสำเร็จ = ปุ่มยุบ-เด้ง + วงแหวน + ประกาย ~650ms แล้วไปหน้าสะสมโหมดฉลอง · กดซ้ำ = ส่าย + สั่นเตือน) | `/(tabs)/index` |
 | Card.dc.html | แต่งการ์ด + แชร์ (modal, ไม่มี tab bar) | `/card` |
 | Gang.dc.html | แก๊ง | `/(tabs)/gang` |
 | CreateGang.dc.html | สร้างแก๊ง (modal) | `/gang/create` |
 | Rank.dc.html | แรงก์ + อันดับ | `/(tabs)/rank` |
 | Profile.dc.html | โปรไฟล์ (grid การ์ด / Badge) | `/(tabs)/profile/index` |
-| Streak.dc.html | Streak + Badge (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/streak` |
+| Streak.dc.html | Streak + Badge (push ใน Stack ของแท็บโปรไฟล์) · `?celebrate=1&...` = โหมดฉลองหลังกดรอด (animation จาก Survived.dc.html, ย้อนกลับ = หน้าวันนี้, ขึ้นเลเวล → LevelUp) | `/(tabs)/profile/streak` |
 | Settings.dc.html | ตั้งค่า (push ใน Stack ของแท็บโปรไฟล์) | `/(tabs)/profile/settings` |
-| Survived.dc.html | รอดแล้ววันนี้ หลังกดยังไม่ตาย: streak พลิก, XP, จุด 7 วัน (full-screen modal) → เสร็จ / แต่งการ์ด / LevelUp | `/survived` |
+| Survived.dc.html | อ้างอิง animation ฉลองเท่านั้น (ไม่มี route แยกแล้ว — ใช้ในหน้าสะสมโหมดฉลอง) | – |
 | LevelUp.dc.html | เอฟเฟกต์เลเวลอัป (full-screen modal) | `/level-up` |
 | TabBar.dc.html | แถบเมนูล่าง 5 ปุ่ม icon-only (ปุ่ม/ไอคอนตามไฟล์นี้ แต่หน้าตาแถบเป็นแคปซูลลอย — ดูด้านล่าง) | custom tabBar ของ Expo Router (`src/components/tab-bar.tsx`) |
 

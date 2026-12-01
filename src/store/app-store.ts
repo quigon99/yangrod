@@ -81,10 +81,7 @@ type Actions = {
   seedSampleData: () => void;
 };
 
-/** ผลการกดรอดล่าสุด (ไม่บันทึกลงเครื่อง) — หน้า /survived ใช้แสดงตัวเลขก่อน → หลัง */
-export type CheckInSuccess = Extract<CheckInResult, { status: 'ok' }> & { category: GangCategory };
-
-export type AppState = PersistedData & Actions & { lastCheckIn: CheckInSuccess | null };
+export type AppState = PersistedData & Actions;
 
 // ─── ค่าเริ่มต้นของผู้ใช้ใหม่ (ว่างจริง) ────────────────────────
 
@@ -184,7 +181,6 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       ...emptyData(),
-      lastCheckIn: null,
 
       updateProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
 
@@ -211,7 +207,6 @@ export const useAppStore = create<AppState>()(
             profile: { ...s.profile, ...state.progress, hasLevelUp: s.profile.hasLevelUp || result.levelsGained > 0 },
             streak: state.streak,
             checkIns: state.checkIns,
-            lastCheckIn: { ...result, category },
           });
         }
         return result;
@@ -220,7 +215,7 @@ export const useAppStore = create<AppState>()(
       resetAll: async () => {
         // ล้างทุก key ใน AsyncStorage ก่อน แล้วค่อยตั้ง store เป็นค่าว่าง (ซึ่งจะถูกบันทึกเป็นข้อมูลว่างใหม่)
         await AsyncStorage.clear();
-        set({ ...emptyData(), lastCheckIn: null });
+        set(emptyData());
       },
 
       seedSampleData: () => set((s) => sampleData(s.profile)),
