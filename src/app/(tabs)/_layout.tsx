@@ -50,7 +50,10 @@ export default function TabsLayout() {
       initialLayout={{ width: Dimensions.get('window').width, height: Dimensions.get('window').height }}
       style={{ backgroundColor: colors.bg }}
       screenOptions={{
-        lazy: true,
+        // ไม่ lazy: หน้าแรกขึ้นก่อน แล้ว tab-view render แท็บที่เหลือต่อทันทีเบื้องหลัง (setTimeout 0)
+        // → เปิดแท็บครั้งแรกไม่ต้องเห็นจอดำรอ render ~1 วิ (ของเดิม lazy: true)
+        // placeholder ยังใช้อยู่ช่วงสั้น ๆ ก่อนแท็บเบื้องหลัง render เสร็จ
+        lazy: false,
         lazyPlaceholder: LazyPlaceholder,
         sceneStyle: { backgroundColor: colors.bg },
         // แตะแท็บ = เลื่อนหน้าแบบ animate · เปิด Reduce Motion = สลับทันที (แต่ยังปัดได้)
