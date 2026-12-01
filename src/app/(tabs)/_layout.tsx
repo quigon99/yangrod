@@ -1,15 +1,65 @@
-import { Tabs } from 'expo-router/tabs';
+import { TopTabs } from 'expo-router/js-top-tabs';
+import { getFocusedRouteNameFromRoute } from 'expo-router/react-navigation';
+import { useEffect } from 'react';
+import { Platform, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { TabBar } from '@/components/tab-bar';
+import { colors } from '@/theme';
+
+// แท็บหลัก 4 แท็บ ปัดซ้าย/ขวาเปลี่ยนแท็บได้ (Material Top Tabs ของ expo-router + react-native-pager-view)
+// ใช้ TopTabs ของ expo-router เอง (expo-router SDK 58 รวม react-navigation ไว้ข้างในแล้ว —
+// ห้ามติดตั้ง @react-navigation/* แยก เพราะจะมี navigation context 2 ชุดชนกัน)
+// แถบอยู่ด้านล่างและเป็นแถบลอยของเราเอง (components/tab-bar.tsx)
+
+/** หน้าว่างสีพื้นระหว่างที่หน้า lazy ยังไม่ render — กันจอขาววาบ */
+function LazyPlaceholder() {
+  return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+}
+
+/**
+ * เว็บเท่านั้น: เบราว์เซอร์ชอบเลื่อนกล่อง overflow:hidden ที่ห่อทุกแท็บ (กว้าง 4 จอ) ไปด้านข้างเอง
+ * เวลามี focus ตกที่หน้าอื่น → ทั้งหน้าและแถบล่างเลื่อนเบี้ยว จึงดึงกลับเป็น 0 ทันที (iPhone/Android ไม่มีปัญหานี้)
+ */
+function useWebPagerScrollFix() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onScroll = (e: Event) => {
+      const el = e.target;
+      if (el instanceof HTMLElement && el.scrollLeft !== 0 && getComputedStyle(el).overflowX === 'hidden') {
+        el.scrollLeft = 0;
+      }
+    };
+    document.addEventListener('scroll', onScroll, true);
+    return () => document.removeEventListener('scroll', onScroll, true);
+  }, []);
+}
 
 export default function TabsLayout() {
+  const reduceMotion = useReducedMotion();
+  useWebPagerScrollFix();
+
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="gang" />
-      <Tabs.Screen name="rank" />
-      {/* โปรไฟล์มี Stack ซ้อนข้างใน (profile/_layout.tsx): index, streak, settings — tab bar อยู่ครบทุกหน้า */}
-      <Tabs.Screen name="profile" />
-    </Tabs>
+    <TopTabs
+      tabBarPosition="bottom"
+      tabBar={(props) => <TabBar {...props} />}
+      style={{ backgroundColor: colors.bg }}
+      screenOptions={{
+        lazy: true,
+        lazyPlaceholder: LazyPlaceholder,
+        sceneStyle: { backgroundColor: colors.bg },
+        // แตะแท็บ = เลื่อนหน้าแบบ animate · เปิด Reduce Motion = สลับทันที (แต่ยังปัดได้)
+        animationEnabled: !reduceMotion,
+      }}>
+      <TopTabs.Screen name="index" />
+      <TopTabs.Screen name="gang" />
+      <TopTabs.Screen name="rank" />
+      {/* โปรไฟล์มี Stack ซ้อนข้างใน (profile/_layout.tsx): index, streak, settings
+          อยู่หน้าย่อยเมื่อไร ปิดการปัดเปลี่ยนแท็บ เพื่อไม่ให้ชนกับการปัดขอบซ้ายย้อนกลับของ iOS */}
+      <TopTabs.Screen
+        name="profile"
+        options={({ route }) => ({ swipeEnabled: (getFocusedRouteNameFromRoute(route) ?? 'index') === 'index' })}
+      />
+    </TopTabs>
   );
 }

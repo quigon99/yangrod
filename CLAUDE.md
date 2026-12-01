@@ -60,7 +60,12 @@ font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
 - Tab bar: วันนี้ · แก๊ง · [+ ปุ่มกลางสีเขียว → /card] · แรงก์ · โปรไฟล์ (รูปโปรไฟล์ + ป้าย "UP" เมื่อเลเวลอัป)
   - **แคปซูลลอยแบบ iOS 26** (แทนแถบเต็มความกว้างใน TabBar.dc.html): ห่างขอบซ้าย-ขวา 16, เหนือ home indicator 8 (เครื่องไม่มี home indicator: 16 จากขอบล่าง), สูง 64, มุมโค้งเต็ม
   - กระจกฝ้า: `expo-blur` (tint dark) ทับด้วย `#1C1C21` ทึบ 55% · ขอบ 1px `rgba(255,255,255,0.08)` · เงาด้านล่าง
-  - แท็บที่เลือก: พื้นแคปซูล `#1C2410` (limeDeep) หลังไอคอน + ไอคอนสี lime · พื้นเลื่อนตามแท็บด้วย reanimated (Reduce Motion → สลับทันที) · ไม่มีจุดใต้ไอคอนแล้ว
+  - แท็บที่เลือก: พื้นแคปซูล lime โปร่ง (`rgba(198,244,50,0.16)`) หลังไอคอน + ไอคอนสี lime ขยาย 1.12 · ไม่มีจุดใต้ไอคอนแล้ว
+  - **ปัดซ้าย/ขวาเปลี่ยนแท็บได้**: กลุ่ม `(tabs)` ใช้ `TopTabs` จาก `expo-router/js-top-tabs` (Material Top Tabs + `react-native-tab-view` + `react-native-pager-view`) `tabBarPosition="bottom"` + แถบลอยของเรา
+    - **ห้ามติดตั้ง `@react-navigation/*` แยก** — expo-router SDK 58 รวม react-navigation ไว้ข้างในแล้ว ถ้าลงแยกจะมี navigation context 2 ชุดชนกัน (ใช้ `expo-router/react-navigation` แทน เช่น `getFocusedRouteNameFromRoute`)
+    - พื้นแคปซูลและขนาดไอคอน interpolate จาก prop `position` (RN Animated ไม่ใช่ reanimated) จึงเลื่อนตามนิ้ว · เปลี่ยนแท็บสำเร็จ → `Haptics.selectionAsync()` ครั้งเดียว
+    - `lazy` + placeholder สีพื้น `#0E0E10` · Reduce Motion → แตะแล้วสลับทันที (ยังปัดได้)
+    - แท็บที่มี Stack ซ้อน: ปิด `swipeEnabled` เมื่อไม่ได้อยู่หน้าแรกของ Stack (กันชนกับการปัดขอบซ้ายย้อนกลับของ iOS)
   - ไม่ใช้ Native Tabs (Liquid Glass จริง) เพราะทำปุ่ม + สีเขียวขนาดใหญ่, รูปโปรไฟล์มีวงขอบ และป้าย UP ตัวอักษรสีเข้มบน iOS ไม่ได้ (เช็กแล้วกับ SDK 58)
   - เนื้อหาเลื่อนผ่านใต้แถบได้ → **ทุกหน้าที่มีแถบต้องเว้นที่ด้านล่างด้วย `useTabBarSpace()`** (หรือใช้ `TabScreenScroll` ซึ่งเว้นให้แล้ว + 12) เลื่อนสุดแล้วของชิ้นสุดท้ายต้องไม่โดนบัง
 - ไม่มี tab bar ใน: สมัคร, การ์ด, สร้างแก๊ง, เลเวลอัป
