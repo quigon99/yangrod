@@ -61,7 +61,9 @@ font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
   - **แคปซูลลอยแบบ iOS 26** (แทนแถบเต็มความกว้างใน TabBar.dc.html): ห่างขอบซ้าย-ขวา 16, เหนือ home indicator 8 (เครื่องไม่มี home indicator: 16 จากขอบล่าง), สูง 64, มุมโค้งเต็ม
   - กระจกฝ้า: `expo-blur` (tint dark) ทับด้วย `#1C1C21` ทึบ 55% · ขอบ 1px `rgba(255,255,255,0.08)` · เงาด้านล่าง
   - แท็บที่เลือก: พื้นแคปซูล lime โปร่ง (`rgba(198,244,50,0.16)`) หลังไอคอน + ไอคอนสี lime ขยาย 1.12 · ไม่มีจุดใต้ไอคอนแล้ว
-  - **ปัดซ้าย/ขวาเปลี่ยนแท็บได้**: กลุ่ม `(tabs)` ใช้ `TopTabs` จาก `expo-router/js-top-tabs` (Material Top Tabs + `react-native-tab-view` + `react-native-pager-view`) `tabBarPosition="bottom"` + แถบลอยของเรา
+  - **ปัดซ้าย/ขวาเปลี่ยนแท็บได้**: กลุ่ม `(tabs)` ใช้ `TopTabs` จาก `expo-router/js-top-tabs` (Material Top Tabs + `react-native-tab-view`) `tabBarPosition="bottom"` + แถบลอยของเรา
+    - **pager เป็นแบบ JS ทุกแพลตฟอร์ม**: `metro.config.js` บังคับให้ tab-view ใช้ `Pager.js` (PanResponderAdapter) แทน pager-view native — pager-view 9 บน iOS (SwiftUI) ทำหน้าเลื่อนเลยแล้วค้าง ~75pt และแก้ native ใน Expo Go ไม่ได้ ห้ามเอาออกถ้ายังไม่ได้ทดสอบบน iPhone
+    - ข้อควรระวัง: pager แบบ JS ใช้ PanResponder — ถ้าวันหน้ามี ScrollView แนวนอนในหน้าแท็บ ต้องทดสอบว่าปัดในนั้นแล้วไม่เปลี่ยนแท็บแทน (ถ้าชน ให้ปิด `swipeEnabled` ของแท็บนั้นชั่วคราวตอนแตะแถวแนวนอน)
     - **ห้ามติดตั้ง `@react-navigation/*` แยก** — expo-router SDK 58 รวม react-navigation ไว้ข้างในแล้ว ถ้าลงแยกจะมี navigation context 2 ชุดชนกัน (ใช้ `expo-router/react-navigation` แทน เช่น `getFocusedRouteNameFromRoute`)
     - พื้นแคปซูลและขนาดไอคอน interpolate จาก prop `position` (RN Animated ไม่ใช่ reanimated) จึงเลื่อนตามนิ้ว · เปลี่ยนแท็บสำเร็จ → `Haptics.selectionAsync()` ครั้งเดียว
     - `lazy` + placeholder สีพื้น `#0E0E10` · Reduce Motion → แตะแล้วสลับทันที (ยังปัดได้)
