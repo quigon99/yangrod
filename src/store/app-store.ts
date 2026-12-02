@@ -59,6 +59,7 @@ type PersistedData = {
   cards: MyCard[]; // การ์ดที่เคยทำ ใหม่ → เก่า
   gangs: Gang[]; // แก๊ง (M4 จะเป็นข้อมูลจริงจาก Supabase)
   settings: Settings;
+  seenLevelUps: string[]; // แจ้ง "เพื่อนเลเวลอัป" ไปแล้ว (id:level) — แจ้งครั้งเดียวต่อเลเวล
 };
 
 type Actions = {
@@ -75,6 +76,10 @@ type Actions = {
   checkIn: (category: GangCategory) => CheckInResult;
   /** แชร์/เซฟการ์ดสำเร็จ → บันทึกเป็นการ์ดของวันนี้ (1 ใบต่อวัน) ให้ขึ้นในโปรไฟล์ */
   saveTodayCard: (input: CardInput) => void;
+  /** แจ้ง "เพื่อนเลเวลอัป" คนนี้แล้ว (ไม่แจ้งซ้ำ) */
+  markLevelUpSeen: (key: string) => void;
+  /** เปิดหน้าโปรไฟล์แล้ว → เอาป้าย UP ที่แท็บโปรไฟล์ออก */
+  clearLevelUpBadge: () => void;
   /**
    * ล้างข้อมูลผู้ใช้ทั้งหมด: AsyncStorage ทั้งหมด + store กลับเป็นค่าว่าง
    * ใช้ตอนออกจากระบบ และ M3-4 "ลบบัญชี" จะเรียกใช้ซ้ำ (หลังลบข้อมูลฝั่ง server)
@@ -120,6 +125,7 @@ function emptyData(): PersistedData {
       statusVisibility: 'เฉพาะแก๊ง',
       emergencyContacts: 0,
     },
+    seenLevelUps: [],
   };
 }
 
@@ -156,6 +162,7 @@ function sampleData(current: Profile): PersistedData {
     cards: myCards,
     gangs,
     settings: { ...emptyData().settings, ...defaultSettings },
+    seenLevelUps: [],
   };
 }
 
@@ -221,6 +228,12 @@ export const useAppStore = create<AppState>()(
           return { cards, profile: { ...s.profile, cardsTotal } };
         }),
 
+      markLevelUpSeen: (key) =>
+        set((s) => (s.seenLevelUps.includes(key) ? {} : { seenLevelUps: [...s.seenLevelUps, key].slice(-200) })),
+
+      clearLevelUpBadge: () =>
+        set((s) => (s.profile.hasLevelUp ? { profile: { ...s.profile, hasLevelUp: false } } : {})),
+
       resetAll: async () => {
         // ล้างทุก key ใน AsyncStorage ก่อน แล้วค่อยตั้ง store เป็นค่าว่าง (ซึ่งจะถูกบันทึกเป็นข้อมูลว่างใหม่)
         await AsyncStorage.clear();
@@ -242,6 +255,7 @@ export const useAppStore = create<AppState>()(
         cards: s.cards,
         gangs: s.gangs,
         settings: s.settings,
+        seenLevelUps: s.seenLevelUps,
       }),
       // ข้อมูลในเครื่องที่ขาด field ใหม่ → เติมจากค่าเริ่มต้น (ไม่ทำให้แอปพังเวลาเพิ่ม field)
       merge: (persisted, current) => {

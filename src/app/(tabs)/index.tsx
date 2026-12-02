@@ -18,6 +18,7 @@ import { AppText } from '@/components/app-text';
 import { Sparks } from '@/components/celebration';
 import { FlameIcon, PlusIcon } from '@/components/icons';
 import { Beat, EASE_IN_OUT, EASE_OUT, Flicker, GrowBar, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
+import { LevelUpToast } from '@/components/level-up-toast';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { WeekStrip } from '@/components/week-strip';
 import type { Gang, Member } from '@/data/mock';
@@ -253,190 +254,194 @@ export default function TodayScreen() {
   };
 
   return (
-    <TabScreenScroll contentContainerStyle={styles.content}>
-      {/* หัว: รูป + ชื่อ + แรงก์/เลเวล + แถบ XP (แตะ → โปรไฟล์) · ชิปไฟ streak */}
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.navigate('/profile')}
-          style={styles.me}
-          accessibilityRole="button"
-          accessibilityLabel="ไปหน้าโปรไฟล์">
-          <View style={[styles.avatar, { backgroundColor: profile.avatarColor }]}>
-            <AppText size={16} weight="semibold">{initialOf(profile.displayName)}</AppText>
-          </View>
-          <View style={styles.meText}>
-            <AppText size={16} weight="bold" numberOfLines={1}>{profile.displayName || 'ฉัน'}</AppText>
-            <AppText size={13} color={colors.textMuted} numberOfLines={1}>
-              {rank.label} · Lv.{profile.level}
-            </AppText>
-            <View style={styles.xpRow}>
-              <View style={styles.xpTrack}>
-                <GrowBar fraction={profile.xp / xpNeed} style={styles.xpFill} />
-              </View>
-              <AppText size={11} color={colors.textMuted}>
-                {profile.xp} / {xpNeed} XP
-              </AppText>
-            </View>
-          </View>
-        </Pressable>
-        <Link href="/profile/streak" asChild>
-          <Pressable style={styles.pill} accessibilityLabel={`Streak ${streakDays} วัน`}>
-            <Flicker>
-              <FlameIcon size={18} color={colors.coral} />
-            </Flicker>
-            <AppText weight="semibold">{streakDays}</AppText>
-          </Pressable>
-        </Link>
-      </View>
-
-      {/* วันที่ + คำถาม */}
-      <View style={{ gap: 4 }}>
-        <AppText size={14} color={colors.textMuted}>{formatThaiDay()}</AppText>
-        <AppText size={30} weight="semibold" style={{ lineHeight: 40 }}>
-          วันนี้ยังรอดอยู่ไหม?
-        </AppText>
-      </View>
-
-      {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ววันนี้" (จางลง) */}
-      <View style={styles.buttonArea}>
-        <Pop delay={250} duration={700} style={styles.buttonWrap}>
-          {showDone ? (
-            // รอดแล้ว: วงแหวนจาง ๆ ช้า ๆ วงเดียว (สงบกว่าตอนยังไม่กด)
-            <PulseRing
-              key="done-ring"
-              size={BUTTON_SIZE}
-              color={colors.lime}
-              delay={900}
-              period={3600}
-              maxScale={1.16}
-              startOpacity={0.16}
-              style={styles.ring}
-            />
-          ) : (
-            <>
-              <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
-              <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
-            </>
-          )}
-          {burst && motionOk && (
-            <>
-              <BurstRing />
-              <Sparks radius={BUTTON_SIZE / 2 + 26} from={0.7} size={7} delay={60} duration={560} count={12} />
-            </>
-          )}
-          <Animated.View style={pressStyle}>
-            <Beat
-              key={showDone ? 'done' : 'todo'}
-              delay={1100}
-              scale={showDone ? 1.015 : 1.035}
-              period={showDone ? 3600 : 2400}
-              style={[styles.halo, showDone && styles.haloDone]}>
-              <Pressable
-                onPress={checkIn}
-                style={[styles.bigButton, showDone && styles.bigButtonDone]}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  showDone ? `รอดแล้ววันนี้ รอบใหม่ในอีก ${hoursLeft} ชั่วโมง` : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'
-                }>
-                {showDone ? (
-                  <>
-                    <DrawCheck size={40} color={DONE_LIME} />
-                    <AppText size={28} weight="extrabold" color={DONE_LIME} style={{ lineHeight: 40 }}>
-                      รอดแล้ววันนี้
-                    </AppText>
-                    {/* ไฟ streak กระพริบ + จำนวนวันติด */}
-                    <View style={styles.doneStreak}>
-                      <Flicker>
-                        <FlameIcon size={18} color={colors.coral} />
-                      </Flicker>
-                      <AppText size={15} weight="semibold" color={colors.text}>{streakDays} วันติด</AppText>
-                    </View>
-                  </>
-                ) : (
-                  <>
-                    <AnimatedPulse size={40} color={colors.bg} />
-                    <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-                      ยังไม่ตาย
-                    </AppText>
-                    <AppText size={14} weight="medium" color={colors.bg}>
-                      แตะเพื่อยืนยัน · +10 XP
-                    </AppText>
-                  </>
-                )}
-              </Pressable>
-            </Beat>
-          </Animated.View>
-        </Pop>
-        <Rise delay={430}>
-          <AppText size={14} color={colors.textMuted} style={styles.hint}>
-            {showDone ? `รอบใหม่ในอีก ${hoursLeft} ชม.` : `ถ้าไม่กดภายใน ${hoursLeft} ชม. แก๊งจะเริ่มตามหาคุณ`}
-          </AppText>
-        </Rise>
-        {/* 7 วันล่าสุด (แตะ → หน้าสะสมแบบปกติ ไม่ฉลอง) */}
-        <Rise delay={500} style={{ alignSelf: 'stretch' }}>
+    <View style={{ flex: 1 }}>
+      <TabScreenScroll contentContainerStyle={styles.content}>
+        {/* หัว: รูป + ชื่อ + แรงก์/เลเวล + แถบ XP (แตะ → โปรไฟล์) · ชิปไฟ streak */}
+        <View style={styles.header}>
           <Pressable
-            onPress={() => router.push('/profile/streak')}
-            style={styles.weekCard}
+            onPress={() => router.navigate('/profile')}
+            style={styles.me}
             accessibilityRole="button"
-            accessibilityLabel="ดู 7 วันล่าสุด ไปหน้าสะสม">
-            <WeekStrip size={28} />
-          </Pressable>
-        </Rise>
-      </View>
-
-      {friends.length > 0 ? (
-        // มีแก๊งแล้ว: เพื่อนที่รอดแล้ววันนี้ + รูปเพื่อนซ้อนกัน (แตะ → แท็บแก๊ง)
-        <Link href="/gang" asChild>
-          <Pressable
-            style={styles.gangCard}
-            accessibilityRole="button"
-            accessibilityLabel={`เพื่อนที่รอดแล้ววันนี้ ${friendsDone} จาก ${friends.length} คน ไปแท็บแก๊ง`}>
-            <View style={styles.rowBetween}>
-              <AppText weight="semibold">เพื่อนที่รอดแล้ววันนี้</AppText>
-              <AppText weight="semibold" color={colors.lime}>
-                {friendsDone}/{friends.length}
-              </AppText>
+            accessibilityLabel="ไปหน้าโปรไฟล์">
+            <View style={[styles.avatar, { backgroundColor: profile.avatarColor }]}>
+              <AppText size={16} weight="semibold">{initialOf(profile.displayName)}</AppText>
             </View>
-            <View style={styles.stack}>
-              {friends.slice(0, MAX_AVATARS).map((m, i) => (
-                <Pop
-                  key={m.id}
-                  delay={600 + i * 70}
-                  style={[
-                    styles.stackAvatar,
-                    { backgroundColor: m.photoColor, marginLeft: i === 0 ? 0 : -10, zIndex: MAX_AVATARS - i },
-                    m.status !== 'done' && styles.stackAvatarWaiting,
-                  ]}>
-                  <AppText size={14} weight="semibold">{m.initial}</AppText>
-                </Pop>
-              ))}
-              {friends.length > MAX_AVATARS && (
-                <View style={[styles.stackAvatar, styles.stackMore]}>
-                  <AppText size={12} weight="semibold" color={colors.textMuted}>
-                    +{friends.length - MAX_AVATARS}
-                  </AppText>
+            <View style={styles.meText}>
+              <AppText size={16} weight="bold" numberOfLines={1}>{profile.displayName || 'ฉัน'}</AppText>
+              <AppText size={13} color={colors.textMuted} numberOfLines={1}>
+                {rank.label} · Lv.{profile.level}
+              </AppText>
+              <View style={styles.xpRow}>
+                <View style={styles.xpTrack}>
+                  <GrowBar fraction={profile.xp / xpNeed} style={styles.xpFill} />
                 </View>
-              )}
+                <AppText size={11} color={colors.textMuted}>
+                  {profile.xp} / {xpNeed} XP
+                </AppText>
+              </View>
             </View>
           </Pressable>
-        </Link>
-      ) : (
-        // ยังไม่มีแก๊ง: ชวนสร้างแก๊งใหม่ (แบบเดิม)
-        <Link href="/gang/create" asChild>
-          <Pressable style={styles.createGang}>
-            <View style={styles.createIcon}>
-              <PlusIcon size={18} color={colors.lime} strokeWidth={2.4} />
-            </View>
-            <View style={{ flexShrink: 1 }}>
-              <AppText size={15} weight="semibold">สร้างแก๊งใหม่</AppText>
-              <AppText size={13} color={colors.textMuted}>
-                {'เช่น "แก๊งแม่ไม่ด่า" หรือสุ่มชื่อปั่น ๆ'}
-              </AppText>
-            </View>
-          </Pressable>
-        </Link>
-      )}
-    </TabScreenScroll>
+          <Link href="/profile/streak" asChild>
+            <Pressable style={styles.pill} accessibilityLabel={`Streak ${streakDays} วัน`}>
+              <Flicker>
+                <FlameIcon size={18} color={colors.coral} />
+              </Flicker>
+              <AppText weight="semibold">{streakDays}</AppText>
+            </Pressable>
+          </Link>
+        </View>
+
+        {/* วันที่ + คำถาม */}
+        <View style={{ gap: 4 }}>
+          <AppText size={14} color={colors.textMuted}>{formatThaiDay()}</AppText>
+          <AppText size={30} weight="semibold" style={{ lineHeight: 40 }}>
+            วันนี้ยังรอดอยู่ไหม?
+          </AppText>
+        </View>
+
+        {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ววันนี้" (จางลง) */}
+        <View style={styles.buttonArea}>
+          <Pop delay={250} duration={700} style={styles.buttonWrap}>
+            {showDone ? (
+              // รอดแล้ว: วงแหวนจาง ๆ ช้า ๆ วงเดียว (สงบกว่าตอนยังไม่กด)
+              <PulseRing
+                key="done-ring"
+                size={BUTTON_SIZE}
+                color={colors.lime}
+                delay={900}
+                period={3600}
+                maxScale={1.16}
+                startOpacity={0.16}
+                style={styles.ring}
+              />
+            ) : (
+              <>
+                <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={1000} style={styles.ring} />
+                <PulseRing size={BUTTON_SIZE} color={colors.lime} delay={2200} style={styles.ring} />
+              </>
+            )}
+            {burst && motionOk && (
+              <>
+                <BurstRing />
+                <Sparks radius={BUTTON_SIZE / 2 + 26} from={0.7} size={7} delay={60} duration={560} count={12} />
+              </>
+            )}
+            <Animated.View style={pressStyle}>
+              <Beat
+                key={showDone ? 'done' : 'todo'}
+                delay={1100}
+                scale={showDone ? 1.015 : 1.035}
+                period={showDone ? 3600 : 2400}
+                style={[styles.halo, showDone && styles.haloDone]}>
+                <Pressable
+                  onPress={checkIn}
+                  style={[styles.bigButton, showDone && styles.bigButtonDone]}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    showDone ? `รอดแล้ววันนี้ รอบใหม่ในอีก ${hoursLeft} ชั่วโมง` : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'
+                  }>
+                  {showDone ? (
+                    <>
+                      <DrawCheck size={40} color={DONE_LIME} />
+                      <AppText size={28} weight="extrabold" color={DONE_LIME} style={{ lineHeight: 40 }}>
+                        รอดแล้ววันนี้
+                      </AppText>
+                      {/* ไฟ streak กระพริบ + จำนวนวันติด */}
+                      <View style={styles.doneStreak}>
+                        <Flicker>
+                          <FlameIcon size={18} color={colors.coral} />
+                        </Flicker>
+                        <AppText size={15} weight="semibold" color={colors.text}>{streakDays} วันติด</AppText>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <AnimatedPulse size={40} color={colors.bg} />
+                      <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
+                        ยังไม่ตาย
+                      </AppText>
+                      <AppText size={14} weight="medium" color={colors.bg}>
+                        แตะเพื่อยืนยัน · +10 XP
+                      </AppText>
+                    </>
+                  )}
+                </Pressable>
+              </Beat>
+            </Animated.View>
+          </Pop>
+          <Rise delay={430}>
+            <AppText size={14} color={colors.textMuted} style={styles.hint}>
+              {showDone ? `รอบใหม่ในอีก ${hoursLeft} ชม.` : `ถ้าไม่กดภายใน ${hoursLeft} ชม. แก๊งจะเริ่มตามหาคุณ`}
+            </AppText>
+          </Rise>
+          {/* 7 วันล่าสุด (แตะ → หน้าสะสมแบบปกติ ไม่ฉลอง) */}
+          <Rise delay={500} style={{ alignSelf: 'stretch' }}>
+            <Pressable
+              onPress={() => router.push('/profile/streak')}
+              style={styles.weekCard}
+              accessibilityRole="button"
+              accessibilityLabel="ดู 7 วันล่าสุด ไปหน้าสะสม">
+              <WeekStrip size={28} />
+            </Pressable>
+          </Rise>
+        </View>
+
+        {friends.length > 0 ? (
+          // มีแก๊งแล้ว: เพื่อนที่รอดแล้ววันนี้ + รูปเพื่อนซ้อนกัน (แตะ → แท็บแก๊ง)
+          <Link href="/gang" asChild>
+            <Pressable
+              style={styles.gangCard}
+              accessibilityRole="button"
+              accessibilityLabel={`เพื่อนที่รอดแล้ววันนี้ ${friendsDone} จาก ${friends.length} คน ไปแท็บแก๊ง`}>
+              <View style={styles.rowBetween}>
+                <AppText weight="semibold">เพื่อนที่รอดแล้ววันนี้</AppText>
+                <AppText weight="semibold" color={colors.lime}>
+                  {friendsDone}/{friends.length}
+                </AppText>
+              </View>
+              <View style={styles.stack}>
+                {friends.slice(0, MAX_AVATARS).map((m, i) => (
+                  <Pop
+                    key={m.id}
+                    delay={600 + i * 70}
+                    style={[
+                      styles.stackAvatar,
+                      { backgroundColor: m.photoColor, marginLeft: i === 0 ? 0 : -10, zIndex: MAX_AVATARS - i },
+                      m.status !== 'done' && styles.stackAvatarWaiting,
+                    ]}>
+                    <AppText size={14} weight="semibold">{m.initial}</AppText>
+                  </Pop>
+                ))}
+                {friends.length > MAX_AVATARS && (
+                  <View style={[styles.stackAvatar, styles.stackMore]}>
+                    <AppText size={12} weight="semibold" color={colors.textMuted}>
+                      +{friends.length - MAX_AVATARS}
+                    </AppText>
+                  </View>
+                )}
+              </View>
+            </Pressable>
+          </Link>
+        ) : (
+          // ยังไม่มีแก๊ง: ชวนสร้างแก๊งใหม่ (แบบเดิม)
+          <Link href="/gang/create" asChild>
+            <Pressable style={styles.createGang}>
+              <View style={styles.createIcon}>
+                <PlusIcon size={18} color={colors.lime} strokeWidth={2.4} />
+              </View>
+              <View style={{ flexShrink: 1 }}>
+                <AppText size={15} weight="semibold">สร้างแก๊งใหม่</AppText>
+                <AppText size={13} color={colors.textMuted}>
+                  {'เช่น "แก๊งแม่ไม่ด่า" หรือสุ่มชื่อปั่น ๆ'}
+                </AppText>
+              </View>
+            </Pressable>
+          </Link>
+        )}
+      </TabScreenScroll>
+      {/* แจ้งเตือนในแอป: เพื่อนเลเวลอัป (เลื่อนลงจากด้านบน หายเองใน 4 วิ) */}
+      <LevelUpToast />
+    </View>
   );
 }
 

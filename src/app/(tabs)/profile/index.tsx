@@ -1,5 +1,5 @@
-import { Link } from 'expo-router';
-import { useState } from 'react';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -30,6 +30,9 @@ export default function ProfileScreen() {
   const streakDays = useStreakToday();
   const cards = useAppStore((s) => s.cards);
   const gangCount = useAppStore((s) => s.gangs.length);
+  const clearLevelUpBadge = useAppStore((s) => s.clearLevelUpBadge);
+  // เปิดหน้าโปรไฟล์แล้ว → ป้าย UP ที่แท็บโปรไฟล์หายไป
+  useFocusEffect(useCallback(() => clearLevelUpBadge(), [clearLevelUpBadge]));
   const checkIns = useAppStore((s) => s.checkIns);
   const bestStreak = useAppStore((s) => s.streak.best);
   // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)

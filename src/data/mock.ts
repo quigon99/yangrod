@@ -115,17 +115,6 @@ export const defaultSettings = {
   emergencyContacts: 1,
 };
 
-// ─── เลเวลอัป (M2-5 จะเปิดหน้านี้อัตโนมัติเมื่อ XP ถึง) ──
-
-export const levelUpMock = {
-  fromLevel: 23,
-  toLevel: 24,
-  rewards: [
-    { id: 'frame', kind: 'frame' as const, label: 'กรอบโปรไฟล์ "นักเอาตัวรอด"' },
-    { id: 'theme', kind: 'theme' as const, label: 'ธีมการ์ดใหม่ "ส้มอิฐ"', color: '#FF7A59' },
-  ],
-};
-
 // ─── ของขาย (M6) ───────────────────────────────────────
 
 export const featuredPack = { title: 'ธีมการ์ด "ออฟฟิศซินโดรม"', subtitle: 'ข้อความใหม่ 30 แบบ', price: '฿29' };
