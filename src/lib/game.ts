@@ -75,18 +75,19 @@ export function applyXp(level: number, xp: number, gain: number): { level: numbe
 }
 
 /**
- * บวกหรือลบ XP (ลบได้เมื่อเปลี่ยนใจภายในวัน เช่น ทำแล้ว → ตุย) — เลเวลขึ้นได้หลายขั้น และลดลงได้ถ้า XP ไม่พอ
- * XP รวมไม่ต่ำกว่า 0 ของ Lv.1
+ * บวกหรือลบ XP (ลบได้เมื่อเปลี่ยนใจภายในวัน เช่น ทำแล้ว → ตุย)
+ * - บวก: ขึ้นได้หลายเลเวล
+ * - ลบ: **เลเวลห้ามลดเด็ดขาด** — XP ต่ำสุดได้แค่จุดเริ่มต้นของเลเวลปัจจุบัน (0) · applied = ที่หักได้จริง
+ *   (เลเวลไม่มีวันลด → หน้า LevelUp / ป้าย UP / แจ้งเพื่อนเลเวลอัป เกิดได้ครั้งเดียวต่อเลเวล)
  */
-export function applyXpDelta(level: number, xp: number, delta: number): { level: number; xp: number; levelsGained: number } {
-  if (delta >= 0) return applyXp(level, xp, delta);
-  let lv = level;
-  let rest = xp + delta;
-  while (rest < 0 && lv > 1) {
-    lv -= 1;
-    rest += xpToNextLevel(lv);
-  }
-  return { level: lv, xp: Math.max(0, rest), levelsGained: lv - level };
+export function applyXpDelta(
+  level: number,
+  xp: number,
+  delta: number,
+): { level: number; xp: number; levelsGained: number; applied: number } {
+  if (delta >= 0) return { ...applyXp(level, xp, delta), applied: delta };
+  const next = Math.max(0, xp + delta);
+  return { level, xp: next, levelsGained: 0, applied: next - xp };
 }
 
 /**

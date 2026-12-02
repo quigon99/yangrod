@@ -114,6 +114,43 @@ describe('ยังรอด + XP', () => {
   });
 });
 
+describe('เลเวลห้ามลด', () => {
+  const start = (): CheckInState => ({ ...emptyState('2026-12-01'), progress: { level: 1, xp: 132, xpWeek: 132, xpWeekOf: '2026-11-30' } });
+
+  it('ทำแล้ว → เลเวลอัป → เปลี่ยนเป็นตุย → เลเวลยังเท่าเดิม (XP ต่ำสุด = จุดเริ่มเลเวล)', () => {
+    const up = answerCategory(start(), 'run', 'done', bkk(2026, 12, 1)); // 132 + 5 = 137 → Lv.2 xp 2
+    expect(up.result).toMatchObject({ levelsGained: 1, level: 2, xp: 2 });
+    const tui = answerCategory(up.state, 'run', 'tui', bkk(2026, 12, 1));
+    expect(tui.state.progress).toMatchObject({ level: 2, xp: 0 });
+    expect(tui.result).toMatchObject({ xpGained: -2, levelsGained: 0, level: 2 });
+    // xp_week ลดเท่าที่หักได้จริง และไม่ติดลบ
+    expect(tui.state.progress.xpWeek).toBe(135);
+  });
+
+  it('เปลี่ยนใจกลับไปกลับมา → ขึ้นเลเวลนั้นได้ครั้งเดียว (LevelUp/ป้าย UP ไม่เด้งซ้ำ)', () => {
+    let s = start();
+    let levelUps = 0;
+    for (let i = 0; i < 4; i++) {
+      for (const a of ['done', 'tui', null] as const) {
+        const r = answerCategory(s, 'run', a, bkk(2026, 12, 1));
+        if (r.result.status === 'ok' && r.result.levelsGained > 0) levelUps++;
+        s = r.state;
+      }
+    }
+    expect(levelUps).toBe(1);
+    expect(s.progress.level).toBe(2);
+  });
+
+  it('xp_week ห้ามติดลบ', () => {
+    // สัปดาห์ใหม่ (xp_week = 0) แต่ยังมี XP ในเลเวล → ตอบแล้วเปลี่ยนใจ xp_week ไม่ต่ำกว่า 0
+    const s0: CheckInState = { ...emptyState('2026-12-07'), progress: { level: 3, xp: 50, xpWeek: 90, xpWeekOf: '2026-11-30' } };
+    const done = answerCategory(s0, 'run', 'done', bkk(2026, 12, 7)).state;
+    const tui = answerCategory(done, 'run', 'tui', bkk(2026, 12, 7)).state;
+    expect(tui.progress.xpWeek).toBe(0);
+    expect(tui.progress.xpWeekOf).toBe('2026-12-07');
+  });
+});
+
 describe('ตุย + เปลี่ยนใจภายในวัน', () => {
   it('XP ที่หมวดนี้ทำให้ได้วันนี้ (แสดง "วิ่งแล้ว +5 XP") · ตุย/ยังไม่ทำ = 0', () => {
     const d = '2026-12-01';

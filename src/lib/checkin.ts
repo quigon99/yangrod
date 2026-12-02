@@ -11,7 +11,7 @@ import { addDaysISO, bangkokToday, toISODate, weekStartISO } from '@/utils/thai-
 // - XP ของวัน: "ยังรอด" (alive) ทำแล้ว +10 + โบนัส streak · หมวดอื่นทำแล้ว +5/หมวด รวมไม่เกิน +10 · ตุย = 0
 //   คำนวณ XP ของทั้งวันใหม่ทุกครั้ง แล้วบวก/ลบเฉพาะส่วนต่าง → เปลี่ยนใจกี่รอบก็ไม่เกินเพดาน ไม่ได้ซ้ำ
 // - streak หลัก/รายหมวด + บัตรตุยฟรี: lib/streaks.ts (คำนวณจากประวัติ "ทำแล้ว")
-// - XP ถึง xpToNextLevel(level) → ขึ้นเลเวล (ขึ้นหลายเลเวลได้ · ลบ XP แล้วอาจลดเลเวลกลับ)
+// - XP ถึง xpToNextLevel(level) → ขึ้นเลเวล (ขึ้นหลายเลเวลได้) · เลเวลห้ามลด: หัก XP ได้ถึงจุดเริ่มเลเวลปัจจุบันเท่านั้น
 // - xp_week รีเซ็ตเป็น 0 ทุกวันจันทร์ 00:00 เวลาไทย
 
 export type Answer = 'done' | 'tui';
@@ -38,7 +38,7 @@ export type CheckInResult =
       status: 'ok';
       date: string; // วันที่ (เวลาไทย) ที่นับ
       answer: AnswerOrNone; // คำตอบใหม่ของหมวดนี้
-      xpGained: number; // XP ที่เปลี่ยนครั้งนี้ (ติดลบได้ถ้าเปลี่ยนใจจากทำแล้ว)
+      xpGained: number; // XP ที่เปลี่ยนจริงครั้งนี้ (ติดลบได้ถ้าเปลี่ยนใจจากทำแล้ว แต่ไม่ต่ำกว่าจุดเริ่มเลเวล)
       baseXp: number; // ส่วนที่ไม่ใช่โบนัส (ยังรอด 10, หมวดอื่น 5 หรือ 0 เมื่อเต็มเพดาน)
       bonus: number; // โบนัส streak ที่ได้เพิ่มครั้งนี้
       levelsGained: number; // ขึ้นกี่เลเวล (0 = ไม่ขึ้น, ไม่ติดลบ)
@@ -163,7 +163,8 @@ export function answerCategory(
   return {
     state: {
       ...state,
-      progress: { level: leveled.level, xp: leveled.xp, xpWeek: Math.max(0, xpWeekBase + delta), xpWeekOf: weekOf },
+      // xp_week เปลี่ยนเท่าที่ XP เปลี่ยนจริง (หักได้ไม่เกินจุดเริ่มเลเวล) และห้ามติดลบ
+      progress: { level: leveled.level, xp: leveled.xp, xpWeek: Math.max(0, xpWeekBase + leveled.applied), xpWeekOf: weekOf },
       checkIns,
       tuiDays,
     },
@@ -171,7 +172,7 @@ export function answerCategory(
       status: 'ok',
       date,
       answer,
-      xpGained: delta,
+      xpGained: leveled.applied,
       baseXp: Math.max(0, xpAfter.base - xpBefore.base),
       bonus: Math.max(0, xpAfter.bonus - xpBefore.bonus),
       levelsGained: Math.max(0, leveled.levelsGained),

@@ -51,6 +51,7 @@ export default function StreakScreen() {
   const streaks = useStreaks();
   const bestStreak = streaks.main.best;
   const checkIns = useAppStore((s) => s.checkIns);
+  const tuiDays = useAppStore((s) => s.tuiDays);
   // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)
   const badges = computeBadges({ checkIns, bestStreak });
   const earnedCount = badges.filter((b) => b.earned).length;
@@ -183,6 +184,8 @@ export default function StreakScreen() {
         ) : (
           <MonthGrid
             history={checkIns}
+            tui={tuiDays}
+            frozenDays={streaks.frozenDays}
             today={bangkokToday()}
             joined={fromISODate(joinedAt)}
             celebrate={celebration ? { category: celebration.category, delay: todayDelay } : undefined}

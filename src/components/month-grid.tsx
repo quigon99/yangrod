@@ -14,7 +14,10 @@ import { addMonths, monthsBetween, thaiMonthYear, type CalendarDay } from '@/uti
 // มุมมองรายเดือนของหน้า Streak ตาม design/Streak.dc.html
 // แต่ละหมวด 1 แถว × 31 ช่อง (วันที่ 1–31) — ช่องเด้งไล่ตามวัน (Pop เคารพ Reduce Motion อยู่แล้ว)
 
-const MISSED_COLOR = '#5A2A1E';
+const MISSED_COLOR = '#5A2A1E'; // ไม่ได้ตอบ (ส้มอิฐเข้ม)
+const TUI_COLOR = 'rgba(255,122,89,0.35)'; // ตอบตุย (ส้มจาง)
+const FROZEN_BG = '#14273A'; // ใช้บัตรตุยฟรี (สีเดียวกับแถว 7 วัน)
+const FROZEN_BORDER = '#7CC4FF';
 const MUTED_BORDER = colors.border; // #2A2A31
 const DISABLED_ICON = '#55555E';
 const AXIS_DAYS = [1, 5, 10, 15, 20, 25, 30];
@@ -28,6 +31,10 @@ function cellStyle(status: DayStatus, color: string): ViewStyle {
       return { backgroundColor: color };
     case 'missed':
       return { backgroundColor: MISSED_COLOR };
+    case 'tui':
+      return { backgroundColor: TUI_COLOR };
+    case 'frozen':
+      return { backgroundColor: FROZEN_BG, borderWidth: 1, borderColor: FROZEN_BORDER };
     case 'today':
       return { borderWidth: 1.5, borderColor: colors.text };
     case 'todayDone':
@@ -45,11 +52,15 @@ type Props = {
   today: CalendarDay;
   /** วันที่สมัคร — ย้อนดูได้ถึงเดือนนี้ */
   joined: CalendarDay;
+  /** วันที่ตอบ "ตุย" แยกตามหมวด */
+  tui?: CheckInHistory;
+  /** วันที่ใช้บัตรตุยฟรี */
+  frozenDays?: string[];
   /** โหมดฉลองหลังกดรอด: ช่อง "วันนี้" ของหมวดนี้เริ่มเป็นกรอบว่าง แล้วเด้งเป็นสีหลัง delay (ms) */
   celebrate?: { category: GangCategory; delay: number };
 };
 
-export function MonthGrid({ history, today, joined, celebrate }: Props) {
+export function MonthGrid({ history, today, joined, tui, frozenDays, celebrate }: Props) {
   // 0 = เดือนนี้, -1 = เดือนก่อน, ... (ห้ามเกินเดือนนี้ และห้ามย้อนก่อนเดือนที่สมัคร)
   const [offset, setOffset] = useState(0);
   const minOffset = -Math.max(0, monthsBetween(joined, today));
@@ -57,7 +68,7 @@ export function MonthGrid({ history, today, joined, celebrate }: Props) {
   const canPrev = offset > minOffset;
   const canNext = offset < 0;
 
-  const summary = buildMonth({ history, year, month, today, joined });
+  const summary = buildMonth({ history, year, month, today, joined, tui, frozenDays });
 
   const go = (delta: number) => {
     const next = Math.min(0, Math.max(minOffset, offset + delta));
@@ -134,8 +145,10 @@ export function MonthGrid({ history, today, joined, celebrate }: Props) {
 
       {/* คำอธิบายสี */}
       <View style={styles.legend}>
-        <LegendItem style={{ backgroundColor: colors.lime }} label="กดแล้ว (สีตามหมวด)" />
-        <LegendItem style={{ backgroundColor: MISSED_COLOR }} label="ไม่ได้กด" />
+        <LegendItem style={{ backgroundColor: colors.lime }} label="ทำแล้ว (สีตามหมวด)" />
+        <LegendItem style={{ backgroundColor: FROZEN_BG, borderWidth: 1, borderColor: FROZEN_BORDER }} label="ใช้บัตรตุยฟรี" />
+        <LegendItem style={{ backgroundColor: TUI_COLOR }} label="ตุย" />
+        <LegendItem style={{ backgroundColor: MISSED_COLOR }} label="ไม่ได้ตอบ" />
         <LegendItem style={{ borderWidth: 1.5, borderColor: colors.text }} label="วันนี้" />
         <LegendItem style={{ borderWidth: 1, borderColor: MUTED_BORDER }} label="ยังไม่ถึง" />
       </View>

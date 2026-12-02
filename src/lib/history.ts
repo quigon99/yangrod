@@ -9,11 +9,13 @@ export type CheckInHistory = Partial<Record<GangCategory, string[]>>;
 
 /**
  * สถานะของ 1 ช่องในตาราง
- * - done / missed: วันที่ผ่านมาแล้ว กด / ไม่ได้กด
+ * - done / missed: วันที่ผ่านมาแล้ว ทำแล้ว / ไม่ได้ตอบ
+ * - tui: ตอบ "ตุย" (ยอมรับเองว่าไม่ได้ทำ — นับเป็นพลาด แต่แยกสีจากไม่ตอบ)
+ * - frozen: ใช้บัตรตุยฟรี (streak ไม่ขาด — ไม่นับเป็นพลาด และไม่นับในอัตรารอด)
  * - today / todayDone: วันนี้ ยังไม่กด / กดแล้ว
  * - future: ยังไม่ถึง · beforeJoin: ก่อนสมัคร (ไม่นับ) · outOfMonth: เกินจำนวนวันของเดือน (ช่องว่าง)
  */
-export type DayStatus = 'done' | 'missed' | 'today' | 'todayDone' | 'future' | 'beforeJoin' | 'outOfMonth';
+export type DayStatus = 'done' | 'missed' | 'tui' | 'frozen' | 'today' | 'todayDone' | 'future' | 'beforeJoin' | 'outOfMonth';
 
 export type MonthRow = {
   category: GangCategory;
@@ -38,22 +40,30 @@ export function buildMonth({
   month,
   today,
   joined,
+  tui = {},
+  frozenDays = [],
 }: {
   history: CheckInHistory;
   year: number;
   month: number;
   today: CalendarDay;
   joined: CalendarDay;
+  /** วันที่ตอบ "ตุย" แยกตามหมวด */
+  tui?: CheckInHistory;
+  /** วันที่ใช้บัตรตุยฟรี (ทุกหมวดที่ไม่ได้ทำวันนั้นไม่ขาด) */
+  frozenDays?: string[];
 }): MonthSummary {
   const lastDay = daysInMonth(year, month);
   const todayIso = toISODate(today);
   const joinedIso = toISODate(joined);
+  const frozen = new Set(frozenDays);
 
   // เรียงหมวดตามลำดับใน content.ts และแสดงเฉพาะหมวดที่ผู้ใช้มี
   const categories = freeCategories.map((c) => c.id).filter((id) => history[id] !== undefined);
 
   const rows = categories.map((category): MonthRow => {
     const doneDays = new Set(history[category]);
+    const tuiDays = new Set(tui[category]);
     let done = 0;
     let total = 0;
     const cells = Array.from({ length: GRID_COLUMNS }, (_, i): DayStatus => {
@@ -70,14 +80,20 @@ export function buildMonth({
           total++;
           return 'todayDone';
         }
+        if (tuiDays.has(iso)) {
+          total++;
+          return 'tui'; // ตอบตุยวันนี้แล้ว
+        }
         return 'today'; // วันนี้ยังไม่จบ — ยังไม่นับว่าพลาด
       }
-      total++;
       if (hit) {
         done++;
+        total++;
         return 'done';
       }
-      return 'missed';
+      if (frozen.has(iso)) return 'frozen'; // บัตรตุยฟรี: ไม่นับเป็นพลาด
+      total++;
+      return tuiDays.has(iso) ? 'tui' : 'missed';
     });
     return { category, cells, done, total };
   });

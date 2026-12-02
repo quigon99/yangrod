@@ -1,10 +1,18 @@
-import { applyXp, getRank, streakBonus, xpToNextLevel } from '@/lib/game';
+import { applyXp, applyXpDelta, getRank, streakBonus, xpToNextLevel } from '@/lib/game';
 import { addDaysISO, weekStartISO } from '@/utils/thai-date';
 
 describe('xpToNextLevel', () => {
   it('ใช้สูตร 100 + level × 35', () => {
     expect(xpToNextLevel(1)).toBe(135);
     expect(xpToNextLevel(23)).toBe(905);
+  });
+});
+
+describe('applyXpDelta', () => {
+  it('ลบ XP ไม่ทำให้เลเวลลด — หยุดที่จุดเริ่มเลเวล และบอกว่าหักได้จริงเท่าไร', () => {
+    expect(applyXpDelta(5, 40, -100)).toEqual({ level: 5, xp: 0, levelsGained: 0, applied: -40 });
+    expect(applyXpDelta(5, 40, -10)).toEqual({ level: 5, xp: 30, levelsGained: 0, applied: -10 });
+    expect(applyXpDelta(1, 130, 10)).toEqual({ level: 2, xp: 5, levelsGained: 1, applied: 10 });
   });
 });
 
