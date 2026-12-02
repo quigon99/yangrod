@@ -157,6 +157,21 @@ blocks(user_id, blocked_user_id)
 - เปลี่ยน checkins ได้เฉพาะ local_date = วันนี้ (เวลาไทย)
 - งานรายวัน (Edge Function + Cron): หาใครหายไป → โพสต์มุก/Push, คำนวณ streak (+ บัตรตุยฟรี), รีเซ็ต xp_week วันจันทร์
 
+## การทดสอบ
+- **โค้ด:** `npx tsc --noEmit` + `npm run lint` + `npm test` (jest, `src/lib/__tests__`) ทุกครั้งก่อน commit · ฐานข้อมูล: `npm run test:db` (PGlite)
+- **บนเครื่องจริง:** เจ้าของทดสอบบน iPhone ผ่าน Expo Go (`npx expo start` ทีละตัว) · Claude เช็กบนเว็บได้ผ่านเบราว์เซอร์ในแอป (`web.output: "single"`) แต่ animation ไม่เดินถ้าแผงเบราว์เซอร์ถูกซ่อน
+- **Expo Simulators (iOS/Android บนคลาวด์ของ Expo — ให้ Claude ทดสอบเองได้)** สถานะเมื่อ 2 ธ.ค. 2026:
+  - Expo plugin (`expo` จาก Anthropic Directory) มี skill `eas-simulator` — ติดตั้งผ่านการ์ดปลั๊กอินในแอปเดสก์ท็อป (เครื่องนี้ไม่มีคำสั่ง `claude` ใน PATH)
+  - EAS ล็อกอินเป็น `quigon99` แล้ว · แพ็กเกจ **Free**: build 15 iOS + 15 Android ต่อรอบบิล (รอบ 1 ธ.ค.–1 ม.ค. ใช้ไป 0) · ดูได้ด้วย `npx eas-cli@latest account:usage quigon99 --json --non-interactive`
+  - **Expo Simulators ยังใช้กับแพ็กเกจ Free ไม่ได้** (ราคา: Free = "Coming soon") — ต้อง Starter ($19/เดือน) ขึ้นไป: รวม 60 นาที/เดือน (ถึงปี 2027) เกินคิด iOS/Android $0.10/นาที (คิดเป็นวินาที) · session ยาวสุด 115 นาที · ไม่มี waitlist/beta ให้ขอ (เป็นตามแพ็กเกจ) — https://expo.dev/pricing
+  - `simulator:availability` ต้องมี EAS project ก่อน (`eas init` → เขียน `extra.eas.projectId` ใน app.json) — ยังไม่ได้ทำ (รอเจ้าของอนุญาต)
+  - ต้องมีก่อนเปิด simulator ได้จริง: (1) EAS project (`eas init`) (2) `eas.json` ที่มี profile สำหรับ simulator เช่น `"remote-device": { "ios": { "simulator": true }, "android": { "buildType": "apk" } }` (ยังไม่มี eas.json) (3) simulator build (`eas build --platform ios --profile remote-device` — ใช้โควต้า build) หรือเปิดด้วย `--expo-go` (ไม่ต้อง build แต่ต้องให้ simulator เข้าถึง Metro เช่น `expo start --tunnel`) (4) แพ็กเกจที่รองรับ Simulators
+  - build แบบ release โหลด JS ตอน build (ไม่ live reload) — ถ้าจะแก้แล้วเห็นทันทีต้องเป็น development build + Metro
+- **กติกา (ห้ามฝ่าฝืน):**
+  - **ห้ามรัน `eas build` หรือ `eas simulator:start` โดยไม่ถามเจ้าของก่อนทุกครั้ง** (ใช้โควต้า/เสียเงิน) · `eas init` ก็ต้องถามก่อน (สร้าง project บนบัญชีและแก้ app.json)
+  - เปิด session ต้องใส่ `--max-duration-minutes` ทุกครั้ง (+ `--max-idle-time-minutes` ถ้าได้) และสั่ง `eas simulator:stop` ทันทีเมื่อเสร็จ แล้วเช็ก `eas simulator:list` ว่าไม่มี session ค้าง (`--non-interactive` ไม่ได้หยุด session ให้)
+  - ห้ามขอรหัสผ่านเจ้าของ — ถ้าต้องล็อกอิน ให้เจ้าของรัน `npx eas-cli login` เอง
+
 ## ข้อกำหนด Store ที่ต้องมี
 - Sign in with Apple (เพราะมี Google/LINE/Facebook login)
 - ปุ่ม **ลบบัญชี** ในแอป · ปุ่ม **กู้คืนการซื้อ** · ลิงก์ Privacy Policy
