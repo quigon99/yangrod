@@ -199,3 +199,5 @@ blocks(user_id, blocked_user_id)
 - [ ] **ภายหลัง: Login with TikTok** — Supabase ไม่รองรับ ต้องทำ custom OAuth ผ่าน Edge Function + Universal Link · **ต้องมี Sign in with Apple คู่เสมอ**
 - [ ] **(ทำตอน M6) เตรียมรองรับโฆษณา/สปอนเซอร์** ตาม `docs/V2-DECISIONS.md` ข้อ 8 "เตรียมไว้ตั้งแต่ตอนนี้": การ์ดและ `renderShareImage` เผื่อช่องโลโก้สปอนเซอร์ (ซ่อนเมื่อไม่มี) · ธีมการ์ดเพิ่มจากข้อมูลได้โดยไม่ต้องแก้หน้าจอ · Pro ไม่มีสิทธิ์ "ปิดโฆษณา" (ไม่มีโฆษณาบังคับดู — Pro ได้ธีมพิเศษโดยไม่ต้องดูโฆษณาแทน) · ยังไม่ต้องเขียนโค้ดโฆษณา
 - [ ] **(ทำตอน M7 ก่อนส่ง Play Store)** expo-media-library ใส่สิทธิ์ Android ที่ไม่ใช้ (`READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, `READ/WRITE_EXTERNAL_STORAGE`) ตอน build — เพิ่ม `android.blockedPermissions` ใน app.json ให้เหลือแค่ที่ใช้เซฟรูป แล้วเช็กด้วย `npx expo config --type public`
+- [ ] **(ก่อนปล่อยแอป)** Supabase → Apple provider → Client IDs: เปลี่ยนจาก `host.exp.Exponent` (Expo Go ใช้ทดสอบเท่านั้น) เป็น bundle ID จริงของแอป
+- [ ] **(เมื่อมีผู้ใช้จริง)** เลิกใช้ Supabase MCP กับฐานข้อมูลจริง — ใช้เฉพาะตอนพัฒนา: ลบ `supabase` ออกจาก `.mcp.json` และถอนสิทธิ์ที่เคยอนุญาตใน Supabase
