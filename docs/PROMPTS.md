@@ -73,15 +73,17 @@
 
 👤 **ก่อนเริ่ม M3**
 1. สมัคร supabase.com → สร้าง Project ชื่อ `yangrod` เลือก Region Singapore
-2. Project Settings → API → copy **Project URL** และ **anon public key**
+2. Project Settings → API Keys → copy **Project URL** และ **Publishable key** (`sb_publishable_...`) — Supabase เลิกใช้ชื่อ anon/service_role แล้ว ใช้ **publishable / secret key** แทน
 3. สร้างไฟล์ `.env` ในโฟลเดอร์โปรเจกต์:
    ```
    EXPO_PUBLIC_SUPABASE_URL=...
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
    ```
-4. **ห้ามส่ง service_role key ให้ใครหรือใส่ในแอปเด็ดขาด**
+4. **ห้ามใช้ secret key (`sb_secret_...`) ในแอปเด็ดขาด** (ทั้งในโค้ด, `.env` ของแอป, หรือตัวแปร `EXPO_PUBLIC_*`) และห้ามส่งให้ใคร — secret key ข้าม RLS ได้ทั้งหมด ใช้ได้เฉพาะฝั่ง server (Edge Function อ่านจาก Supabase secrets) · แอปใช้ publishable key + RLS เท่านั้น
+5. `.env` อยู่ใน `.gitignore` แล้ว (ห้าม commit) · ชื่อตัวแปรดูได้จาก `.env.example`
 
-**M3-1 ฐานข้อมูล**
+**M3-1 ✅ ฐานข้อมูล**
+✅ เสร็จแล้ว: `supabase/migrations/20261202000000_init.sql` (ตาราง v2 ครบ + RLS ทุกตาราง + trigger จำกัดสมาชิก 10/50, ฟรี 2 แก๊ง, กรอบตามเลเวล/Pro, checkins แก้ได้เฉพาะวันนี้, สร้าง profiles อัตโนมัติ, `join_gang_by_code`) · ทดสอบด้วย `npm run test:db` · client `src/lib/supabase.ts` · Supabase CLI ใช้ไม่ได้บนเครื่องนี้ → รันผ่าน SQL Editor
 > ติดตั้ง Supabase CLI และ @supabase/supabase-js เขียน migration SQL ใน `supabase/migrations/` ตาม Data model ใน CLAUDE.md **และข้อ 6 ของ docs/V2-DECISIONS.md** (checkins ต่อหมวด + status done/tui + freeze_used, posts, reactions, hidden_posts, profiles.frame/is_pro/freeze_week, gangs.visibility, trigger จำกัดสมาชิก 10/50, แก้ checkins ได้เฉพาะวันนี้) พร้อม RLS ทุกตาราง (เห็นเฉพาะข้อมูลตัวเองและสมาชิกแก๊งเดียวกัน) และ trigger สร้างแถว profiles อัตโนมัติเมื่อมีผู้ใช้ใหม่ บอกวิธี push migration ขึ้น Supabase ทีละขั้นให้ผมทำตาม
 
 **M3-2 ล็อกอิน Apple + Google**

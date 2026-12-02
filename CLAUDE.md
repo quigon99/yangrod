@@ -7,7 +7,8 @@
 - เจ้าของ (Tossapon) เขียนโค้ดไม่คล่อง: อธิบายสั้น ๆ ว่าทำอะไรไปและทำไม ก่อนแก้ไฟล์ใหญ่ให้บอกแผนก่อน 2–3 บรรทัด
 - ทดสอบด้วย **iPhone ผ่าน Expo Go** (เครื่องพัฒนาเป็น Windows ARM — ไม่มี Android emulator / iOS simulator)
 - ทำทีละฟีเจอร์เล็ก ๆ เสร็จแล้ว `git add . && git commit -m "..." && git push` ทุกครั้งที่ใช้งานได้
-- ห้ามใส่ API key / secret ในโค้ด ใช้ไฟล์ `.env` (อยู่ใน `.gitignore`) และ `EXPO_PUBLIC_` เฉพาะค่าที่เปิดเผยได้
+- ห้ามใส่ API key / secret ในโค้ด ใช้ไฟล์ `.env` (อยู่ใน `.gitignore` — ห้าม commit, ตัวอย่างชื่อตัวแปรอยู่ใน `.env.example`) และ `EXPO_PUBLIC_` เฉพาะค่าที่เปิดเผยได้
+- **Supabase key (ชื่อใหม่ publishable/secret แทน anon/service_role):** แอปใช้ได้แค่ `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) คู่กับ RLS · **ห้ามใช้ secret key (`sb_secret_...`) ในแอปเด็ดขาด** (ข้าม RLS ได้ทั้งหมด) — ใช้ได้เฉพาะใน Edge Function ผ่าน Supabase secrets
 - ห้ามรัน `npm audit fix --force`
 - **Expo รันได้ทีละ 1 ตัวเท่านั้น:** ถ้าต้องรีสตาร์ต (เช่น `npx expo start --clear`) ให้ปิด `expo start` ตัวเก่า**ทุกตัว**ก่อนเสมอ แล้วเช็กว่าพอร์ต 8081 ว่าง ก่อนเริ่มตัวใหม่ — ห้ามมี `expo start` รันซ้อนกันเกิน 1 ตัว (ตัวที่สองจะไปพอร์ตอื่น ทำให้ QR/iPhone ต่อผิดตัว)
 
@@ -26,7 +27,9 @@
 - Animation: `react-native-reanimated` · Haptics: `expo-haptics`
   - **โปรเจกต์เปิด React Compiler ไว้** (`app.json` → `experiments.reactCompiler`): ทุกที่ที่ใช้ Reanimated shared value ต้องใช้ `.get()` / `.set()` เท่านั้น **ห้ามใช้ `.value`** (ทั้งอ่านและเขียน ทั้งใน component, `useEffect` และใน `useAnimatedStyle`/worklet) — ใช้ `.value` แล้ว animation จะไม่ทำงานแบบเงียบ ๆ ไม่มี error
 - การ์ด: `expo-image-picker`, `react-native-view-shot`, `expo-sharing`
-- Backend (เริ่ม Milestone 3): **Supabase** (Auth, Postgres + RLS, Edge Functions, Cron)
+- Backend (เริ่ม Milestone 3): **Supabase** (Auth, Postgres + RLS, Edge Functions, Cron) · client: `src/lib/supabase.ts` (`getSupabase()`)
+  - Migration อยู่ใน `supabase/migrations/*.sql` (เรียงตามชื่อ) · **ทดสอบ SQL + RLS ในเครื่องด้วย `npm run test:db`** (PGlite — `supabase/tests/check-rls.mjs`) ก่อนส่งให้เจ้าของรันทุกครั้ง และเพิ่มกรณีทดสอบเมื่อเพิ่มตาราง/นโยบาย
+  - Supabase CLI รันบนเครื่องนี้ไม่ได้ (Windows Smart App Control บล็อก `supabase.exe`) → เจ้าของรัน migration ผ่าน Dashboard → SQL Editor (ห้ามพยายามปิด/เลี่ยงการบล็อก)
 - Push: `expo-notifications`
 - ซื้อในแอป (Milestone 6): **RevenueCat** (`react-native-purchases`) — ต้องใช้ development build ผ่าน EAS ไม่ใช่ Expo Go
 - Build/ส่ง Store: EAS Build + EAS Submit
