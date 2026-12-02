@@ -29,7 +29,8 @@
 - การ์ด: `expo-image-picker`, `react-native-view-shot`, `expo-sharing`
 - Backend (เริ่ม Milestone 3): **Supabase** (Auth, Postgres + RLS, Edge Functions, Cron) · client: `src/lib/supabase.ts` (`getSupabase()`)
   - Migration อยู่ใน `supabase/migrations/*.sql` (เรียงตามชื่อ) · **ทดสอบ SQL + RLS ในเครื่องด้วย `npm run test:db`** (PGlite — `supabase/tests/check-rls.mjs`) ก่อนส่งให้เจ้าของรันทุกครั้ง และเพิ่มกรณีทดสอบเมื่อเพิ่มตาราง/นโยบาย
-  - Supabase CLI รันบนเครื่องนี้ไม่ได้ (Windows Smart App Control บล็อก `supabase.exe`) → เจ้าของรัน migration ผ่าน Dashboard → SQL Editor (ห้ามพยายามปิด/เลี่ยงการบล็อก)
+  - **Supabase CLI ใช้บน Surface (เครื่องพัฒนา Windows ARM) ไม่ได้** — Smart App Control บล็อก `supabase.exe` → **ใช้ Supabase Dashboard → SQL Editor** รัน migration แทน (ห้ามพยายามปิด/เลี่ยงการบล็อก)
+  - **migration ที่รันแล้วห้ามแก้ไฟล์เดิม** — สร้างไฟล์ใหม่เสมอ และบันทึกใน `supabase/APPLIED.md` ทุกครั้งที่เจ้าของรันเสร็จ (ไฟล์ไหน วันไหน ผลอะไร)
 - Push: `expo-notifications`
 - ซื้อในแอป (Milestone 6): **RevenueCat** (`react-native-purchases`) — ต้องใช้ development build ผ่าน EAS ไม่ใช่ Expo Go
 - Build/ส่ง Store: EAS Build + EAS Submit
