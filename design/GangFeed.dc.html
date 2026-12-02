@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — แก๊ง (ฟีด)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.gold{background:linear-gradient(120deg,#FFF1B8,#E3B23C,#9C7419,#F7DA7C,#E3B23C,#FFF1B8);background-size:200% 100%;animation:shine 3s linear infinite}
+.goldtext{background:linear-gradient(120deg,#FFF1B8,#E3B23C,#F7DA7C,#C99A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tw{position:absolute;width:8px;height:8px;animation:twinkle 1.8s ease-in-out infinite}
+.press:active{transform:scale(.94);transition:transform .1s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+  <div class="stagger" style="display: flex; flex-direction: column; gap: 16px; padding: 24px 20px 0; flex-grow: 1">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+        <button type="button" style="align-self: flex-start; border: 0; background: transparent; color: #F4F4F0; padding: 0; font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 6px">แก๊งวิ่ง
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #A1A1A6">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#A1A1A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          ส่วนตัว · 6/10 คน · หมวดวิ่ง · มุกฮา</span>
+      </div>
+      <button type="button" aria-label="ชวนเพื่อน" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #C6F432; color: #0E0E10; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>ชวน</button>
+    </div>
+
+    <div style="display: flex; gap: 12px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 4px">
+      <sc-for list="{{members}}" as="m" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; width: 58px">
+          <div style="position: relative; width: 56px; height: 56px">
+            <div class="{{m.ringClass}}" style="width: 56px; height: 56px; border-radius: 50%; background: {{m.ring}}; padding: 3px; box-sizing: border-box">
+              <div style="width: 100%; height: 100%; border-radius: 50%; border: 2px solid #0E0E10; box-sizing: border-box; background: {{m.bg}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700">{{m.i}}</div>
+            </div>
+            <sc-if value="{{m.boss}}" hint-placeholder-val="{{ false }}">
+              <span class="gold" style="position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); font-size: 9px; font-weight: 800; color: #2A1E05; border-radius: 6px; padding: 1px 5px">BOSS</span>
+            </sc-if>
+          </div>
+          <span style="font-size: 12px; color: {{m.nameColor}}; white-space: nowrap">{{m.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <button type="button" style="min-height: 52px; border-radius: 16px; border: 1.5px dashed #44444C; background: transparent; color: #F4F4F0; font-size: 14px; display: flex; align-items: center; gap: 10px; padding: 0 14px">
+      <span style="width: 30px; height: 30px; border-radius: 50%; background: #3E6B8C; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">T</span>
+      <span style="flex-grow: 1; text-align: left; color: #A1A1A6">แชร์การ์ดวันนี้เข้าแก๊ง...</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
+    </button>
+
+    <div style="background: #2B1812; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D9A595">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        ยังรอดบอท · ต้นหายไป 2 วัน</div>
+      <div style="font-size: 16px; font-weight: 600; line-height: 1.45">"ต้นโดนหมากัดหรือเปล่า ไม่มาวิ่ง 2 วันแล้ว"</div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #FF7A59; color: #0E0E10; font-size: 14px; font-weight: 700">แซวใน LINE</button>
+        <button type="button" style="min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #5A3A2E; background: transparent; color: #FF9B80; font-size: 14px">สะกิดในแอป</button>
+      </div>
+    </div>
+
+    <sc-for list="{{posts}}" as="p" hint-placeholder-count="2">
+      <div style="background: #1C1C21; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div class="{{p.ringClass}}" style="width: 38px; height: 38px; border-radius: 50%; background: {{p.ring}}; padding: 2px; box-sizing: border-box; flex-shrink: 0">
+            <div style="width: 100%; height: 100%; border-radius: 50%; border: 2px solid #1C1C21; box-sizing: border-box; background: {{p.bg}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{p.i}}</div>
+          </div>
+          <div style="flex-grow: 1; display: flex; flex-direction: column">
+            <span style="font-size: 14px; font-weight: 600"><span class="{{p.nameClass}}">{{p.name}}</span> <span style="font-weight: 400; color: #A1A1A6">{{p.verb}}</span></span>
+            <span style="font-size: 12px; color: #8E8E96">{{p.time}}</span>
+          </div>
+        </div>
+        <sc-if value="{{p.card}}" hint-placeholder-val="{{ true }}">
+          <div style="aspect-ratio: 5 / 4; border-radius: 16px; background: {{p.cardBg}}; border: {{p.cardBorder}}; box-sizing: border-box; color: #0E0E10; padding: 16px; display: flex; flex-direction: column; justify-content: space-between">
+            <span style="align-self: flex-start; background: #0E0E10; color: #C6F432; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700">{{p.cardTag}}</span>
+            <span style="font-size: 22px; font-weight: 800; line-height: 1.2">{{p.cardText}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{p.levelup}}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius: 16px; background: #1C2410; padding: 14px; display: flex; align-items: center; gap: 12px">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="#C6F432" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>
+            <span style="display: flex; flex-direction: column"><span style="font-size: 18px; font-weight: 800; color: #C6F432">LEVEL UP! Lv.24</span><span style="font-size: 13px; color: #A1A1A6">นักเอาตัวรอด III</span></span>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px">
+          <sc-for list="{{p.reacts}}" as="r" hint-placeholder-count="3">
+            <button type="button" class="press" onClick="{{r.tap}}" aria-pressed="{{r.on}}" aria-label="{{r.label}}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: {{r.border}}; background: {{r.bg}}; color: #F4F4F0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{r.color}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg>{{r.count}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: 12px; flex-shrink: 0"><dc-import name="TabBar" active="gang" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: { 'p1-fire': true } }; }
+  renderVals() {
+    const s = this.state;
+    const ICON = {
+      fire: 'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z',
+      skull: 'M12 3a8 8 0 0 0-5 14.2V20h10v-2.8A8 8 0 0 0 12 3zM9 12h.01M15 12h.01M10 20v-2M14 20v-2',
+      laugh: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14a4 4 0 0 0 8 0zM9 9.5h.01M15 9.5h.01'
+    };
+    const COLOR = { fire: '#FF7A59', skull: '#F4F4F0', laugh: '#FFD166' };
+    const LABEL = { fire: 'ไฟลุก', skull: 'ตายแล้ว', laugh: 'ฮา' };
+    const reacts = (id, base) => Object.keys(base).map((k) => {
+      const key = id + '-' + k; const on = !!s.on[key];
+      return { icon: ICON[k], color: COLOR[k], label: LABEL[k], on: on ? 'true' : 'false',
+        count: base[k] + (on ? 1 : 0),
+        bg: on ? '#2A2A31' : 'transparent', border: on ? '1.5px solid ' + COLOR[k] : '1px solid #33333B',
+        tap: () => this.setState({ on: { ...s.on, [key]: !on } }) };
+    });
+    const lime = { ring: '#C6F432', ringClass: '' };
+    const gold = { ring: 'transparent', ringClass: 'gold' };
+    const members = [
+      { i: 'บ', bg: '#3E6B8C', name: 'บอส', boss: true, nameColor: '#E3B23C', ...gold },
+      { i: 'ม', bg: '#6B4E8C', name: 'มิ้นท์', boss: false, nameColor: '#F4F4F0', ...lime },
+      { i: 'T', bg: '#3E6B8C', name: 'คุณ', boss: false, nameColor: '#F4F4F0', ...lime },
+      { i: 'พ', bg: '#8C4E62', name: 'พลอย', boss: false, nameColor: '#F4F4F0', ...lime },
+      { i: 'จ', bg: '#8C7A4E', name: 'เจ', boss: false, nameColor: '#A1A1A6', ring: '#33333B', ringClass: '' },
+      { i: 'ต', bg: '#5A5A66', name: 'ต้น', boss: false, nameColor: '#FF7A59', ring: '#FF7A59', ringClass: 'warn' }
+    ];
+    return {
+      members,
+      posts: [
+        { i: 'ม', bg: '#6B4E8C', ...lime, name: 'มิ้นท์', nameClass: '', verb: 'รอดแล้ว · วิ่ง 5.2 กม.', time: '7:12 น.',
+          card: true, levelup: false, cardBg: '#C6F432', cardBorder: '0', cardTag: 'วันที่ 38 · Lv.32', cardText: 'รอดจากประชุมที่ควรเป็นแค่อีเมล',
+          reacts: reacts('p1', { fire: 5, skull: 2, laugh: 3 }) },
+        { i: 'บ', bg: '#3E6B8C', ...gold, name: 'บอส', nameClass: 'goldtext', verb: 'เลเวลอัป', time: '6:40 น.',
+          card: false, levelup: true, reacts: reacts('p2', { fire: 4, skull: 0, laugh: 1 }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

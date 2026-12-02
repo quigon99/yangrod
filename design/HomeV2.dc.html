@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยังรอด — หน้าแรก (หลายหมวด)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;800&display=swap">
+<style>
+body{margin:0}
+html,body{overflow:hidden}*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}50%{box-shadow:0 0 0 6px rgba(198,244,50,.4)}}
+@keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}50%{box-shadow:0 0 0 6px rgba(255,122,89,.4)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(-8deg)}}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}.stagger>*:nth-child(8){animation-delay:.42s}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1) both}
+.grow{transform-origin:left;animation:grow .9s .35s cubic-bezier(.2,.8,.2,1) both}
+.glow{animation:glow 1.6s ease-in-out infinite}.warn{animation:warn 1.6s ease-in-out infinite}
+.flame{transform-origin:50% 80%;animation:flick 1.6s ease-in-out infinite}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.gold{background:linear-gradient(120deg,#FFF1B8,#E3B23C,#9C7419,#F7DA7C,#E3B23C,#FFF1B8);background-size:200% 100%;animation:shine 3s linear infinite}
+.goldtext{background:linear-gradient(120deg,#FFF1B8,#E3B23C,#F7DA7C,#C99A2E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tw{position:absolute;width:8px;height:8px;animation:twinkle 1.8s ease-in-out infinite}
+.press:active{transform:scale(.94);transition:transform .1s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+a{color:inherit;text-decoration:none}a:hover{opacity:.92}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1100px; box-sizing: border-box; background: #0E0E10; color: #F4F4F0; font-family: Prompt, sans-serif; display: flex; flex-direction: column">
+  <div class="stagger" style="display: flex; flex-direction: column; gap: 18px; padding: 24px 24px 0; flex-grow: 1">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="BossProfile.dc.html" aria-label="ไปหน้าโปรไฟล์" style="display: flex; align-items: center; gap: 12px; flex-grow: 1; min-width: 0">
+        <span style="width: 44px; height: 44px; border-radius: 50%; border: 2.5px solid #C6F432; background: #3E6B8C; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">T</span>
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex-grow: 1">
+          <span style="font-size: 16px; font-weight: 700">Toh</span>
+          <span style="font-size: 13px; color: #A1A1A6">มือใหม่หัดรอด III · Lv.1</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="flex-grow: 1; max-width: 140px; height: 4px; border-radius: 99px; background: #26262D"><span class="grow" style="display: block; width: 16%; height: 4px; border-radius: 99px; background: #C6F432"></span></span><span style="font-size: 11px; color: #8E8E96">22 / 135 XP</span></span>
+        </span>
+      </a>
+      <span style="display: flex; align-items: center; gap: 6px; background: #1C1C21; border-radius: 999px; padding: 0 14px; min-height: 44px">
+        <svg class="flame" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7A59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z"/></svg>
+        <span style="font-size: 16px; font-weight: 600">2</span>
+      </span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <div style="font-size: 14px; color: #A1A1A6">วันพุธ 2 ธันวาคม</div>
+      <div style="font-size: 28px; font-weight: 600; line-height: 1.25">วันนี้ยังรอดอยู่ไหม?</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <button type="button" class="press" onClick="{{toggleAlive}}" aria-pressed="{{aliveDone}}" style="width: 196px; height: 196px; border-radius: 50%; border: {{aliveBorder}}; background: {{aliveBg}}; color: {{aliveFg}}; box-shadow: 0 0 0 12px rgba(198,244,50,0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+        <span style="font-size: 30px; font-weight: 800; line-height: 1.15">{{aliveTitle}}</span>
+        <span style="font-size: 13px; font-weight: 500">{{aliveSub}}</span>
+      </button>
+      <span style="font-size: 13px; color: #8E8E96">นับให้ทุกแก๊งหมวด "ยังรอด" ของคุณ (2 แก๊ง)</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 17px; font-weight: 600">หมวดอื่นวันนี้</span>
+        <span style="font-size: 13px; color: #A1A1A6">{{habitsDone}}</span>
+      </div>
+      <sc-for list="{{habits}}" as="h" hint-placeholder-count="2">
+        <div style="background: #1C1C21; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: {{h.tint}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{h.color}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{h.icon}}"/></svg>
+          </span>
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="font-size: 15px; font-weight: 600">{{h.name}}</span>
+            <span style="font-size: 12px; color: #8E8E96; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.gangs}}</span>
+            <span style="display: flex; align-items: center; gap: 6px">
+              <span style="display: flex">
+                <sc-for list="{{h.faces}}" as="f" hint-placeholder-count="4">
+                  <span style="width: 20px; height: 20px; margin-right: -6px; border-radius: 50%; border: 2px solid #1C1C21; background: {{f.bg}}; opacity: {{f.op}}; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{f.i}}</span>
+                </sc-for>
+              </span>
+              <span style="font-size: 12px; color: #A1A1A6; margin-left: 8px">{{h.friends}}</span>
+            </span>
+          </span>
+        </div>
+        <sc-if value="{{h.pending}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px">
+            <button type="button" class="press" onClick="{{h.done}}" style="min-height: 44px; border-radius: 999px; border: 0; background: {{h.color}}; color: #0E0E10; font-size: 15px; font-weight: 700">{{h.verb}}</button>
+            <button type="button" class="press" onClick="{{h.tui}}" style="min-height: 44px; border-radius: 999px; border: 1px solid #44444C; background: transparent; color: #F4F4F0; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14.2V20h10v-2.8A8 8 0 0 0 12 3zM9 12h.01M15 12h.01M10 20v-2M14 20v-2"/></svg>ตุย</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{h.settled}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="press pop" onClick="{{h.undo}}" aria-label="แตะเพื่อเปลี่ยนใจ" style="min-height: 44px; border-radius: 14px; border: 1px solid {{h.resBorder}}; background: {{h.resBg}}; color: {{h.resFg}}; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px">{{h.result}}<span style="font-size: 12px; font-weight: 400; color: #8E8E96">· แตะเพื่อเปลี่ยน</span></button>
+        </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <a href="GangFeed.dc.html" style="background: #2B1812; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <span class="warn" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #FF7A59; background: #5A5A66; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0">ต</span>
+      <span style="flex-grow: 1; display: flex; flex-direction: column">
+        <span style="font-size: 14px; font-weight: 600; color: #FF9B80">ต้นหายจากแก๊งวิ่ง 2 วันแล้ว</span>
+        <span style="font-size: 12px; color: #D9A595">และอีก 1 คนในแก๊งออฟฟิศ</span>
+      </span>
+      <span style="min-height: 36px; padding: 0 14px; border-radius: 999px; background: #FF7A59; color: #0E0E10; font-size: 13px; font-weight: 700; display: flex; align-items: center">แซวเลย</span>
+    </a>
+  </div>
+
+  <div style="margin-top: 12px; flex-shrink: 0"><dc-import name="TabBar" active="home" hint-size="390px,84px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { alive: false, run: 'pending', wake: 'done' }; }
+  renderVals() {
+    const s = this.state;
+    const faces = (arr) => arr.map(([i, bg, ok]) => ({ i, bg, op: ok ? 1 : 0.35 }));
+    const mk = (key, o) => {
+      const st = s[key];
+      const set = (v) => () => this.setState({ [key]: v });
+      return { ...o, pending: st === 'pending', settled: st !== 'pending',
+        result: st === 'done' ? o.doneText : 'ตุยวันนี้ · ไม่โดนแซว',
+        resBg: st === 'done' ? 'transparent' : '#2B1812',
+        resFg: st === 'done' ? o.color : '#FF9B80',
+        resBorder: st === 'done' ? o.color : '#5A3A2E',
+        friends: (o.base + (st === 'done' ? 1 : 0)) + '/' + o.total + ' คนแล้ว',
+        done: set('done'), tui: set('tui'), undo: set('pending') };
+    };
+    const habits = [
+      mk('run', { name: 'วิ่ง / ออกกำลัง', verb: 'วิ่งแล้ว', doneText: 'วิ่งแล้ว ✓ +5 XP', color: '#7CC4FF', tint: '#14273A', gangs: 'แก๊งวิ่ง · แก๊งออฟฟิศ', base: 4, total: 9,
+        icon: 'M13 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1',
+        faces: faces([['ม', '#6B4E8C', 1], ['บ', '#3E6B8C', 1], ['พ', '#8C4E62', 1], ['ต', '#5A5A66', 0]]) }),
+      mk('wake', { name: 'ตื่นเช้า', verb: 'ตื่นแล้ว', doneText: 'ตื่นแล้ว ✓ +5 XP', color: '#FFD166', tint: '#3A2F12', gangs: 'แก๊งตื่นทันรถตู้', base: 2, total: 5,
+        icon: 'M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18',
+        faces: faces([['ก', '#4E8C6B', 1], ['จ', '#8C7A4E', 1], ['ฝ', '#7A4E8C', 0]]) })
+    ];
+    const n = ['run', 'wake'].filter((k) => s[k] !== 'pending').length;
+    return {
+      habits, habitsDone: 'ตอบแล้ว ' + n + '/2',
+      aliveDone: s.alive ? 'true' : 'false',
+      aliveBg: s.alive ? '#1E2412' : '#C6F432', aliveFg: s.alive ? '#C6F432' : '#0E0E10',
+      aliveBorder: s.alive ? '2px solid #4A5E1A' : '0',
+      aliveTitle: s.alive ? 'รอดแล้ว' : 'ยังรอด',
+      aliveSub: s.alive ? '2 วันติด' : 'แตะเพื่อยืนยัน · +12 XP',
+      toggleAlive: () => this.setState({ alive: !s.alive })
+    };
+  }
+}
+</script>
+</body>
+</html>
