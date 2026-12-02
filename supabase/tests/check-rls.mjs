@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 // ทดสอบ migration + RLS ในเครื่องด้วย PGlite (Postgres ใน Node — ไม่ต้องมี Docker/Supabase CLI)
 // รัน: npm run test:db  · เพิ่ม migration ใหม่เมื่อไร ให้เพิ่มกรณีทดสอบที่นี่ด้วย
-// จำลองสภาพแวดล้อม Supabase เท่าที่ migration ใช้: roles, schema auth, auth.uid()/auth.role(), default privileges
+// จำลองสภาพแวดล้อม Supabase จริงเท่าที่ migration ใช้: roles, schema auth, auth.uid()/auth.role(), default privileges
+// ⚠️ ตารางใหม่ต้อง GRANT เองใน migration เสมอ — ห้ามให้สิทธิ์อัตโนมัติที่นี่ (เทสต์จะผ่านแต่ของจริงพัง)
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.join(here, '..', 'migrations');
 const migration = fs
@@ -27,9 +28,8 @@ await db.exec(`
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on all functions in schema auth to anon, authenticated, service_role;
   grant usage on schema public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  -- เหมือนโปรเจกต์จริง (ตรวจจาก pg_default_acl 2 ธ.ค. 2026): ตารางใหม่ไม่ได้สิทธิ์อ่าน/เขียนอัตโนมัติ มีแค่ Dxtm
+  alter default privileges in schema public grant truncate, references, trigger, maintain on tables to anon, authenticated, service_role;
 `);
 
 await db.exec(migration);
@@ -43,6 +43,14 @@ async function as(user, fn) {
     return await fn();
   } finally {
     await db.exec("reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claim.role', '', false);");
+  }
+}
+async function asService(fn) {
+  await db.exec("reset role; select set_config('request.jwt.claim.role', 'service_role', false); set role service_role;");
+  try {
+    return await fn();
+  } finally {
+    await db.exec("reset role; select set_config('request.jwt.claim.role', '', false);");
   }
 }
 async function expectOk(name, fn) {
@@ -132,16 +140,7 @@ await expectOk('สมาชิกเห็นโปรไฟล์เพื่�
     if (p.rows[0].n !== 3) throw new Error(String(p.rows[0].n));
   }),
 );
-await expectOk('ไม่ล็อกอิน (anon) อ่านอะไรไม่ได้เลย', () =>
-  as(null, async () => {
-    try {
-      const r = await q(`select count(*)::int n from public.profiles`);
-      if (r.rows[0].n !== 0) throw new Error('anon เห็น ' + r.rows[0].n);
-    } catch (e) {
-      if (!/permission denied/.test(e.message)) throw e;
-    }
-  }),
-);
+await expectErr('ไม่ล็อกอิน (anon) อ่านอะไรไม่ได้เลย', () => as(null, () => q(`select count(*)::int n from public.profiles`)), 'permission denied');
 
 // ─── profiles: คอลัมน์ต้องห้าม / กรอบ ───
 await expectErr('ผู้ใช้ตั้ง is_pro เองไม่ได้', () => as(U(1), () => q(`update public.profiles set is_pro = true where id = $1`, [U(1)])), 'permission denied');
@@ -224,6 +223,45 @@ await expectOk('ซ่อนโพสต์ → ไม่เห็นเฉพ�
 await expectOk('รายงานโพสต์ได้', () => as(U(1), () => q(`insert into public.reports (target_post_id, reason) values ($1, 'ไม่เหมาะสม')`, [postId])));
 await expectErr('ผู้ใช้เขียน xp_events/badges เองไม่ได้', () =>
   as(U(1), () => q(`insert into public.badges (user_id, badge_key) values ($1, 'days100')`, [U(1)])), 'permission denied');
+
+// ─── สิทธิ์ตาราง / schema private ───
+await expectErr('สร้างแก๊งแล้วตั้งโค้ดชวนเองไม่ได้', () =>
+  as(U(6), () => q(`insert into public.gangs (name, category, owner_id, invite_code) values ('x', 'run', $1, 'AAAAAA')`, [U(6)])), 'permission denied');
+await expectErr('ตอบพร้อมตั้ง freeze_used ไม่ได้', () =>
+  as(U(6), () => q(`insert into public.checkins (category, local_date, status, freeze_used) values ('run', $1, 'done', true)`, [today])), 'permission denied');
+await expectOk('อ่าน xp_events / badges / reports ได้ตาม RLS', () =>
+  as(U(1), async () => {
+    for (const t of ['xp_events', 'badges', 'reports']) await q(`select * from public.${t}`);
+  }),
+);
+await expectOk('ลบรีแอ็กชัน / เลิกซ่อน / เลิกบล็อก / ออกจากแก๊งได้', async () => {
+  const h = await as(U(1), () => q(`delete from public.hidden_posts where post_id = $1`, [postId]));
+  const r = await as(U(1), () => q(`delete from public.reactions where post_id = $1 and user_id = $2`, [postId, U(1)]));
+  const b = await as(U(3), () => q(`delete from public.blocks where blocked_user_id = $1`, [U(2)]));
+  const m = await as(U(3), () => q(`delete from public.gang_members where user_id = $1`, [U(3)]));
+  if ([h, r, b, m].some((x) => x.affectedRows !== 1)) throw new Error([h, r, b, m].map((x) => x.affectedRows).join());
+});
+await expectOk('server (service_role): is_pro, โพสต์บอท, XP, badge, บัตรตุยฟรี', () =>
+  asService(async () => {
+    await q(`update public.profiles set is_pro = true where id = $1`, [U(8)]);
+    await q(`insert into public.posts (gang_id, kind, body) values ($1, 'roast', 'มุก')`, [gangId]);
+    await q(`insert into public.xp_events (user_id, kind, amount) values ($1, 'checkin', 10)`, [U(8)]);
+    await q(`insert into public.badges (user_id, badge_key) values ($1, 'days100')`, [U(8)]);
+    await q(`insert into public.checkins (user_id, category, local_date, status, freeze_used) values ($1, 'run', public.bangkok_today() - 1, 'tui', true)`, [U(8)]);
+  }),
+);
+await expectOk('authenticated ไม่มี TRUNCATE · anon ไม่มีสิทธิ์ใดเลย · RLS เปิดครบทุกตาราง', async () => {
+  const r = await q(`select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+    and (not c.relrowsecurity or has_table_privilege('authenticated', c.oid, 'TRUNCATE')
+      or has_table_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN')
+      or has_any_column_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, REFERENCES'))`);
+  if (r.rows.length) throw new Error(JSON.stringify(r.rows));
+});
+await expectOk('ฟังก์ชัน security definer ใน public ที่ผู้ใช้เรียกได้มีแค่ join_gang_by_code', async () => {
+  const r = await q(`select proname from pg_proc where pronamespace = 'public'::regnamespace and prosecdef and has_function_privilege('authenticated', oid, 'EXECUTE')`);
+  if (r.rows.map((x) => x.proname).join() !== 'join_gang_by_code') throw new Error(JSON.stringify(r.rows));
+});
+await expectErr('anon เรียกฟังก์ชันใน private ไม่ได้', () => as(null, () => q(`select private.is_gang_member($1)`, [gangId])), 'permission denied');
 
 console.log(fails === 0 ? '\nALL PASSED' : `\n${fails} FAILED`);
 process.exit(fails === 0 ? 0 : 1);
