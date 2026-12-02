@@ -41,7 +41,7 @@ describe('getRank (ตาราง RANK_TIERS ใน CLAUDE.md)', () => {
     expect(getRank(1).label).toBe('มือใหม่หัดรอด III');
     expect(getRank(23).label).toBe('นักเอาตัวรอด III');
     expect(getRank(32).label).toBe('นักเอาตัวรอด I');
-    expect(getRank(70).label).toBe('ตำนานผู้ไม่ตาย I');
+    expect(getRank(70).label).toBe('ตำนานผู้ไม่ตุย I');
   });
 });
 

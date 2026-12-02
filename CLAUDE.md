@@ -99,7 +99,7 @@ font = 'Prompt' (400/500/600/800) ผ่าน @expo-google-fonts/prompt
 - **บัตรตุยฟรี**: ทุกคนได้ **1 ใบต่อสัปดาห์** (รีเซ็ตวันจันทร์ 00:00 เวลาไทย, สะสมไม่ได้) ใช้อัตโนมัติกับวันแรกของสัปดาห์ที่ streak จะขาด (หลักหรือรายหมวด) → streak ไม่ขาด แสดง "ใช้บัตรตุยฟรีแล้ว" · ไม่ได้ XP · **ไม่ขาย ไม่เป็นของ Pro**
 - โบนัส streak ได้เฉพาะ "ยังรอด" (หรือการทำครั้งแรกของวัน) = `min(20, (streak - 1) × 2)` → วันแรก 0, วันที่ 2 +2, วันที่ 11 ขึ้นไป +20 · XP ทั้งหมด (`applyCheckIn` ใน `src/lib/checkin.ts`) มี unit test (`npm test`)
 - xp_week รีเซ็ตทุกวันจันทร์ 00:00 เวลาไทย
-- ข้อมูลในเครื่อง (zustand persist): ผู้ใช้ใหม่เริ่มว่างจริง ห้าม seed mock อัตโนมัติ · เปลี่ยนรูปแบบข้อมูลเมื่อไรต้องเพิ่ม `STORE_VERSION` + เขียน `migrate()` ใน `src/store/app-store.ts`
+- ข้อมูลในเครื่อง (zustand persist): ผู้ใช้ใหม่เริ่มว่างจริง ห้าม seed mock อัตโนมัติ · เปลี่ยนรูปแบบข้อมูลเมื่อไรต้องเพิ่ม `STORE_VERSION` + เขียน `migrate()` ใน `src/store/app-store.ts` · streak ไม่ได้เก็บ — คำนวณจาก `checkIns` ทุกครั้ง (`computeStreaks` ใน `src/lib/streaks.ts`) ส่วน XP ของวันคิดใหม่ทั้งวันแล้วบวก/ลบเฉพาะส่วนต่าง (`answerCategory` ใน `src/lib/checkin.ts`)
 - Level: XP ที่ต้องใช้ขึ้นเลเวลถัดไป = `xpToNextLevel(level) = 100 + (level * 35)` เช่น Lv.1→2 ใช้ 135, Lv.23→24 ใช้ 905 (ปรับได้ภายหลัง)
 - Rank: แต่ละขั้นแบ่ง III/II/I เท่า ๆ กัน (III ต่ำสุด) — `getRank(level)` ตาม `RANK_TIERS`:
 
@@ -164,7 +164,7 @@ blocks(user_id, blocked_user_id)
 ## Roadmap
 - [x] **M1 UI ทั้งหมด (ข้อมูลจำลอง)**: theme, ฟอนต์ Prompt, tab bar 5 ปุ่ม, ทุกหน้าตาม design, navigation ครบ (ตรวจรวม M1-9 แล้ว)
 - [x] **M2-1…M2-6 ลอจิกในเครื่อง** (tag `m2-done`): กดรอด, streak, XP/level/rank, การ์ด (เลือกรูป, พิมพ์ข้อความ, สุ่มมุก, แปลงเป็นรูป, แชร์ IG/TikTok/LINE, เซฟ), animation + haptics, เลเวลอัป, แจ้งเตือนในเครื่อง
-- [ ] **M2-7 v2 ในเครื่อง** (ทำก่อน M3): คำ "ตุย", หน้าแรกหลายหมวด (ทำแล้ว/ตุย), checkin ต่อหมวด + status, streak หลัก + รายหมวด, บัตรตุยฟรี
+- [x] **M2-7 v2 ในเครื่อง** (ทำก่อน M3): คำ "ตุย", หน้าแรกหลายหมวด (ทำแล้ว/ตุย), checkin ต่อหมวด + status, streak หลัก + รายหมวด, บัตรตุยฟรี
 - [ ] **M3 Supabase**: Data model v2 (checkins ต่อหมวด, posts, reactions, hidden_posts, frame, is_pro, freeze_week, visibility, trigger จำกัดสมาชิก), auth (Apple + Google ก่อน, LINE ทีหลัง), profiles, PDPA consent, ลบบัญชี
 - [ ] **M4 แก๊ง**: แก๊งส่วนตัว + ชวนด้วยลิงก์-โค้ด (จำกัด 10/50 คน), ฟีดแก๊ง (โพสต์บอท, แชร์การ์ด, รีแอ็กชัน, Realtime), มุกแซวเป็นโพสต์บอท, push notification, รายงาน/ซ่อน/บล็อก
 - [ ] **M5 เกม**: อันดับรายสัปดาห์, badge, กรอบโปรไฟล์จากแรงก์ (เงิน/ไฟ), เลเวลอัปของเพื่อน

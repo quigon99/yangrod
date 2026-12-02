@@ -47,6 +47,12 @@ export function monthsBetween(a: { year: number; month: number }, b: { year: num
 }
 
 /** 'YYYY-MM-DD' ± n วัน เช่น addDaysISO('2026-12-01', -1) = '2026-11-30' */
+/** ชื่อวันภาษาไทยของวันที่ 'YYYY-MM-DD' เช่น 'อังคาร' */
+export function thaiDayName(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
 export function addDaysISO(iso: string, n: number): string {
   const { year, month, day } = fromISODate(iso);
   const d = new Date(Date.UTC(year, month - 1, day + n));

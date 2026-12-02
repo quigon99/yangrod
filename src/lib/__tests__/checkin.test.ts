@@ -1,5 +1,16 @@
 import type { GangCategory } from '@/data/content';
-import { applyCheckIn, effectiveStreak, effectiveXpWeek, todayISO, type CheckInState } from '@/lib/checkin';
+import {
+  answerCategory,
+  applyCheckIn,
+  categoryXpToday,
+  dayXpFor,
+  effectiveXpWeek,
+  previewAliveXp,
+  previewCategoryXp,
+  recentWeek,
+  todayISO,
+  type CheckInState,
+} from '@/lib/checkin';
 
 // เวลาไทย = UTC+7 → สร้างเวลาด้วย UTC เพื่อให้ผลเหมือนกันทุกเครื่อง
 /** เวลาไทย (ปี, เดือน 1–12, วัน, ชั่วโมง, นาที) → Date */
@@ -7,29 +18,28 @@ function bkk(year: number, month: number, day: number, hour = 9, minute = 0): Da
   return new Date(Date.UTC(year, month - 1, day, hour - 7, minute));
 }
 
-function emptyState(): CheckInState {
-  return {
-    progress: { level: 1, xp: 0, xpWeek: 0, xpWeekOf: null },
-    streak: { current: 0, best: 0, lastCheckIn: null },
-    checkIns: {},
-  };
+function emptyState(joinedAt = '2026-11-01'): CheckInState {
+  return { progress: { level: 1, xp: 0, xpWeek: 0, xpWeekOf: null }, checkIns: {}, tuiDays: {}, joinedAt };
+}
+
+/** สถานะที่ "ยังรอด" ติดกันมาแล้ว n วันจนถึงเมื่อวาน (วันนี้ = 2026-12-01) */
+function withStreak(n: number): CheckInState {
+  const days = Array.from({ length: n }, (_, i) => `2026-11-${String(30 - i).padStart(2, '0')}`).sort();
+  return { ...emptyState(), checkIns: { alive: days } };
 }
 
 describe('todayISO (เวลาไทย)', () => {
   it('ใช้วันที่ตามเวลาไทย ไม่ใช่ UTC', () => {
-    // 2026-12-01 18:00 UTC = 2026-12-02 01:00 เวลาไทย
     expect(todayISO(new Date(Date.UTC(2026, 11, 1, 18, 0)))).toBe('2026-12-02');
-    // 2026-12-01 16:59 UTC = 2026-12-01 23:59 เวลาไทย
     expect(todayISO(new Date(Date.UTC(2026, 11, 1, 16, 59)))).toBe('2026-12-01');
   });
 });
 
-describe('applyCheckIn', () => {
-  it('กดครั้งแรก: +10 XP, streak 1, ไม่มีโบนัส', () => {
-    const { state, result } = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 1));
-    expect(result).toMatchObject({ status: 'ok', date: '2026-12-01', xpGained: 10, bonus: 0, streak: 1, levelsGained: 0 });
+describe('ยังรอด + XP', () => {
+  it('กด "ยังรอด" ครั้งแรก: +10 XP, streak 1, ไม่มีโบนัส', () => {
+    const { state, result } = applyCheckIn(emptyState('2026-12-01'), 'alive', bkk(2026, 12, 1));
+    expect(result).toMatchObject({ status: 'ok', date: '2026-12-01', answer: 'done', xpGained: 10, bonus: 0, streak: 1, levelsGained: 0 });
     expect(state.progress).toMatchObject({ level: 1, xp: 10, xpWeek: 10 });
-    expect(state.streak).toEqual({ current: 1, best: 1, lastCheckIn: '2026-12-01' });
     expect(state.checkIns.alive).toEqual(['2026-12-01']);
   });
 
@@ -40,111 +50,121 @@ describe('applyCheckIn', () => {
     expect(second.state).toBe(first);
   });
 
-  it('วันเดียวกันคนละหมวด → หมวดที่ 2 ได้ +5 streak ไม่เพิ่มและไม่มีโบนัส', () => {
-    const first = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 1)).state;
-    const { state, result } = applyCheckIn(first, 'run', bkk(2026, 12, 1, 18));
-    expect(result).toMatchObject({ status: 'ok', xpGained: 5, baseXp: 5, bonus: 0, streak: 1 });
-    expect(state.progress.xp).toBe(15);
-    expect(state.streak.current).toBe(1);
-  });
-
-  it('กด 3 หมวดในวันเดียว = 10 + โบนัส + 10', () => {
-    // เมื่อวานรอดมาแล้ว 4 วัน → วันนี้ streak 5 โบนัส +8
-    const start: CheckInState = {
-      ...emptyState(),
-      streak: { current: 4, best: 4, lastCheckIn: '2026-11-30' },
-    };
-    let s = start;
+  it('ยังรอด + 2 หมวดอื่น = 10 + โบนัส + 10', () => {
+    let s = withStreak(4); // วันนี้ streak 5 → โบนัส +8
     const gains: number[] = [];
     for (const cat of ['alive', 'run', 'wake'] as const) {
-      const { state, result } = applyCheckIn(s, cat, bkk(2026, 12, 1));
-      if (result.status === 'ok') gains.push(result.xpGained);
-      s = state;
+      const r = applyCheckIn(s, cat, bkk(2026, 12, 1));
+      if (r.result.status === 'ok') gains.push(r.result.xpGained);
+      s = r.state;
     }
-    expect(gains).toEqual([18, 5, 5]); // 10+8, +5, +5
-    expect(s.progress.xp).toBe(10 + 8 + 10);
-    expect(s.streak.current).toBe(5);
+    expect(gains).toEqual([18, 5, 5]);
+    expect(s.progress.xp).toBe(28);
   });
 
-  it('กด 5 หมวด (Pro) ได้ XP เท่ากับ 3 หมวด — ห้ามขาย XP', () => {
-    // หมวด Pro (ตั้งหมวดเอง) ยังไม่มีใน GangCategory → จำลองด้วยชื่อหมวดสมมติ
+  it('หมวดอื่นทำแล้วโดยไม่กดยังรอด = +5 (ไม่มีโบนัส)', () => {
+    const { result } = applyCheckIn(withStreak(4), 'run', bkk(2026, 12, 1));
+    expect(result).toMatchObject({ xpGained: 5, baseXp: 5, bonus: 0, streak: 5 });
+  });
+
+  it('เพดานหมวดอื่น: 5 หมวด (Pro) ได้ XP เท่ากับ 3 หมวด — ห้ามขาย XP', () => {
     const cats = ['alive', 'run', 'wake', 'pro-office', 'pro-diet'] as unknown as GangCategory[];
     const xpAfter = (n: number) => {
-      let s = emptyState();
+      let s = emptyState('2026-12-01');
       for (const cat of cats.slice(0, n)) s = applyCheckIn(s, cat, bkk(2026, 12, 1)).state;
       return s.progress.xp;
     };
     expect(xpAfter(3)).toBe(20);
     expect(xpAfter(5)).toBe(xpAfter(3));
+    expect(dayXpFor(cats, 1).total).toBe(20);
   });
 
   it('ผลลัพธ์มีค่าก่อน → หลัง สำหรับหน้าสะสมโหมดฉลอง', () => {
-    const start: CheckInState = {
-      progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null },
-      streak: { current: 2, best: 9, lastCheckIn: '2026-11-30' },
-      checkIns: { alive: ['2026-11-29', '2026-11-30'] },
-    };
+    const start: CheckInState = { ...withStreak(2), progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null } };
     const { result } = applyCheckIn(start, 'alive', bkk(2026, 12, 1));
-    expect(result).toMatchObject({ fromStreak: 2, streak: 3, bestStreak: 9, fromLevel: 1, fromXp: 130, level: 2, baseXp: 10, bonus: 4 });
+    expect(result).toMatchObject({ fromStreak: 2, streak: 3, bestStreak: 3, fromLevel: 1, fromXp: 130, level: 2, baseXp: 10, bonus: 4 });
   });
 
-  it('ข้ามเที่ยงคืน (23:59 → 00:01 เวลาไทย) = คนละวัน: กดได้อีก และ streak ต่อเป็น 2', () => {
-    const first = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 1, 23, 59)).state;
+  it('ข้ามเที่ยงคืน = คนละวัน: กดได้อีก และ streak ต่อเป็น 2', () => {
+    const first = applyCheckIn(emptyState('2026-12-01'), 'alive', bkk(2026, 12, 1, 23, 59)).state;
     const { state, result } = applyCheckIn(first, 'alive', bkk(2026, 12, 2, 0, 1));
     expect(result).toMatchObject({ status: 'ok', date: '2026-12-02', streak: 2, bonus: 2, xpGained: 12 });
-    expect(state.streak).toEqual({ current: 2, best: 2, lastCheckIn: '2026-12-02' });
     expect(state.checkIns.alive).toEqual(['2026-12-01', '2026-12-02']);
   });
 
-  it('ขาด 1 วัน → streak เริ่ม 1 ใหม่ แต่สถิติสูงสุดยังอยู่', () => {
-    let s = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 1)).state;
-    s = applyCheckIn(s, 'alive', bkk(2026, 12, 2)).state;
-    s = applyCheckIn(s, 'alive', bkk(2026, 12, 3)).state;
-    expect(s.streak).toMatchObject({ current: 3, best: 3 });
-    // ไม่ได้กดวันที่ 4
-    const { state, result } = applyCheckIn(s, 'alive', bkk(2026, 12, 5));
-    expect(result).toMatchObject({ status: 'ok', streak: 1, bonus: 0 });
-    expect(state.streak).toEqual({ current: 1, best: 3, lastCheckIn: '2026-12-05' });
-  });
-
   it('XP ถึงเกณฑ์ → ขึ้นเลเวลและ XP ที่เหลือยกไป', () => {
-    const start: CheckInState = { ...emptyState(), progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null } };
+    const start: CheckInState = { ...emptyState('2026-12-01'), progress: { level: 1, xp: 130, xpWeek: 0, xpWeekOf: null } };
     const { state, result } = applyCheckIn(start, 'alive', bkk(2026, 12, 1));
-    // Lv.1 ต้องใช้ 135: 130 + 10 = 140 → Lv.2 เหลือ 5
     expect(result).toMatchObject({ status: 'ok', levelsGained: 1 });
     expect(state.progress).toMatchObject({ level: 2, xp: 5 });
   });
 
   it('xp_week รีเซ็ตเมื่อข้ามวันจันทร์ (เวลาไทย)', () => {
-    // 2026-12-06 = วันอาทิตย์, 2026-12-07 = วันจันทร์
-    const sunday = applyCheckIn(emptyState(), 'alive', bkk(2026, 12, 6, 23, 30)).state;
+    const sunday = applyCheckIn(emptyState('2026-12-06'), 'alive', bkk(2026, 12, 6, 23, 30)).state;
     expect(sunday.progress).toMatchObject({ xpWeek: 10, xpWeekOf: '2026-11-30' });
     const { state } = applyCheckIn(sunday, 'alive', bkk(2026, 12, 7, 0, 30));
-    // สัปดาห์ใหม่: เริ่มนับใหม่ = 10 + โบนัส streak วันที่ 2 (+2)
     expect(state.progress).toMatchObject({ xpWeek: 12, xpWeekOf: '2026-12-07' });
+  });
+
+  it('ป้าย +N XP ก่อนกด: ยังรอดรวมโบนัส · หมวดอื่น 5 จนเต็มเพดานแล้วเป็น 0', () => {
+    expect(previewAliveXp(withStreak(1), bkk(2026, 12, 1))).toBe(12);
+    const done = { run: ['2026-12-01'], wake: ['2026-12-01'] };
+    expect(previewCategoryXp({}, 'run', '2026-12-01')).toBe(5);
+    expect(previewCategoryXp(done, 'pro-x' as GangCategory, '2026-12-01')).toBe(0);
   });
 });
 
-describe('effectiveStreak / effectiveXpWeek', () => {
-  const streak = { current: 5, best: 9, lastCheckIn: '2026-12-01' };
-
-  it('กดล่าสุดเมื่อวาน และวันนี้ยังไม่กด → ยังแสดงเลขเดิม (ไม่ใช่ 0)', () => {
-    expect(effectiveStreak(streak, '2026-12-02')).toBe(5);
+describe('ตุย + เปลี่ยนใจภายในวัน', () => {
+  it('XP ที่หมวดนี้ทำให้ได้วันนี้ (แสดง "วิ่งแล้ว +5 XP") · ตุย/ยังไม่ทำ = 0', () => {
+    const d = '2026-12-01';
+    expect(categoryXpToday({ run: [d] }, 'run', d)).toBe(5);
+    expect(categoryXpToday({ run: [d], wake: [d], ['pro-x' as GangCategory]: [d] }, 'run', d)).toBe(0);
+    expect(categoryXpToday({}, 'run', d)).toBe(0);
   });
 
-  it('กดวันนี้หรือเมื่อวาน → streak ยังนับ', () => {
-    expect(effectiveStreak(streak, '2026-12-01')).toBe(5);
-    expect(effectiveStreak(streak, '2026-12-02')).toBe(5);
+  it('ตุย = 0 XP และไม่นับ streak หลัก', () => {
+    const { state, result } = answerCategory(withStreak(3), 'run', 'tui', bkk(2026, 12, 1));
+    expect(result).toMatchObject({ status: 'ok', answer: 'tui', xpGained: 0, streak: 3 });
+    expect(state.tuiDays.run).toEqual(['2026-12-01']);
+    expect(state.checkIns.run ?? []).toEqual([]);
   });
 
-  it('ขาดไปแล้ว 1 วันขึ้นไป → แสดง 0', () => {
-    expect(effectiveStreak(streak, '2026-12-03')).toBe(0);
-    expect(effectiveStreak({ current: 0, best: 0, lastCheckIn: null }, '2026-12-03')).toBe(0);
+  it('ทำแล้ว → ตุย คืน XP · ตุย → ทำแล้ว ได้คืน · ไม่ได้ซ้ำ', () => {
+    let s = applyCheckIn(emptyState('2026-12-01'), 'alive', bkk(2026, 12, 1)).state; // 10
+    s = answerCategory(s, 'run', 'done', bkk(2026, 12, 1)).state; // +5 = 15
+    expect(s.progress.xp).toBe(15);
+    const toTui = answerCategory(s, 'run', 'tui', bkk(2026, 12, 1));
+    expect(toTui.result).toMatchObject({ xpGained: -5 });
+    expect(toTui.state.progress.xp).toBe(10);
+    const back = answerCategory(toTui.state, 'run', 'done', bkk(2026, 12, 1));
+    expect(back.state.progress.xp).toBe(15);
+    const undo = answerCategory(back.state, 'run', null, bkk(2026, 12, 1));
+    expect(undo.state.progress.xp).toBe(10);
+    expect(undo.state.checkIns.run).toEqual([]);
   });
 
+  it('เปลี่ยนใจหลายรอบก็ไม่เกินเพดานหมวดอื่น', () => {
+    let s = emptyState('2026-12-01');
+    for (let i = 0; i < 4; i++) {
+      for (const c of ['run', 'wake', 'pro-a'] as unknown as GangCategory[]) {
+        s = answerCategory(s, c, 'done', bkk(2026, 12, 1)).state;
+        s = answerCategory(s, c, 'tui', bkk(2026, 12, 1)).state;
+        s = answerCategory(s, c, 'done', bkk(2026, 12, 1)).state;
+      }
+    }
+    expect(s.progress.xp).toBe(10);
+  });
+});
+
+describe('effectiveXpWeek / recentWeek', () => {
   it('XP สัปดาห์ที่แล้วไม่นับในสัปดาห์นี้', () => {
     const progress = { level: 1, xp: 0, xpWeek: 80, xpWeekOf: '2026-11-30' };
-    expect(effectiveXpWeek(progress, '2026-12-06')).toBe(80); // ยังเป็นสัปดาห์เดิม (อาทิตย์)
-    expect(effectiveXpWeek(progress, '2026-12-07')).toBe(0); // จันทร์ใหม่
+    expect(effectiveXpWeek(progress, '2026-12-06')).toBe(80);
+    expect(effectiveXpWeek(progress, '2026-12-07')).toBe(0);
+  });
+
+  it('7 วัน: วันที่ใช้บัตรตุยฟรีแสดงเป็น frozen', () => {
+    const week = recentWeek({ alive: ['2026-11-27', '2026-11-29'] }, '2026-12-01', '2026-11-01', ['2026-11-28']);
+    expect(week.map((d) => d.status)).toEqual(['missed', 'missed', 'done', 'frozen', 'done', 'missed', 'today']);
   });
 });

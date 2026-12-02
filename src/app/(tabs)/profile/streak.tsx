@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Link, router, Stack, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { StackActions } from 'expo-router/react-navigation';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -8,7 +9,7 @@ import { AppText } from '@/components/app-text';
 import { BackButton } from '@/components/back-button';
 import { BadgeGrid } from '@/components/badge-grid';
 import { CELEBRATE, Sparks, StreakFlip, XpBar } from '@/components/celebration';
-import { FlameIcon } from '@/components/icons';
+import { FlameIcon, ShieldIcon } from '@/components/icons';
 import { MonthGrid } from '@/components/month-grid';
 import { Flicker, Pop, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
@@ -16,9 +17,9 @@ import { WeekStrip } from '@/components/week-strip';
 import { featuredPack } from '@/data/mock';
 import { computeBadges } from '@/lib/badges';
 import { parseCelebration } from '@/lib/celebration';
-import { useAppStore, useStreakToday } from '@/store/app-store';
+import { useAppStore, useStreaks, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
-import { bangkokToday, fromISODate } from '@/utils/thai-date';
+import { bangkokToday, fromISODate, thaiDayName } from '@/utils/thai-date';
 
 // หน้า Streak + Badge ตาม design/Streak.dc.html — หน้าย่อยใน Stack ของแท็บโปรไฟล์ (มี tab bar, ปัดขอบซ้ายย้อนกลับได้)
 // การ์ด streak สลับมุมมอง "สัปดาห์ | เดือน" ได้ (มุมมองเดือนอยู่ใน components/month-grid.tsx)
@@ -35,6 +36,8 @@ const VIEWS: { id: View_; label: string }[] = [
   { id: 'month', label: 'เดือน' },
 ];
 
+const FREEZE_BLUE = '#7CC4FF'; // สีบัตรตุยฟรี (เดียวกับจุดวันที่ใช้บัตรใน WeekStrip)
+
 /** เวลาที่เหลือ (ms) ก่อนจุด "วันนี้" เด้ง นับจากตอนเปิดหน้า */
 function todayPopRemaining(startedAt: number): number {
   return Math.max(0, startedAt + CELEBRATE.todayPop - Date.now());
@@ -45,7 +48,8 @@ export default function StreakScreen() {
   const level = useAppStore((s) => s.profile.level);
   const joinedAt = useAppStore((s) => s.profile.joinedAt);
   const streakDays = useStreakToday();
-  const bestStreak = useAppStore((s) => s.streak.best);
+  const streaks = useStreaks();
+  const bestStreak = streaks.main.best;
   const checkIns = useAppStore((s) => s.checkIns);
   // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)
   const badges = computeBadges({ checkIns, bestStreak });
@@ -68,7 +72,11 @@ export default function StreakScreen() {
   // ย้อนกลับจากโหมดฉลอง → หน้าวันนี้ และล้าง Stack โปรไฟล์กลับเป็นหน้าโปรไฟล์ (ครั้งหน้าเปิดแท็บโปรไฟล์จะไม่ค้างหน้านี้)
   const leaveCelebration = useCallback(() => {
     router.navigate('/');
-    navigation.reset({ index: 0, routes: [{ name: 'index' as never }] });
+    // ล้าง Stack โปรไฟล์ให้กลับเป็นหน้าโปรไฟล์ (ไม่ใช้ navigation.reset — expo-router SDK 58 ไม่รับ RESET แบบไม่ครบ state)
+    // มีหน้าโปรไฟล์อยู่ใต้ = ย้อนถึงหน้าแรกของ Stack · เปิดหน้านี้ตรง ๆ จากหน้าวันนี้ = แทนที่ด้วยหน้าโปรไฟล์
+    const stack = navigation.getState();
+    if (stack && stack.routes.length > 1) navigation.dispatch(StackActions.popToTop());
+    else navigation.dispatch(StackActions.replace('index'));
   }, [navigation]);
 
   // ขึ้นเลเวล → พอ animation ฉลองจบค่อยเปิดหน้า LevelUp (ครั้งเดียว · ออกจากหน้าก่อนถึงเวลา = ยกเลิก แล้วเปิดตอนกลับมา)
@@ -182,6 +190,25 @@ export default function StreakScreen() {
         )}
       </View>
 
+      {/* บัตรตุยฟรี: สัปดาห์ละ 1 ใบ ใช้อัตโนมัติวันแรกที่ streak จะขาด (ไม่ขาย ไม่เป็นของ Pro) */}
+      <View style={styles.freezeCard} accessibilityRole="summary">
+        <View style={styles.freezeIcon}>
+          <ShieldIcon size={20} color={FREEZE_BLUE} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText size={15} weight="semibold">
+            {streaks.freezeUsedThisWeek
+              ? `ใช้บัตรตุยฟรีแล้ว (วัน${thaiDayName(streaks.freezeUsedThisWeek)})`
+              : 'บัตรตุยฟรี เหลือ 1 ใบสัปดาห์นี้'}
+          </AppText>
+          <AppText size={13} color={colors.textMuted}>
+            {streaks.freezeUsedThisWeek
+              ? 'streak ไม่ขาด · ได้ใบใหม่วันจันทร์'
+              : 'ถ้าวันไหน streak จะขาด ใช้ให้อัตโนมัติ · ได้ใหม่ทุกวันจันทร์'}
+          </AppText>
+        </View>
+      </View>
+
       {/* โหมดฉลอง: XP ที่ได้ + แถบ XP + ปุ่มแต่งการ์ด */}
       {celebration && (
         <View style={{ gap: 14 }}>
@@ -254,6 +281,16 @@ const styles = StyleSheet.create({
   },
 
   streakCard: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, gap: 16 },
+  freezeCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  freezeIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#14273A', alignItems: 'center', justifyContent: 'center' },
   streakHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   flameBox: { alignItems: 'center', justifyContent: 'center' },
   numberRow: { flexDirection: 'row', alignItems: 'center' },

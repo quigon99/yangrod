@@ -19,7 +19,7 @@ function Base({ size = 24, color, strokeWidth = 2, children }: IconProps & { chi
   );
 }
 
-/** เส้นชีพจร (ECG) — แท็บวันนี้ / ปุ่มยังไม่ตาย */
+/** เส้นชีพจร (ECG) — แท็บวันนี้ / ปุ่มยังรอด */
 export function PulseIcon(p: IconProps) {
   return (
     <Base {...p}>

@@ -72,7 +72,7 @@ export const gangs: Gang[] = [
     id: 'office',
     name: 'แก๊งออฟฟิศ',
     category: 'alive',
-    roastLevel: 'polite', // หมวด "ยังไม่ตาย" ต้องสุภาพเสมอ
+    roastLevel: 'polite', // หมวด "ยังรอด" ต้องสุภาพเสมอ
     progressLabel: 'รอดแล้ววันนี้',
     roast: { targetName: 'ต้น', text: 'ต้นเงียบไป 2 วันแล้ว ทักไปถามไถ่หน่อยไหม' },
     homeAlert: 'ต้น ไม่ได้กดมา 2 วันแล้ว — ไปทักหน่อย',
@@ -87,7 +87,7 @@ export const gangs: Gang[] = [
   },
 ];
 
-/** แก๊งที่โชว์ในหน้า "วันนี้" (หมวดยังไม่ตาย) */
+/** แก๊งที่โชว์ในหน้า "วันนี้" (หมวดยังรอด) */
 export const todayGang = gangs.find((g) => g.id === 'office')!;
 
 // ─── การ์ดของฉัน (grid ในหน้าโปรไฟล์) ──────────────────

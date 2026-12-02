@@ -34,7 +34,7 @@ export default function CreateGangScreen() {
   const [name, setName] = useState(gangNameIdeas.run[0]);
   const [nameIndex, setNameIndex] = useState(0);
 
-  // หมวด "ยังไม่ตาย" ล็อกมุกเป็นสุภาพ — `level` ยังจำค่าที่ผู้ใช้เลือกไว้ เปลี่ยนหมวดกลับไปจะได้ค่าเดิม
+  // หมวด "ยังรอด" ล็อกมุกเป็นสุภาพ — `level` ยังจำค่าที่ผู้ใช้เลือกไว้ เปลี่ยนหมวดกลับไปจะได้ค่าเดิม
   const shownLevel = effectiveRoastLevel(category, level);
   const levelLocked = politeOnlyCategories.includes(category);
 

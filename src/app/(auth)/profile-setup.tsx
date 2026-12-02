@@ -110,7 +110,7 @@ export default function ProfileSetupScreen() {
             checked={options.sos}
             onPress={() => toggle('sos')}
             label="ถ้าหายไป 3 วัน ส่ง LINE หาผู้ติดต่อฉุกเฉิน"
-            hint='ใช้กับหมวด "ยังไม่ตาย"'
+            hint='ใช้กับหมวด "ยังรอด"'
           />
         </View>
 

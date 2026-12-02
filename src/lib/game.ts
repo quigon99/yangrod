@@ -18,7 +18,7 @@ export const RANK_TIERS: TierDef[] = [
   { name: 'ผู้รอดชีวิต', min: 10, max: 19, divisionStarts: { III: 10, II: 14, I: 17 } },
   { name: 'นักเอาตัวรอด', min: 20, max: 34, divisionStarts: { III: 20, II: 25, I: 30 } },
   { name: 'เซียนรอด', min: 35, max: 49, divisionStarts: { III: 35, II: 40, I: 45 } },
-  { name: 'ตำนานผู้ไม่ตาย', min: 50, max: null, divisionStarts: { III: 50, II: 60, I: 70 } },
+  { name: 'ตำนานผู้ไม่ตุย', min: 50, max: null, divisionStarts: { III: 50, II: 60, I: 70 } },
 ];
 
 export type Rank = {
@@ -75,6 +75,21 @@ export function applyXp(level: number, xp: number, gain: number): { level: numbe
 }
 
 /**
+ * บวกหรือลบ XP (ลบได้เมื่อเปลี่ยนใจภายในวัน เช่น ทำแล้ว → ตุย) — เลเวลขึ้นได้หลายขั้น และลดลงได้ถ้า XP ไม่พอ
+ * XP รวมไม่ต่ำกว่า 0 ของ Lv.1
+ */
+export function applyXpDelta(level: number, xp: number, delta: number): { level: number; xp: number; levelsGained: number } {
+  if (delta >= 0) return applyXp(level, xp, delta);
+  let lv = level;
+  let rest = xp + delta;
+  while (rest < 0 && lv > 1) {
+    lv -= 1;
+    rest += xpToNextLevel(lv);
+  }
+  return { level: lv, xp: Math.max(0, rest), levelsGained: lv - level };
+}
+
+/**
  * โบนัส streak ของการกดรอดครั้งแรกของวัน: +2 ต่อวันที่รอดติดต่อกัน "ก่อนหน้า" วันนี้ สูงสุด +20
  * วันแรก (streak 1) = 0, วันที่ 2 = +2, ..., วันที่ 11 ขึ้นไป = +20
  */
@@ -84,9 +99,9 @@ export function streakBonus(streakDays: number): number {
 
 /** วิธีได้ XP — ใช้ทั้งในกติกาและป้ายหน้าแรงก์ */
 export const XP_RULES = {
-  checkIn: 10, // กดรอดหมวดแรกของวัน
-  extraCategory: 5, // หมวดถัด ๆ ไปในวันเดียวกัน ต่อหมวด
-  extraCategoryDailyMax: 10, // XP จากหมวดถัด ๆ ไปรวมไม่เกินนี้ต่อวัน (Pro กดได้หลายหมวดแต่ XP ไม่ได้เปรียบ — ห้ามขาย XP)
+  checkIn: 10, // กด "ยังรอด" (+ โบนัส streak)
+  extraCategory: 5, // หมวดอื่นที่ "ทำแล้ว" ต่อหมวด (ตุย = 0)
+  extraCategoryDailyMax: 10, // XP จากหมวดอื่นรวมไม่เกินนี้ต่อวัน (Pro กดได้หลายหมวดแต่ XP ไม่ได้เปรียบ — ห้ามขาย XP)
   streakBonusPerDay: 2, // โบนัส streak ต่อวัน
   streakBonusMax: 20, // โบนัส streak สูงสุด
   helpFriendBack: 30, // ช่วยเพื่อนกลับมา (ทั้งคู่)

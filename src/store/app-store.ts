@@ -1,19 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { GangCategory } from '@/data/content';
 import { checkInHistory, defaultSettings, gangs, me, myCards, type Gang, type MyCard } from '@/data/mock';
 import { upsertTodayCard, type CardInput } from '@/lib/cards';
-import { applyCheckIn, effectiveStreak, todayISO, type CheckInResult } from '@/lib/checkin';
+import { answerCategory, answerOf, todayISO, type AnswerOrNone, type CheckInResult, type CheckInState } from '@/lib/checkin';
 import type { CheckInHistory } from '@/lib/history';
-import { addDaysISO, weekStartISO } from '@/utils/thai-date';
+import { computeStreaks, type StreakSummary } from '@/lib/streaks';
+import { weekStartISO } from '@/utils/thai-date';
 
 // store กลางของแอป — เก็บในเครื่องด้วย AsyncStorage ข้อมูลอยู่ครบหลังปิด-เปิดแอป
 // - ผู้ใช้ใหม่เริ่มจาก "ว่างจริง" (Lv.1, 0 XP, streak 0, ไม่มีประวัติ/การ์ด/แก๊ง) — ห้าม seed mock อัตโนมัติ
 // - ข้อมูลตัวอย่างจาก data/mock.ts ใส่ได้เฉพาะตอนพัฒนา (__DEV__) ผ่านปุ่มในหน้าตั้งค่า → seedSampleData()
-// - การคำนวณกดรอด/XP/streak อยู่ใน lib/checkin.ts (ฟังก์ชันล้วน มี unit test) store แค่เรียกใช้แล้วบันทึก
+// - การคำนวณตอบรายหมวด/XP อยู่ใน lib/checkin.ts และ streak/บัตรตุยฟรีใน lib/streaks.ts (ฟังก์ชันล้วน มี unit test)
+//   store แค่เรียกใช้แล้วบันทึก · streak ไม่ได้เก็บแยก — คำนวณจากประวัติ (useStreaks)
 // M3 จะ sync กับ Supabase (profiles, checkins, cards, gangs ...)
 
 // ─── types ──────────────────────────────────────────
@@ -33,19 +35,13 @@ export type Profile = {
   hasLevelUp: boolean; // โชว์ป้าย "UP" ที่แท็บโปรไฟล์จนกว่าจะเปิดดู (M2-5)
 };
 
-export type Streak = {
-  current: number; // รอดติดต่อกันกี่วัน (ค่าที่เก็บ — ค่าที่แสดงใช้ useStreakToday())
-  best: number; // สถิติสูงสุด
-  lastCheckIn: string | null; // YYYY-MM-DD ครั้งล่าสุดที่กดรอด
-};
-
 export type Settings = {
   remindTime: string; // 'HH:MM' เวลาเตือนให้กดรอด (M2-6)
   remindEnabled: boolean;
   notifyFriendMissing: boolean; // แจ้งเมื่อเพื่อนในแก๊งหายไป
   allowRoast: boolean; // ยอมให้เพื่อนแซวฉันได้
   shareStatus: boolean; // ให้เพื่อนในแก๊งเห็นสถานะของฉัน
-  sosEnabled: boolean; // หายไป 3 วัน → แจ้งผู้ติดต่อฉุกเฉิน (หมวด "ยังไม่ตาย")
+  sosEnabled: boolean; // หายไป 3 วัน → แจ้งผู้ติดต่อฉุกเฉิน (หมวด "ยังรอด")
   linkedAccount: string;
   statusVisibility: string;
   emergencyContacts: number;
@@ -54,8 +50,8 @@ export type Settings = {
 /** ข้อมูลที่บันทึกลงเครื่อง — เปลี่ยนรูปแบบเมื่อไร ต้องเพิ่ม STORE_VERSION + เขียน migrate (ดูด้านล่าง) */
 type PersistedData = {
   profile: Profile;
-  streak: Streak;
-  checkIns: CheckInHistory; // วันที่กดรอดแยกตามหมวด (YYYY-MM-DD)
+  checkIns: CheckInHistory; // วันที่ "ทำแล้ว" แยกตามหมวด (YYYY-MM-DD)
+  tuiDays: CheckInHistory; // วันที่ตอบ "ตุย" แยกตามหมวด
   cards: MyCard[]; // การ์ดที่เคยทำ ใหม่ → เก่า
   gangs: Gang[]; // แก๊ง (M4 จะเป็นข้อมูลจริงจาก Supabase)
   settings: Settings;
@@ -74,6 +70,8 @@ type Actions = {
   }) => void;
   /** กดรอดหมวดนี้ (วันละครั้งต่อหมวด ตามเวลาไทย) → XP / streak / level อัปเดตและบันทึก */
   checkIn: (category: GangCategory) => CheckInResult;
+  /** ตอบหมวดของวันนี้: ทำแล้ว / ตุย / null = เปลี่ยนใจกลับเป็นยังไม่ตอบ (แก้ได้ภายในวันเดียวกัน) */
+  answer: (category: GangCategory, answer: AnswerOrNone) => CheckInResult;
   /** แชร์/เซฟการ์ดสำเร็จ → บันทึกเป็นการ์ดของวันนี้ (1 ใบต่อวัน) ให้ขึ้นในโปรไฟล์ */
   saveTodayCard: (input: CardInput) => void;
   /** แจ้ง "เพื่อนเลเวลอัป" คนนี้แล้ว (ไม่แจ้งซ้ำ) */
@@ -109,9 +107,9 @@ function emptyData(): PersistedData {
       consentAt: null,
       hasLevelUp: false,
     },
-    streak: { current: 0, best: 0, lastCheckIn: null },
-    // หมวด "ยังไม่ตาย" เป็นหมวดหลักของทุกคน → มีแถวในตารางรายเดือนตั้งแต่แรก
+    // หมวด "ยังรอด" เป็นหมวดหลักของทุกคน → มีแถวในตารางรายเดือนตั้งแต่แรก
     checkIns: { alive: [] },
+    tuiDays: {},
     cards: [],
     gangs: [],
     settings: {
@@ -131,7 +129,7 @@ function emptyData(): PersistedData {
 
 /**
  * ข้อมูลตัวอย่างสำหรับทดสอบ (จาก mock.ts) — ใช้ผ่าน seedSampleData() เท่านั้น
- * ตัดการกดของ "วันนี้" ออก และตั้ง lastCheckIn = เมื่อวาน เพื่อให้ทดสอบกดปุ่ม "ยังไม่ตาย" ได้ทันที
+ * ตัดการกดของ "วันนี้" ออก และเมื่อวานยังทำอยู่ (streak ต่อ) เพื่อให้ทดสอบกดปุ่ม "ยังรอด" ได้ทันที
  */
 function sampleData(current: Profile): PersistedData {
   const today = todayISO();
@@ -157,8 +155,8 @@ function sampleData(current: Profile): PersistedData {
       consentAt: current.consentAt,
       hasLevelUp: me.hasLevelUp,
     },
-    streak: { current: me.streak, best: me.bestStreak, lastCheckIn: addDaysISO(today, -1) },
     checkIns: history,
+    tuiDays: {},
     cards: myCards,
     gangs,
     settings: { ...emptyData().settings, ...defaultSettings },
@@ -175,13 +173,17 @@ function sampleData(current: Profile): PersistedData {
 //
 // ประวัติเวอร์ชัน
 // - 1: รูปแบบแรก (M2-1/M2-2)
-const STORE_VERSION = 1;
+// - 2: M2-7 v2 — เลิกเก็บ `streak` (คำนวณจากประวัติแทน), เพิ่ม `tuiDays` (วันที่ตอบตุย)
+const STORE_VERSION = 2;
 
 function migrate(persisted: unknown, fromVersion: number): PersistedData {
-  const data = (persisted ?? {}) as Partial<PersistedData>;
-  // ตัวอย่างเวลาเพิ่มเวอร์ชันถัดไป:
-  // if (fromVersion < 2) { data = { ...data, profile: { ...data.profile, newField: ... } } }
-  void fromVersion;
+  let data = (persisted ?? {}) as Partial<PersistedData> & { streak?: unknown };
+  if (fromVersion < 2) {
+    // streak เดิมเป็นตัวนับสะสม → ตอนนี้คำนวณจาก checkIns ได้เอง จึงทิ้งไป · ยังไม่เคยมีตุย
+    const { streak: _old, ...rest } = data;
+    void _old;
+    data = { ...rest, tuiDays: {} };
+  }
   return data as PersistedData; // merge() จะเติม field ที่ขาดจากค่าเริ่มต้นอีกชั้น
 }
 
@@ -202,21 +204,22 @@ export const useAppStore = create<AppState>()(
           settings: { ...s.settings, remindEnabled, shareStatus, sosEnabled },
         })),
 
-      checkIn: (category) => {
+      checkIn: (category) => get().answer(category, 'done'),
+
+      answer: (category, answer) => {
         const s = get();
-        const { state, result } = applyCheckIn(
-          {
-            progress: { level: s.profile.level, xp: s.profile.xp, xpWeek: s.profile.xpWeek, xpWeekOf: s.profile.xpWeekOf },
-            streak: s.streak,
-            checkIns: s.checkIns,
-          },
-          category,
-        );
+        const current: CheckInState = {
+          progress: { level: s.profile.level, xp: s.profile.xp, xpWeek: s.profile.xpWeek, xpWeekOf: s.profile.xpWeekOf },
+          checkIns: s.checkIns,
+          tuiDays: s.tuiDays,
+          joinedAt: s.profile.joinedAt,
+        };
+        const { state, result } = answerCategory(current, category, answer);
         if (result.status === 'ok') {
           set({
             profile: { ...s.profile, ...state.progress, hasLevelUp: s.profile.hasLevelUp || result.levelsGained > 0 },
-            streak: state.streak,
             checkIns: state.checkIns,
+            tuiDays: state.tuiDays,
           });
         }
         return result;
@@ -250,8 +253,8 @@ export const useAppStore = create<AppState>()(
       // บันทึกเฉพาะข้อมูล ไม่บันทึกฟังก์ชัน
       partialize: (s): PersistedData => ({
         profile: s.profile,
-        streak: s.streak,
         checkIns: s.checkIns,
+        tuiDays: s.tuiDays,
         cards: s.cards,
         gangs: s.gangs,
         settings: s.settings,
@@ -264,7 +267,6 @@ export const useAppStore = create<AppState>()(
           ...current,
           ...saved,
           profile: { ...current.profile, ...saved.profile },
-          streak: { ...current.streak, ...saved.streak },
           settings: { ...current.settings, ...saved.settings },
         };
       },
@@ -281,10 +283,22 @@ export function useStoreHydrated(): boolean {
   );
 }
 
-/** streak ที่ควรแสดงวันนี้ (พลาดเกิน 1 วันแล้ว = 0) */
+/** streak หลัก + รายหมวด + บัตรตุยฟรี คำนวณจากประวัติ (ณ วันนี้ เวลาไทย) */
+export function useStreaks(): StreakSummary {
+  const checkIns = useAppStore((s) => s.checkIns);
+  const joinedAt = useAppStore((s) => s.profile.joinedAt);
+  const today = todayISO();
+  return useMemo(() => computeStreaks({ done: checkIns, joinedAt, today }), [checkIns, joinedAt, today]);
+}
+
+/** streak หลักที่ควรแสดงวันนี้ (ขาดแล้ว = 0 · บัตรตุยฟรีกันได้สัปดาห์ละครั้ง) */
 export function useStreakToday(): number {
-  const streak = useAppStore((s) => s.streak);
-  return effectiveStreak(streak, todayISO());
+  return useStreaks().main.current;
+}
+
+/** คำตอบของหมวดนี้วันนี้: 'done' / 'tui' / null */
+export function useAnswerToday(category: GangCategory): AnswerOrNone {
+  return useAppStore((s) => answerOf(s, category, todayISO()));
 }
 
 /** วันนี้กดรอดหมวดนี้ไปแล้วหรือยัง */

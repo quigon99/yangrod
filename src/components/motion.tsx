@@ -256,3 +256,36 @@ export function GrowBar({
     />
   );
 }
+
+// ─── วงเรืองกระพริบรอบรูป (glow / warn) ───────────────────
+
+/** วงสีจาง ๆ ขยาย-หดรอบลูก (keyframe "warn"/"glow" ใน design — รูปเพื่อนที่หายไป) วางทับขนาดเท่าลูก */
+export function Glow({ color, size, children }: { color: string; size: number; children: ReactNode }) {
+  const motionOk = useMotionOk();
+  const p = useSharedValue(0);
+
+  useEffect(() => {
+    if (!motionOk) {
+      p.set(0);
+      return;
+    }
+    const half = { duration: 800, easing: EASE_IN_OUT };
+    p.set(withRepeat(withSequence(withTiming(1, half), withTiming(0, half)), -1));
+    return () => cancelAnimation(p);
+  }, [motionOk, p]);
+
+  const ring = useAnimatedStyle(() => ({
+    opacity: 0.4 * p.get(),
+    transform: [{ scale: 1 + (12 / size) * p.get() }],
+  }));
+
+  return (
+    <Animated.View style={{ width: size, height: size }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: color }, ring]}
+      />
+      {children}
+    </Animated.View>
+  );
+}

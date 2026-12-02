@@ -4,10 +4,11 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { CATEGORY_ICON, roastLevelName } from '@/components/category-icon';
-import { PlusIcon } from '@/components/icons';
+import { PlusIcon, FlameIcon } from '@/components/icons';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
+import { categoryMeta } from '@/data/content';
 import type { Member, MemberStatus, PhotoSource } from '@/data/mock';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, useStreaks } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าแก๊ง ตาม design/Gang.dc.html (ยังไม่มี animation — ทำใน M2)
@@ -52,11 +53,13 @@ export default function GangScreen() {
   const gangs = useAppStore((s) => s.gangs);
   const [selectedId, setSelectedId] = useState(gangs[0]?.id ?? '');
   const gang = gangs.find((g) => g.id === selectedId) ?? gangs[0];
+  // streak รายหมวดของฉัน (ตอบครั้งเดียวต่อหมวด นับให้ทุกแก๊งในหมวดนั้น)
+  const categoryStreaks = useStreaks().byCategory;
   if (!gang) return <EmptyGangs />; // ผู้ใช้ใหม่ยังไม่มีแก๊ง
 
   const doneCount = gang.members.filter((m) => m.status === 'done').length;
   const total = gang.members.length;
-  // หมวด "ยังไม่ตาย" ใช้คำว่า "ทัก" แทน "แซว" ให้สุภาพ
+  // หมวด "ยังรอด" ใช้คำว่า "ทัก" แทน "แซว" ให้สุภาพ
   const roastVerb = gang.category === 'alive' ? 'ทัก' : 'แซว';
 
   return (
@@ -120,6 +123,12 @@ export default function GangScreen() {
         <View style={styles.track}>
           <View style={[styles.fill, { width: `${(doneCount / total) * 100}%` }]} />
         </View>
+        <View style={styles.myStreak}>
+          <FlameIcon size={14} color={colors.coral} />
+          <AppText size={13} color={colors.textMuted}>
+            streak หมวด{categoryMeta[gang.category].name}ของคุณ {categoryStreaks[gang.category]?.current ?? 0} วันติด
+          </AppText>
+        </View>
       </View>
 
       {/* รายชื่อสมาชิก */}
@@ -169,6 +178,7 @@ function MemberRow({ member: m }: { member: Member }) {
 }
 
 const styles = StyleSheet.create({
+  myStreak: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   empty: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 24, gap: 10, alignItems: 'center' },
   emptyButton: {
     marginTop: 6,

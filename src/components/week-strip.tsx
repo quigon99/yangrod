@@ -4,7 +4,7 @@ import { AppText } from '@/components/app-text';
 import { CheckMark } from '@/components/celebration';
 import { Pop } from '@/components/motion';
 import { recentWeek, todayISO, type WeekDayState } from '@/lib/checkin';
-import { useAppStore } from '@/store/app-store';
+import { useAppStore, useStreaks } from '@/store/app-store';
 import { colors } from '@/theme';
 import { recentThaiDayShortNames } from '@/utils/thai-date';
 
@@ -13,6 +13,7 @@ import { recentThaiDayShortNames } from '@/utils/thai-date';
 
 const DAY_LABEL: Record<WeekDayState, string> = {
   done: 'รอดแล้ว',
+  frozen: 'ใช้บัตรตุยฟรีแล้ว',
   today: 'วันนี้ ยังไม่ได้กด',
   missed: 'พลาด',
   before: 'ยังไม่ได้เริ่มใช้',
@@ -29,7 +30,8 @@ export function WeekStrip({ size = 32, celebrateDelay }: Props) {
   const checkIns = useAppStore((s) => s.checkIns);
   const joinedAt = useAppStore((s) => s.profile.joinedAt);
   const labels = recentThaiDayShortNames(7);
-  const week = recentWeek(checkIns, todayISO(), joinedAt).map((d, i) => ({ label: labels[i], status: d.status }));
+  const { frozenDays } = useStreaks();
+  const week = recentWeek(checkIns, todayISO(), joinedAt, frozenDays).map((d, i) => ({ label: labels[i], status: d.status }));
   const dot = { width: size, height: size, borderRadius: size / 2 };
 
   return (
@@ -62,6 +64,8 @@ const styles = StyleSheet.create({
   day: { flex: 1, alignItems: 'center', gap: 6 },
   done: { backgroundColor: colors.lime },
   today: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.lime },
+  // ใช้บัตรตุยฟรี: วงฟ้าเข้ม ขอบฟ้า (streak ไม่ขาด)
+  frozen: { backgroundColor: '#14273A', borderWidth: 2, borderColor: '#7CC4FF' },
   missed: { backgroundColor: '#5A2A1E' },
   before: { borderWidth: 1.5, borderColor: '#2A2A31' },
   // วงเต็มที่เด้งทับวงประ "วันนี้" (โหมดฉลอง) — เลยขอบ 2 ให้ทับพอดี

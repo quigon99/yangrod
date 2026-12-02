@@ -16,33 +16,39 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
 import { Sparks } from '@/components/celebration';
+import { HabitCard } from '@/components/habit-card';
 import { FlameIcon, PlusIcon } from '@/components/icons';
-import { Beat, EASE_IN_OUT, EASE_OUT, Flicker, GrowBar, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { LevelUpToast } from '@/components/level-up-toast';
+import { MissingCard, missingFriends } from '@/components/missing-card';
+import { Beat, EASE_IN_OUT, EASE_OUT, Flicker, GrowBar, Pop, PulseRing, Rise, useMotionOk } from '@/components/motion';
 import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import { WeekStrip } from '@/components/week-strip';
+import { freeCategories, type GangCategory } from '@/data/content';
 import type { Gang, Member } from '@/data/mock';
 import { celebrationParams } from '@/lib/celebration';
+import { answerOf, categoryXpToday, previewAliveXp, previewCategoryXp, todayISO } from '@/lib/checkin';
 import { getRank, xpToNextLevel } from '@/lib/game';
-import { initialOf, useAppStore, useCheckedInToday, useStreakToday } from '@/store/app-store';
+import { initialOf, useAppStore, useCheckedInToday, useStreaks } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 import { formatThaiDay, hoursLeftToday } from '@/utils/thai-date';
 
-// หน้า "วันนี้" ตาม design/Main.dc.html
+// หน้า "วันนี้" ตาม design/HomeV2.dc.html (v2 — docs/V2-DECISIONS.md ข้อ 1–3)
+// - ปุ่มใหญ่ "ยังรอด" (กดได้วันละครั้ง นับให้ทุกแก๊งหมวดยังรอด) → "รอดแล้ว · N วันติด"
+// - "หมวดอื่นวันนี้": แถวละหมวดที่มีแก๊ง ปุ่ม [ทำ]แล้ว / ตุย แตะเพื่อเปลี่ยนใจได้ภายในวัน
+// - การ์ดเพื่อนหาย "แซวเลย" · ยังไม่มีแก๊ง = การ์ดสร้างแก๊ง
 // animation: เนื้อหาเลื่อนขึ้นทีละส่วน (TabScreenScroll), ปุ่มเด้งเข้า + เต้นช้า ๆ + วงแหวนกระจาย,
-// เส้นชีพจรวาดวน, ไฟ streak กระพริบ, รูปเพื่อนเด้งเข้าทีละคน — ปิดทั้งหมดเมื่อเปิด Reduce Motion
+// เส้นชีพจรวาดวน, ไฟ streak กระพริบ — ปิดทั้งหมดเมื่อเปิด Reduce Motion
 // กดรอดสำเร็จ: ปุ่มยุบ-เด้ง + วงแหวนขยายจาง + ประกาย (~650ms) แล้วไปหน้าสะสมโหมดฉลอง
 
-const BUTTON_SIZE = 232;
-const HALO = 14; // วงจางรอบปุ่ม (box-shadow 14px ใน design)
+const BUTTON_SIZE = 196;
+const HALO = 12; // วงจางรอบปุ่ม (box-shadow 12px ใน design)
 const BURST_MS = 650; // เวลา animation ปุ่มตอนกดสำเร็จ ก่อนเปลี่ยนหน้า
 
-const MAX_AVATARS = 6; // รูปเพื่อนที่ซ้อนกันได้มากสุด ที่เหลือเป็น +N
-// ปุ่ม "รอดแล้ววันนี้" จางลงด้วยสี (ไม่ใช้ opacity ทั้งปุ่ม เพื่อให้ไฟ streak ข้างในสว่างเต็ม)
+// ปุ่ม "รอดแล้ว" จางลงด้วยสี (ไม่ใช้ opacity ทั้งปุ่ม เพื่อให้ไฟ streak ข้างในสว่างเต็ม)
 const DONE_LIME = 'rgba(198,244,50,0.7)';
 
-/** เพื่อนทุกคนจากทุกแก๊ง ไม่ซ้ำ ไม่นับตัวเอง — คนที่รอดแล้วขึ้นก่อน */
-function uniqueFriends(gangs: Gang[], myName: string): Member[] {
+/** เพื่อนในแก๊งชุดนี้ ไม่ซ้ำ ไม่นับตัวเอง — คนที่ทำแล้วขึ้นก่อน */
+function friendsIn(gangs: Gang[], myName: string): Member[] {
   const seen = new Map<string, Member>();
   for (const g of gangs) {
     for (const m of g.members) {
@@ -182,13 +188,23 @@ export default function TodayScreen() {
   const profile = useAppStore((s) => s.profile);
   const rank = getRank(profile.level);
   const xpNeed = xpToNextLevel(profile.level);
-  const streakDays = useStreakToday(); // พลาดเกิน 1 วัน = 0
+  const streaks = useStreaks();
+  const streakDays = streaks.main.current; // ขาดแล้ว = 0 (บัตรตุยฟรีกันได้สัปดาห์ละครั้ง)
   const checkedIn = useCheckedInToday('alive');
   const doCheckIn = useAppStore((s) => s.checkIn);
+  const answerToday = useAppStore((s) => s.answer);
+  const checkIns = useAppStore((s) => s.checkIns);
+  const tuiDays = useAppStore((s) => s.tuiDays);
   const gangs = useAppStore((s) => s.gangs);
-  // เพื่อนทุกคนจากทุกแก๊ง (ไม่ซ้ำ ไม่นับตัวเอง) คนที่รอดแล้วขึ้นก่อน — ข้อมูลแก๊งยังเป็นตัวอย่างจนถึง M4
-  const friends = uniqueFriends(gangs, profile.displayName);
-  const friendsDone = friends.filter((m) => m.status === 'done').length;
+  const today = todayISO();
+  const aliveXp = previewAliveXp({ checkIns, joinedAt: profile.joinedAt });
+  const aliveGangCount = gangs.filter((g) => g.category === 'alive').length;
+  // หมวดอื่นที่มีแก๊ง (เรียงตามลำดับหมวดใน content.ts) — ข้อมูลแก๊งยังเป็นตัวอย่างจนถึง M4
+  const habits = freeCategories
+    .map((c) => c.id)
+    .filter((id): id is GangCategory => id !== 'alive' && gangs.some((g) => g.category === id));
+  const habitsAnswered = habits.filter((c) => answerOf({ checkIns, tuiDays }, c, today) !== null).length;
+  const missing = missingFriends(gangs, profile.displayName);
 
   const motionOk = useMotionOk();
   useMinuteTick();
@@ -199,7 +215,7 @@ export default function TodayScreen() {
   const pressStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shake.get() }, { scale: press.get() }],
   }));
-  // กำลังเล่น animation กดสำเร็จ → ยังโชว์ปุ่ม "ยังไม่ตาย" จนกว่าจะเปลี่ยนหน้า
+  // กำลังเล่น animation กดสำเร็จ → ยังโชว์ปุ่ม "ยังรอด" จนกว่าจะเปลี่ยนหน้า
   const [burst, setBurst] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -211,7 +227,7 @@ export default function TodayScreen() {
   const showDone = checkedIn && !burst;
   const hoursLeft = hoursLeftToday();
 
-  // กดรอดหมวด "ยังไม่ตาย" ได้วันละครั้ง (เวลาไทย)
+  // กด "ยังรอด" ได้วันละครั้ง (เวลาไทย) — นับให้ทุกแก๊งหมวดยังรอด
   // สำเร็จ → สั่นแรง + animation ปุ่ม แล้วไปหน้าสะสมโหมดฉลองพร้อมผล checkIn
   // กดแล้ว → ส่ายเบา ๆ + สั่นเตือน ไม่ได้ XP ไม่เปิดหน้าไหน
   const checkIn = () => {
@@ -299,7 +315,7 @@ export default function TodayScreen() {
           </AppText>
         </View>
 
-        {/* ปุ่มใหญ่ "ยังไม่ตาย": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ววันนี้" (จางลง) */}
+        {/* ปุ่มใหญ่ "ยังรอด": เด้งเข้า → เต้นช้า ๆ + วงแหวนกระจาย 2 วง · กดแล้ว = "รอดแล้ว · N วันติด" (จางลง) */}
         <View style={styles.buttonArea}>
           <Pop delay={250} duration={700} style={styles.buttonWrap}>
             {showDone ? (
@@ -338,13 +354,15 @@ export default function TodayScreen() {
                   style={[styles.bigButton, showDone && styles.bigButtonDone]}
                   accessibilityRole="button"
                   accessibilityLabel={
-                    showDone ? `รอดแล้ววันนี้ รอบใหม่ในอีก ${hoursLeft} ชั่วโมง` : 'ยังไม่ตาย แตะเพื่อยืนยัน รับ 10 XP'
+                    showDone
+                      ? `รอดแล้ว ${streakDays} วันติด รอบใหม่ในอีก ${hoursLeft} ชั่วโมง`
+                      : `ยังรอด แตะเพื่อยืนยัน รับ ${aliveXp} XP`
                   }>
                   {showDone ? (
                     <>
-                      <DrawCheck size={40} color={DONE_LIME} />
-                      <AppText size={28} weight="extrabold" color={DONE_LIME} style={{ lineHeight: 40 }}>
-                        รอดแล้ววันนี้
+                      <DrawCheck size={36} color={DONE_LIME} />
+                      <AppText size={28} weight="extrabold" color={DONE_LIME} style={{ lineHeight: 38 }}>
+                        รอดแล้ว
                       </AppText>
                       {/* ไฟ streak กระพริบ + จำนวนวันติด */}
                       <View style={styles.doneStreak}>
@@ -356,12 +374,12 @@ export default function TodayScreen() {
                     </>
                   ) : (
                     <>
-                      <AnimatedPulse size={40} color={colors.bg} />
-                      <AppText size={34} weight="extrabold" color={colors.bg} style={{ lineHeight: 44 }}>
-                        ยังไม่ตาย
+                      <AnimatedPulse size={34} color={colors.bg} />
+                      <AppText size={30} weight="extrabold" color={colors.bg} style={{ lineHeight: 38 }}>
+                        ยังรอด
                       </AppText>
-                      <AppText size={14} weight="medium" color={colors.bg}>
-                        แตะเพื่อยืนยัน · +10 XP
+                      <AppText size={13} weight="medium" color={colors.bg}>
+                        แตะเพื่อยืนยัน · +{aliveXp} XP
                       </AppText>
                     </>
                   )}
@@ -373,6 +391,11 @@ export default function TodayScreen() {
             <AppText size={14} color={colors.textMuted} style={styles.hint}>
               {showDone ? `รอบใหม่ในอีก ${hoursLeft} ชม.` : `ถ้าไม่กดภายใน ${hoursLeft} ชม. แก๊งจะเริ่มตามหาคุณ`}
             </AppText>
+            {aliveGangCount > 0 && (
+              <AppText size={13} color={colors.textDim} style={styles.hint}>
+                นับให้ทุกแก๊งหมวด &quot;ยังรอด&quot; ของคุณ ({aliveGangCount} แก๊ง)
+              </AppText>
+            )}
           </Rise>
           {/* 7 วันล่าสุด (แตะ → หน้าสะสมแบบปกติ ไม่ฉลอง) */}
           <Rise delay={500} style={{ alignSelf: 'stretch' }}>
@@ -386,42 +409,35 @@ export default function TodayScreen() {
           </Rise>
         </View>
 
-        {friends.length > 0 ? (
-          // มีแก๊งแล้ว: เพื่อนที่รอดแล้ววันนี้ + รูปเพื่อนซ้อนกัน (แตะ → แท็บแก๊ง)
-          <Link href="/gang" asChild>
-            <Pressable
-              style={styles.gangCard}
-              accessibilityRole="button"
-              accessibilityLabel={`เพื่อนที่รอดแล้ววันนี้ ${friendsDone} จาก ${friends.length} คน ไปแท็บแก๊ง`}>
-              <View style={styles.rowBetween}>
-                <AppText weight="semibold">เพื่อนที่รอดแล้ววันนี้</AppText>
-                <AppText weight="semibold" color={colors.lime}>
-                  {friendsDone}/{friends.length}
-                </AppText>
-              </View>
-              <View style={styles.stack}>
-                {friends.slice(0, MAX_AVATARS).map((m, i) => (
-                  <Pop
-                    key={m.id}
-                    delay={600 + i * 70}
-                    style={[
-                      styles.stackAvatar,
-                      { backgroundColor: m.photoColor, marginLeft: i === 0 ? 0 : -10, zIndex: MAX_AVATARS - i },
-                      m.status !== 'done' && styles.stackAvatarWaiting,
-                    ]}>
-                    <AppText size={14} weight="semibold">{m.initial}</AppText>
-                  </Pop>
-                ))}
-                {friends.length > MAX_AVATARS && (
-                  <View style={[styles.stackAvatar, styles.stackMore]}>
-                    <AppText size={12} weight="semibold" color={colors.textMuted}>
-                      +{friends.length - MAX_AVATARS}
-                    </AppText>
-                  </View>
-                )}
-              </View>
-            </Pressable>
-          </Link>
+        {/* หมวดอื่นวันนี้: ตอบครั้งเดียวต่อหมวด นับให้ทุกแก๊งในหมวดนั้น · ไม่บังคับตอบ */}
+        {habits.length > 0 && (
+          <View style={{ gap: 10 }}>
+            <View style={[styles.rowBetween, { alignItems: 'baseline' }]}>
+              <AppText size={17} weight="semibold">หมวดอื่นวันนี้</AppText>
+              <AppText size={13} color={colors.textMuted}>ตอบแล้ว {habitsAnswered}/{habits.length}</AppText>
+            </View>
+            {habits.map((c) => {
+              const answer = answerOf({ checkIns, tuiDays }, c, today);
+              const habitGangs = gangs.filter((g) => g.category === c);
+              return (
+                <HabitCard
+                  key={c}
+                  category={c}
+                  gangs={habitGangs}
+                  friends={friendsIn(habitGangs, profile.displayName)}
+                  answer={answer}
+                  xp={answer === 'done' ? categoryXpToday(checkIns, c, today) : previewCategoryXp(checkIns, c, today)}
+                  categoryStreak={streaks.byCategory[c]?.current ?? 0}
+                  onAnswer={(next) => answerToday(c, next)}
+                />
+              );
+            })}
+          </View>
+        )}
+
+        {gangs.length > 0 ? (
+          // เพื่อนหาย → การ์ดแซว (ไม่มีใครหาย = ไม่โชว์)
+          <MissingCard missing={missing} />
         ) : (
           // ยังไม่มีแก๊ง: ชวนสร้างแก๊งใหม่ (แบบเดิม)
           <Link href="/gang/create" asChild>
@@ -523,20 +539,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(198,244,50,0.3)',
   },
   hint: { textAlign: 'center' },
-  gangCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  stack: { flexDirection: 'row', alignItems: 'center' },
-  stackAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stackAvatarWaiting: { opacity: 0.4 },
-  stackMore: { marginLeft: -10, backgroundColor: colors.border },
   createGang: {
     minHeight: 56,
     borderWidth: 1.5,

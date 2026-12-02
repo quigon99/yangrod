@@ -9,7 +9,7 @@ import { TabScreenScroll } from '@/components/tab-screen-scroll';
 import type { MyCard } from '@/data/mock';
 import { computeBadges } from '@/lib/badges';
 import { getRank } from '@/lib/game';
-import { initialOf, useAppStore, useStreakToday } from '@/store/app-store';
+import { initialOf, useAppStore, useStreaks, useStreakToday } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าโปรไฟล์ ตาม design/Profile.dc.html (ยังไม่มี animation)
@@ -38,7 +38,7 @@ export default function ProfileScreen() {
     }, [clearLevelUpBadge]),
   );
   const checkIns = useAppStore((s) => s.checkIns);
-  const bestStreak = useAppStore((s) => s.streak.best);
+  const bestStreak = useStreaks().main.best;
   // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)
   const badges = computeBadges({ checkIns, bestStreak });
   const rank = getRank(profile.level);
@@ -137,7 +137,7 @@ function CardGrid({ cards }: { cards: MyCard[] }) {
       <View style={styles.emptyCards}>
         <AppText size={15} weight="semibold">ยังไม่มีการ์ด</AppText>
         <AppText size={14} color={colors.textMuted} style={{ textAlign: 'center' }}>
-          {'กด "ยังไม่ตาย" ในหน้าวันนี้\nแล้วการ์ดใบแรกจะมาอยู่ตรงนี้'}
+          {'กด "ยังรอด" ในหน้าวันนี้\nแล้วการ์ดใบแรกจะมาอยู่ตรงนี้'}
         </AppText>
       </View>
     );

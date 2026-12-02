@@ -6,8 +6,9 @@ describe('celebration params', () => {
     const { result } = applyCheckIn(
       {
         progress: { level: 3, xp: 380, xpWeek: 0, xpWeekOf: null },
-        streak: { current: 4, best: 9, lastCheckIn: '2026-11-30' },
         checkIns: { alive: ['2026-11-30'] },
+        tuiDays: {},
+        joinedAt: '2026-11-01',
       },
       'alive',
       new Date('2026-12-01T05:00:00Z'),
