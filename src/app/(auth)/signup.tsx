@@ -1,16 +1,20 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
 import { PulseIcon } from '@/components/icons';
 import { Pop, Rise } from '@/components/motion';
-import type { AuthProvider } from '@/lib/auth-providers';
+import { signInWithApple } from '@/lib/auth';
+import { AUTH_PROVIDERS, type AuthProvider } from '@/lib/auth-providers';
+import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
 // หน้าเลือกช่องทางสมัคร ตาม design/Signup.dc.html (ยังไม่มี animation)
-// M1: ทุกปุ่มไปหน้ายืนยันโปรไฟล์เลย — M3 จะล็อกอินจริง (Apple + Google ก่อน, LINE ทีหลัง)
+// M3-2: Apple ล็อกอินจริงผ่าน Supabase (lib/auth.ts) · Google รอ development build · LINE/Facebook ทีหลัง
+// เฉพาะ __DEV__ มีลิงก์ข้ามล็อกอิน ไว้ทดสอบบนเว็บ (แอปจริงไม่มี)
 // เลื่อนได้เมื่อจอเตี้ย (เช่น iPhone SE) เพื่อไม่ให้โลโก้/ข้อความโดนปุ่มทับ
 
 const APPLE_LOGO =
@@ -20,8 +24,8 @@ const LOGO_SIZE = 148;
 const HALO_INNER = 14; // วงแหวนชั้นใน (box-shadow 14px ใน design)
 const HALO_OUTER = 30; // วงแหวนชั้นนอก (box-shadow 30px ใน design)
 
-function continueWith(provider: AuthProvider) {
-  router.push({ pathname: '/profile-setup', params: { provider } });
+function comingSoon(provider: AuthProvider) {
+  Alert.alert('เร็ว ๆ นี้', `ล็อกอินด้วย ${AUTH_PROVIDERS[provider].name} กำลังจะมา ตอนนี้ใช้ Apple ได้ก่อน`);
 }
 
 function showLegal(what: string) {
@@ -29,6 +33,25 @@ function showLegal(what: string) {
 }
 
 export default function SignupScreen() {
+  const [busy, setBusy] = useState(false);
+  const updateProfile = useAppStore((s) => s.updateProfile);
+  const setSetting = useAppStore((s) => s.setSetting);
+
+  const continueWithApple = async () => {
+    if (busy) return;
+    setBusy(true);
+    const result = await signInWithApple();
+    setBusy(false);
+    if (result.status === 'cancelled') return;
+    if (result.status === 'error') {
+      Alert.alert('ล็อกอินไม่สำเร็จ', result.message);
+      return;
+    }
+    updateProfile({ displayName: result.displayName });
+    setSetting('linkedAccount', 'Apple');
+    router.push({ pathname: '/profile-setup', params: { provider: 'apple' } });
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -53,28 +76,37 @@ export default function SignupScreen() {
 
         {/* ปุ่มล็อกอิน */}
         <Rise index={2} style={styles.buttons}>
-          <Pressable onPress={() => continueWith('line')} style={[styles.button, { backgroundColor: colors.line }]} accessibilityRole="button">
+          <Pressable onPress={() => comingSoon('line')} style={[styles.button, { backgroundColor: colors.line }]} accessibilityRole="button">
             <View style={styles.lineMark}>
               <AppText size={9} weight="extrabold" color={colors.line}>LINE</AppText>
             </View>
             <AppText weight="semibold" color={colors.bg}>ต่อด้วย LINE</AppText>
           </Pressable>
 
-          <Pressable onPress={() => continueWith('apple')} style={[styles.button, { backgroundColor: colors.text }]} accessibilityRole="button">
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill={colors.bg}>
-              <Path d={APPLE_LOGO} />
-            </Svg>
+          <Pressable
+            onPress={() => void continueWithApple()}
+            disabled={busy}
+            style={[styles.button, { backgroundColor: colors.text }, busy && { opacity: 0.6 }]}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy, busy }}>
+            {busy ? (
+              <ActivityIndicator color={colors.bg} />
+            ) : (
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill={colors.bg}>
+                <Path d={APPLE_LOGO} />
+              </Svg>
+            )}
             <AppText weight="semibold" color={colors.bg}>ต่อด้วย Apple</AppText>
           </Pressable>
 
-          <Pressable onPress={() => continueWith('facebook')} style={[styles.button, { backgroundColor: colors.facebook }]} accessibilityRole="button">
+          <Pressable onPress={() => comingSoon('facebook')} style={[styles.button, { backgroundColor: colors.facebook }]} accessibilityRole="button">
             <View style={[styles.roundMark, { backgroundColor: '#FFFFFF' }]}>
               <AppText size={16} weight="extrabold" color={colors.facebook}>f</AppText>
             </View>
             <AppText weight="semibold" color="#FFFFFF">ต่อด้วย Facebook</AppText>
           </Pressable>
 
-          <Pressable onPress={() => continueWith('google')} style={[styles.button, styles.outline]} accessibilityRole="button">
+          <Pressable onPress={() => comingSoon('google')} style={[styles.button, styles.outline]} accessibilityRole="button">
             <View style={[styles.roundMark, { backgroundColor: colors.text }]}>
               <AppText size={15} weight="extrabold" color={colors.bg}>G</AppText>
             </View>
@@ -91,6 +123,11 @@ export default function SignupScreen() {
               นโยบายความเป็นส่วนตัว
             </AppText>
           </AppText>
+          {__DEV__ && (
+            <AppText size={12} style={[styles.link, styles.legal]} onPress={() => router.push('/profile-setup')}>
+              ข้ามล็อกอิน (เฉพาะตอนพัฒนา)
+            </AppText>
+          )}
         </Rise>
       </ScrollView>
     </SafeAreaView>

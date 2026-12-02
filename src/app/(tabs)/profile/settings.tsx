@@ -10,6 +10,7 @@ import { ChevronRightIcon } from '@/components/icons';
 import { Stagger } from '@/components/motion';
 import { useTabBarSpace } from '@/components/tab-bar';
 import { TimePickerSheet } from '@/components/time-picker-sheet';
+import { signOut } from '@/lib/auth';
 import { ensureNotificationPermission } from '@/lib/notifications';
 import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
@@ -101,8 +102,9 @@ export default function SettingsScreen() {
   ];
 
   // ออกจากระบบ = ล้าง store + AsyncStorage ทั้งหมด (resetAll) แล้วกลับหน้าสมัคร
-  // (M3 จะ sign out จาก Supabase ก่อนด้วย) · ลบบัญชี: ยังเป็นกล่องยืนยันอย่างเดียว — ลบจริงใน M3-4 (ใช้ resetAll ซ้ำ)
+  // (sign out จาก Supabase เฉพาะเครื่องนี้ก่อน) · ลบบัญชี: ยังเป็นกล่องยืนยันอย่างเดียว — ลบจริงใน M3-4 (ใช้ resetAll ซ้ำ)
   const logout = async () => {
+    await signOut();
     await resetAll();
     router.replace('/signup');
   };

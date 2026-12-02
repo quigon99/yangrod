@@ -74,7 +74,11 @@ export default function ProfileSetupScreen() {
           </View>
           <View style={{ flex: 1, gap: 6 }}>
             <AppText size={14} color={colors.textMuted}>
-              {info.hasPhoto ? `ดึงรูปและชื่อจาก ${info.name} แล้ว` : `ดึงชื่อจาก ${info.name} แล้ว · เลือกรูปเองได้`}
+              {provider === 'apple' && !profile.displayName
+                ? 'Apple ไม่ได้ส่งชื่อมา พิมพ์ชื่อด้านล่างได้เลย'
+                : info.hasPhoto
+                  ? `ดึงรูปและชื่อจาก ${info.name} แล้ว`
+                  : `ดึงชื่อจาก ${info.name} แล้ว · เลือกรูปเองได้`}
             </AppText>
             <Pressable
               style={styles.changePhoto}
