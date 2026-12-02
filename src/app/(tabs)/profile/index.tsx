@@ -32,7 +32,11 @@ export default function ProfileScreen() {
   const gangCount = useAppStore((s) => s.gangs.length);
   const clearLevelUpBadge = useAppStore((s) => s.clearLevelUpBadge);
   // เปิดหน้าโปรไฟล์แล้ว → ป้าย UP ที่แท็บโปรไฟล์หายไป
-  useFocusEffect(useCallback(() => clearLevelUpBadge(), [clearLevelUpBadge]));
+  useFocusEffect(
+    useCallback(() => {
+      clearLevelUpBadge(); // (set ของ persist คืน Promise — ห้าม return ออกไปจาก effect)
+    }, [clearLevelUpBadge]),
+  );
   const checkIns = useAppStore((s) => s.checkIns);
   const bestStreak = useAppStore((s) => s.streak.best);
   // Badge จากประวัติจริง (ผู้ใช้ใหม่ = ล็อกทั้งหมด)

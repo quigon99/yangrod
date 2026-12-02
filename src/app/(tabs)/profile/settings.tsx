@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
@@ -8,6 +9,8 @@ import { BackButton } from '@/components/back-button';
 import { ChevronRightIcon } from '@/components/icons';
 import { Stagger } from '@/components/motion';
 import { useTabBarSpace } from '@/components/tab-bar';
+import { TimePickerSheet } from '@/components/time-picker-sheet';
+import { ensureNotificationPermission } from '@/lib/notifications';
 import { useAppStore } from '@/store/app-store';
 import { colors, radius } from '@/theme';
 
@@ -16,12 +19,13 @@ import { colors, radius } from '@/theme';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
 
-type SwitchKey = 'notifyFriendMissing' | 'allowRoast';
+type SwitchKey = 'remindEnabled' | 'notifyFriendMissing' | 'allowRoast';
 const SWITCH_OFF = '#33333B';
 
 type Row =
   | { kind: 'link'; label: string; value?: string; milestone: string }
-  | { kind: 'switch'; label: string; key: SwitchKey };
+  | { kind: 'switch'; label: string; key: SwitchKey }
+  | { kind: 'time'; label: string; value: string; disabled: boolean; onPress: () => void };
 
 function comingSoon(label: string, milestone: string) {
   Alert.alert('เร็ว ๆ นี้', `"${label}" จะใช้ได้ใน ${milestone}`);
@@ -33,6 +37,27 @@ export default function SettingsScreen() {
   const setSetting = useAppStore((s) => s.setSetting);
   const resetAll = useAppStore((s) => s.resetAll);
   const seedSampleData = useAppStore((s) => s.seedSampleData);
+  const [pickingTime, setPickingTime] = useState(false);
+
+  // เปิดการเตือน → ขอสิทธิ์แจ้งเตือน (ถ้าเคยปฏิเสธ ให้ไปเปิดใน การตั้งค่า ของเครื่อง)
+  const toggle = async (key: SwitchKey, value: boolean) => {
+    setSetting(key, value);
+    if (key !== 'remindEnabled' || !value || Platform.OS === 'web') return;
+    if (!(await ensureNotificationPermission(true))) {
+      Alert.alert('ยังส่งแจ้งเตือนไม่ได้', 'อนุญาตการแจ้งเตือนให้ยังรอดได้ที่ การตั้งค่า ของเครื่อง', [
+        { text: 'ไว้ทีหลัง', style: 'cancel' },
+        { text: 'เปิดการตั้งค่า', onPress: () => void Linking.openSettings() },
+      ]);
+    }
+  };
+
+  const openTimePicker = () => {
+    if (Platform.OS === 'web') {
+      Alert.alert('ตั้งเวลาเตือน', 'ตั้งเวลาได้ในแอปบนมือถือ');
+      return;
+    }
+    setPickingTime(true);
+  };
 
   const groups: { title: string; rows: Row[] }[] = [
     {
@@ -45,7 +70,14 @@ export default function SettingsScreen() {
     {
       title: 'การแจ้งเตือน',
       rows: [
-        { kind: 'link', label: 'เวลาเตือนให้กดรอด', value: settings.remindTime, milestone: 'Milestone 2' },
+        { kind: 'switch', label: 'เตือนให้กดรอดทุกวัน', key: 'remindEnabled' },
+        {
+          kind: 'time',
+          label: 'เวลาเตือน',
+          value: settings.remindTime,
+          disabled: !settings.remindEnabled,
+          onPress: openTimePicker,
+        },
         { kind: 'switch', label: 'แจ้งเมื่อเพื่อนในแก๊งหายไป', key: 'notifyFriendMissing' },
         { kind: 'switch', label: 'ยอมให้เพื่อนแซวฉันได้', key: 'allowRoast' },
       ],
@@ -145,7 +177,7 @@ export default function SettingsScreen() {
                       <AppText size={15} style={{ flex: 1 }}>{r.label}</AppText>
                       <Switch
                         value={settings[r.key]}
-                        onValueChange={(v) => setSetting(r.key, v)}
+                        onValueChange={(v) => void toggle(r.key, v)}
                         // Switch ของ RN ปกติ: ราง lime/เทาเข้ม ปุ่มขาวนวลเสมอ
                         trackColor={{ false: SWITCH_OFF, true: colors.lime }}
                         thumbColor={colors.text}
@@ -153,6 +185,22 @@ export default function SettingsScreen() {
                         accessibilityLabel={r.label}
                       />
                     </View>
+                  );
+                }
+                if (r.kind === 'time') {
+                  return (
+                    <Pressable
+                      key={r.label}
+                      onPress={r.onPress}
+                      disabled={r.disabled}
+                      style={[styles.row, divider, r.disabled && { opacity: 0.4 }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${r.label} ${r.value}`}
+                      accessibilityState={{ disabled: r.disabled }}>
+                      <AppText size={15} style={{ flex: 1 }}>{r.label}</AppText>
+                      <AppText size={14} color={colors.textDim}>{r.value} น.</AppText>
+                      <ChevronRightIcon size={16} color="#6E6E76" />
+                    </Pressable>
                   );
                 }
                 return (
@@ -200,6 +248,18 @@ export default function SettingsScreen() {
         </View>
         </Stagger>
       </ScrollView>
+
+      {/* เลือกเวลาเตือน (ค่าเริ่ม 08:00) — เปลี่ยนแล้วแจ้งเตือนตั้งใหม่เอง (lib/notifications.ts) */}
+      <TimePickerSheet
+        visible={pickingTime}
+        value={settings.remindTime}
+        title="เวลาเตือน"
+        onCancel={() => setPickingTime(false)}
+        onSave={(time) => {
+          setPickingTime(false);
+          setSetting('remindTime', time);
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -6,6 +6,7 @@ import { Dimensions, Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { TabBar } from '@/components/tab-bar';
+import { useReminderSync } from '@/lib/notifications';
 import { useAppStore } from '@/store/app-store';
 import { colors } from '@/theme';
 
@@ -44,6 +45,8 @@ export default function TabsLayout() {
   const reduceMotion = useReducedMotion();
   useWebPagerScrollFix();
   const consented = useAppStore((s) => s.profile.consentAt !== null);
+  // แจ้งเตือน "ยังรอดอยู่ไหม?" ในเครื่อง (M2-6) — ออกจากระบบ/ยังไม่สมัคร = ยกเลิกทั้งหมด
+  useReminderSync(consented);
 
   // ยังไม่ได้สมัคร/ยินยอม PDPA (ผู้ใช้ใหม่ หรือเพิ่งออกจากระบบ) → ไปหน้าสมัครก่อน
   if (!consented) return <Redirect href="/signup" />;

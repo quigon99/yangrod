@@ -49,7 +49,8 @@
           "savePhotosPermission": "ยังรอดขอเพิ่มรูปลงอัลบั้ม เพื่อเซฟการ์ดไว้แชร์ใน TikTok/IG",
           "isAccessMediaLocationEnabled": false
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,
