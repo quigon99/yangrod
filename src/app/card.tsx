@@ -16,13 +16,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { CARD_RATIO, DayCard } from '@/components/day-card';
-import { AlbumIcon, CameraIcon, ChevronLeftIcon, DownloadIcon, ShuffleIcon, TikTokIcon } from '@/components/icons';
+import {
+  AlbumIcon,
+  CameraIcon,
+  ChatBubbleIcon,
+  ChevronLeftIcon,
+  DownloadIcon,
+  InstagramIcon,
+  ShuffleIcon,
+  TikTokIcon,
+} from '@/components/icons';
 import { Rise } from '@/components/motion';
 import { ShareCanvas, type ShareCanvasHandle } from '@/components/share-canvas';
 import { CARD_TEXT_MAX, cardLines } from '@/data/content';
 import { useAppStore, useStreakToday } from '@/store/app-store';
 import { pickCardPhoto, type PhotoSource } from '@/lib/pick-photo';
 import { openShareSheet, saveToAlbum } from '@/lib/share-actions';
+import type { ShareFormat } from '@/lib/share-image';
 import { colors, fonts } from '@/theme';
 
 // หน้าแต่งการ์ด (modal ไม่มี tab bar) ตาม design/Card.dc.html
@@ -35,9 +45,14 @@ const SOURCE_ROW_HEIGHT = 44;
 const INPUT_HEIGHT = 48;
 const CONTROLS_HEIGHT = SOURCE_ROW_HEIGHT + INPUT_HEIGHT + EDITOR_GAP * 2;
 
-function comingSoon() {
-  Alert.alert('เร็ว ๆ นี้', 'แชร์ไป IG Story และ LINE กำลังจะมา ตอนนี้กด TikTok หรือเซฟลงอัลบั้มได้ก่อน');
-}
+// ปลายทางแชร์: ภาพ 9:16 สำหรับ Story/TikTok · 5:8 การ์ดเปล่าสำหรับแชท LINE
+// ทุกปุ่มเปิด share sheet ของระบบ ให้ผู้ใช้เลือกแอปเอง (ยังไม่ใช้ SDK ของแต่ละแอป)
+const SHARE_TARGETS = {
+  ig: { format: '9:16', title: 'แชร์การ์ดไป IG Story' },
+  tiktok: { format: '9:16', title: 'แชร์การ์ดไป TikTok' },
+  line: { format: '5:8', title: 'แชร์การ์ดไป LINE' },
+} as const satisfies Record<string, { format: ShareFormat; title: string }>;
+type ShareTarget = keyof typeof SHARE_TARGETS;
 
 function useKeyboardVisible() {
   const [visible, setVisible] = useState(false);
@@ -68,6 +83,7 @@ export default function CardScreen() {
   // ภาพแชร์: ถ่ายจากผืนวาดที่ซ่อนไว้ (ShareCanvas) — busy กันกดซ้ำระหว่างถ่าย/เปิด share sheet
   const canvas = useRef<ShareCanvasHandle>(null);
   const [busy, setBusy] = useState(false);
+  const saveTodayCard = useAppStore((s) => s.saveTodayCard);
 
   const typed = text.trim();
   const line = typed || cardLines[lineIndex % cardLines.length];
@@ -92,14 +108,19 @@ export default function CardScreen() {
     }
   };
 
-  // TikTok: ภาพ 9:16 → share sheet ของระบบ ให้ผู้ใช้เลือก TikTok เอง (ยังไม่ใช้ TikTok SDK — v1.1)
-  const shareTikTok = async () => {
+  // การ์ดที่แชร์/เซฟแล้วไปขึ้นในโปรไฟล์ (1 ใบต่อวัน แชร์ซ้ำ = แทนที่)
+  const rememberCard = () => saveTodayCard({ day: streakDays, text: line, withPhoto: showPhoto && !!photoUri });
+
+  // IG / TikTok / LINE: ถ่ายภาพตามรูปแบบของปลายทาง → share sheet ของระบบ (TikTok Share Kit รอ v1.1)
+  const shareTo = async (target: ShareTarget) => {
     if (busy || !canvas.current) return;
+    const { format, title } = SHARE_TARGETS[target];
     setBusy(true);
     try {
-      const uri = await canvas.current.renderShareImage('9:16');
-      const opened = await openShareSheet(uri, 'แชร์การ์ดไป TikTok');
-      if (!opened) {
+      const uri = await canvas.current.renderShareImage(format);
+      const opened = await openShareSheet(uri, title);
+      if (opened) rememberCard();
+      else {
         Alert.alert('เปิดหน้าแชร์ไม่ได้', 'กด "เซฟลงอัลบั้ม" แล้วเปิด TikTok เลือกรูปจากอัลบั้มแทนได้เลย');
       }
     } catch {
@@ -117,6 +138,7 @@ export default function CardScreen() {
       const uri = await canvas.current.renderShareImage('9:16');
       const result = await saveToAlbum(uri);
       if (result === 'saved') {
+        rememberCard();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         Alert.alert('เซฟแล้ว', 'เปิด TikTok แล้วเลือกจากอัลบั้มได้เลย');
       } else {
@@ -204,14 +226,24 @@ export default function CardScreen() {
               แชร์ให้โลกรู้ว่ายังรอด
             </AppText>
             <View style={styles.shareRow}>
-              <ShareButton label="IG Story" onPress={comingSoon} icon={<AppText size={13} weight="extrabold">IG</AppText>} />
+              <ShareButton
+                label="IG Story"
+                onPress={() => shareTo('ig')}
+                disabled={busy}
+                icon={<InstagramIcon size={24} color={colors.text} strokeWidth={2.2} />}
+              />
               <ShareButton
                 label="TikTok"
-                onPress={shareTikTok}
+                onPress={() => shareTo('tiktok')}
                 disabled={busy}
                 icon={<TikTokIcon size={24} color={colors.text} strokeWidth={2.2} />}
               />
-              <ShareButton label="LINE" onPress={comingSoon} icon={<AppText size={13} weight="extrabold">LINE</AppText>} />
+              <ShareButton
+                label="LINE"
+                onPress={() => shareTo('line')}
+                disabled={busy}
+                icon={<ChatBubbleIcon size={24} color={colors.text} strokeWidth={2.2} />}
+              />
               <ShareButton
                 label="เซฟลงอัลบั้ม"
                 onPress={saveImage}

@@ -92,7 +92,7 @@ export const todayGang = gangs.find((g) => g.id === 'office')!;
 
 // ─── การ์ดของฉัน (grid ในหน้าโปรไฟล์) ──────────────────
 
-export type MyCard = { id: string; day: number; text: string; withPhoto: boolean };
+export type MyCard = { id: string; day: number; text: string; withPhoto: boolean; date?: string /* YYYY-MM-DD */ };
 
 /** การ์ดล่าสุด เรียงใหม่ → เก่า (การ์ดแบบรูปใช้สีพื้นแทนรูปจริงไปก่อน) */
 export const myCards: MyCard[] = [

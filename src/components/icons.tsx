@@ -183,6 +183,26 @@ export function TikTokIcon(p: IconProps) {
   );
 }
 
+/** กล้องมุมมน (แบบ Instagram) — ปุ่มแชร์ IG Story */
+export function InstagramIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Rect x={3.5} y={3.5} width={17} height={17} rx={5} />
+      <Circle cx={12} cy={12} r={4} />
+      <Circle cx={17.2} cy={6.8} r={0.6} />
+    </Base>
+  );
+}
+
+/** กรอบแชท (แบบ LINE) — ปุ่มแชร์ LINE */
+export function ChatBubbleIcon(p: IconProps) {
+  return (
+    <Base {...p}>
+      <Path d="M12 4c-5 0-9 3.1-9 7 0 3.4 3 6.2 7 6.9V21l3.6-3.1c4.6-.4 8.4-3.4 8.4-6.9 0-3.9-4-7-9-7z" />
+    </Base>
+  );
+}
+
 /** เครื่องหมายบวก */
 export function PlusIcon(p: IconProps) {
   return (

@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { GangCategory } from '@/data/content';
 import { checkInHistory, defaultSettings, gangs, me, myCards, type Gang, type MyCard } from '@/data/mock';
+import { upsertTodayCard, type CardInput } from '@/lib/cards';
 import { applyCheckIn, effectiveStreak, todayISO, type CheckInResult } from '@/lib/checkin';
 import type { CheckInHistory } from '@/lib/history';
 import { addDaysISO, weekStartISO } from '@/utils/thai-date';
@@ -72,6 +73,8 @@ type Actions = {
   }) => void;
   /** กดรอดหมวดนี้ (วันละครั้งต่อหมวด ตามเวลาไทย) → XP / streak / level อัปเดตและบันทึก */
   checkIn: (category: GangCategory) => CheckInResult;
+  /** แชร์/เซฟการ์ดสำเร็จ → บันทึกเป็นการ์ดของวันนี้ (1 ใบต่อวัน) ให้ขึ้นในโปรไฟล์ */
+  saveTodayCard: (input: CardInput) => void;
   /**
    * ล้างข้อมูลผู้ใช้ทั้งหมด: AsyncStorage ทั้งหมด + store กลับเป็นค่าว่าง
    * ใช้ตอนออกจากระบบ และ M3-4 "ลบบัญชี" จะเรียกใช้ซ้ำ (หลังลบข้อมูลฝั่ง server)
@@ -211,6 +214,12 @@ export const useAppStore = create<AppState>()(
         }
         return result;
       },
+
+      saveTodayCard: (input) =>
+        set((s) => {
+          const { cards, cardsTotal } = upsertTodayCard(s.cards, s.profile.cardsTotal, input, todayISO());
+          return { cards, profile: { ...s.profile, cardsTotal } };
+        }),
 
       resetAll: async () => {
         // ล้างทุก key ใน AsyncStorage ก่อน แล้วค่อยตั้ง store เป็นค่าว่าง (ซึ่งจะถูกบันทึกเป็นข้อมูลว่างใหม่)
